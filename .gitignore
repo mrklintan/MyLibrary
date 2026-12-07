@@ -1,0 +1,10 @@
+bin/
+obj/
+/Release/
+.vs/
+*.user
+*.suo
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+/Snippets/* resultat.csv

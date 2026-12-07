@@ -1,0 +1,166 @@
+﻿function New-MyLibraryRule {
+    <#
+    .SYNOPSIS
+    Skapar ett steg för avancerad sökning. Join kombinerar steget med föregående uttryck.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory,Position=0)]
+        [ValidateSet('Alla vanliga','Filnamn','Artist','Titel','Album','Albumartist','Kommentar','År','Genre','Spårnummer','Kompositör','BPM','Key','Energi')]
+        [string]$Field,
+        [Parameter(Mandatory,Position=1)][ValidateNotNullOrEmpty()][string]$Value,
+        [ValidateSet('Innehåller','Är exakt','Börjar med')][string]$Mode='Innehåller',
+        [ValidateSet('OCH','ELLER')][string]$Join='OCH'
+    )
+    # Match the canonical labels even for case-insensitive PowerShell input.
+    $labels=$MyInvocation.MyCommand.Parameters
+    $canonical=@{}
+    foreach($name in 'Field','Mode','Join'){
+        $choices=($labels[$name].Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] }).ValidValues
+        $canonical[$name]=$choices | Where-Object { $_ -eq (Get-Variable $name -ValueOnly) } | Select-Object -First 1
+    }
+    [pscustomobject]@{Field=$canonical.Field;Value=$Value;Mode=$canonical.Mode;Join=$canonical.Join}
+}
+
+function Invoke-LibrarySearch {
+    param($Action,$Text,$Rule,$Folder,$NoRecurse,$Database,$Library,[hashtable]$Options=@{})
+    $root=Split-Path -Parent $PSScriptRoot
+    $dll=Join-Path $root 'MyLibrary.dll'
+    if (!(Test-Path -LiteralPath $dll)) { $dll=Join-Path $root 'Release\MyLibrary.dll' }
+    if (!(Test-Path -LiteralPath $dll)) { throw 'MyLibrary.dll saknas. Använd modulen från releasemappen.' }
+    if ($Folder) { $Folder=[IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Folder))
+        if ($Folder.Length -gt [IO.Path]::GetPathRoot($Folder).Length) { $Folder=$Folder.TrimEnd('\','/') }
+    }
+    if ($Database) { $Database=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Database) }
+    $request=@{Action=$Action;Text=[string]$Text;Rules=@($Rule);Folder=[string]$Folder;Recursive=!$NoRecurse;Database=[string]$Database;Library=[string]$Library}
+    foreach($key in $Options.Keys){$request[$key]=$Options[$key]}
+    $info=New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName=(Get-Command dotnet -CommandType Application | Select-Object -First 1).Source
+    $info.Arguments='"'+$dll+'" --search-api'
+    $info.UseShellExecute=$false
+    $info.CreateNoWindow=$true
+    $info.RedirectStandardInput=$true
+    $info.RedirectStandardOutput=$true
+    $info.RedirectStandardError=$true
+    $info.StandardOutputEncoding=[Text.UTF8Encoding]::new($false)
+    $process=[Diagnostics.Process]::Start($info)
+    try {
+        $errors=$process.StandardError.ReadToEndAsync()
+        $json=ConvertTo-Json -Depth 6 -Compress -InputObject $request
+        $bytes=[Text.Encoding]::UTF8.GetBytes($json)
+        $process.StandardInput.BaseStream.Write($bytes,0,$bytes.Length)
+        $process.StandardInput.BaseStream.Close()
+        while ($null -ne ($line=$process.StandardOutput.ReadLine())) { ConvertFrom-Json -InputObject $line }
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) { throw $errors.GetAwaiter().GetResult() }
+    } finally { $process.Dispose() }
+}
+
+function New-MyLibraryQuery {
+    <#
+    .SYNOPSIS
+    Bygger samma parametriserade SQLite-fråga som MyLibrary och visar Sql och Parameters.
+    .EXAMPLE
+    New-MyLibraryQuery -Rule (New-MyLibraryRule Artist 'Alice' -Mode 'Börjar med')
+    #>
+    [CmdletBinding()]
+    param([Parameter(Position=0)][string]$Text,[object[]]$Rule=@(),[string]$Folder,[switch]$NoRecurse,
+        [ValidateNotNullOrEmpty()][string]$Library,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'),[Nullable[long]]$VirtualFolderId)
+    Invoke-LibrarySearch Build $Text $Rule $Folder $NoRecurse $Database $Library @{Node=$VirtualFolderId}
+}
+
+function Find-MyLibraryTrack {
+    <#
+    .SYNOPSIS
+    Söker i MyLibrarys SQLite-bibliotek och ger ett PowerShell-objekt per fil.
+    .EXAMPLE
+    Find-MyLibraryTrack 'Alice ft. Bob' | Select-Object Artist,Titel,Sökväg
+    .EXAMPLE
+    Find-MyLibraryTrack -Folder 'D:\Musik' -NoRecurse -Rule (New-MyLibraryRule År 2026 -Mode 'Är exakt')
+    #>
+    [CmdletBinding()]
+    param([Parameter(Position=0)][string]$Text,[object[]]$Rule=@(),[string]$Folder,[switch]$NoRecurse,
+        [string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'),[ValidateNotNullOrEmpty()][string]$Library,[Nullable[long]]$VirtualFolderId)
+    Invoke-LibrarySearch Find $Text $Rule $Folder $NoRecurse $Database $Library @{Node=$VirtualFolderId}
+}
+function Get-MyLibraryRoot {
+    <#
+    .SYNOPSIS
+    Listar registrerade fysiska bibliotek med visningsnamn (Name) och sökväg (Path).
+    #>
+    [CmdletBinding()]
+    param([string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
+    Invoke-LibrarySearch Roots '' @() '' $false $Database
+}
+function Remove-MyLibraryRoot {
+    [CmdletBinding(SupportsShouldProcess,ConfirmImpact='High')]
+    param([Parameter(Mandatory)][string]$Library,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
+    if($PSCmdlet.ShouldProcess($Library,'Avregistrera bibliotek och rensa dess indexposter')){
+        Invoke-LibrarySearch RemoveRoot '' @() '' $false $Database $Library
+    }
+}
+function Get-MyLibraryVirtualFolder {
+    [CmdletBinding()]
+    param([string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
+    Invoke-LibrarySearch CollectionList '' @() '' $false $Database '' @{}
+}
+function New-MyLibraryVirtualFolder {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Name,[Nullable[long]]$ParentId,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
+    Invoke-LibrarySearch CollectionCreate '' @() '' $false $Database '' @{Name=$Name;Parent=$ParentId}
+}
+function Rename-MyLibraryVirtualFolder {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][long]$Id,[Parameter(Mandatory)][string]$Name,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
+    Invoke-LibrarySearch CollectionRename '' @() '' $false $Database '' @{Name=$Name;Node=$Id}
+}
+function Move-MyLibraryVirtualFolder {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][long]$Id,[Parameter(Mandatory)][long]$ParentId,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
+    Invoke-LibrarySearch CollectionMove '' @() '' $false $Database '' @{Node=$Id;Parent=$ParentId}
+}
+function Remove-MyLibraryVirtualFolder {
+    [CmdletBinding(SupportsShouldProcess)]
+    param([Parameter(Mandatory)][long]$Id,[switch]$Recurse,[switch]$Force,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
+    $node=Get-MyLibraryVirtualFolder -Database $Database | Where-Object Id -eq $Id
+    if(!$node){throw 'Biblioteket eller mappen finns inte.'}
+    if($node.Children -gt 0 -and !$Recurse){throw 'Mappen har undermappar. Ange -Recurse för att ta bort hela underträdet.'}
+    if(!$PSCmdlet.ShouldProcess($node.Name,'Ta bort ur biblioteksträdet')){return}
+    if(!$Force -and ($node.Children -or $node.Links)){
+        $question=if($node.Children){'Ta bort alla undermappar och deras fillänkar?'}else{'Ta bort mappen och dess fillänkar?'}
+        if(!$PSCmdlet.ShouldContinue($question,$node.Name)){return}
+    }
+    Invoke-LibrarySearch CollectionRemove '' @() '' $false $Database '' @{Node=$Id;AllowLinks=[bool]($Force -or $node.Links -or $node.Children);AllowChildren=[bool]($Recurse -and ($node.Children -or $Force))}
+}
+function Add-MyLibraryVirtualTrack {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][long]$Id,[Parameter(Mandatory)][string[]]$Path,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
+    $resolved=@(foreach($file in $Path){$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($file)})
+    Invoke-LibrarySearch CollectionLink '' @() '' $false $Database '' @{Node=$Id;Paths=$resolved}
+}
+function Remove-MyLibraryVirtualTrack {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][long]$Id,[Parameter(Mandatory)][string[]]$Path,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
+    $resolved=@(foreach($file in $Path){$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($file)})
+    Invoke-LibrarySearch CollectionUnlink '' @() '' $false $Database '' @{Node=$Id;Paths=$resolved}
+}
+function Set-MyLibraryTag {
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory,ValueFromPipelineByPropertyName)][Alias('Sökväg','FullName')][string[]]$Path,
+        [Parameter(Mandatory)][ValidateSet('Artist','Titel','Album','Albumartist','Kommentar','År','Genre','Spårnummer','Kompositör','BPM','Key','Energi')][string]$Field,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Value,
+        [string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite')
+    )
+    process {
+        $fields=($MyInvocation.MyCommand.Parameters['Field'].Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] }).ValidValues
+        $canonical=$fields | Where-Object { $_ -eq $Field }
+        foreach($file in $Path){
+            $resolved=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($file)
+            if($PSCmdlet.ShouldProcess($resolved,"Skriv ID3-fältet $canonical")){
+                Invoke-LibrarySearch SetTag $Value @() '' $false $Database '' @{Name=$canonical;Paths=@($resolved)}
+            }
+        }
+    }
+}
+Export-ModuleMember -Function Get-MyLibraryRoot,Remove-MyLibraryRoot,New-MyLibraryRule,New-MyLibraryQuery,Find-MyLibraryTrack,Get-MyLibraryVirtualFolder,New-MyLibraryVirtualFolder,Rename-MyLibraryVirtualFolder,Move-MyLibraryVirtualFolder,Remove-MyLibraryVirtualFolder,Add-MyLibraryVirtualTrack,Remove-MyLibraryVirtualTrack,Set-MyLibraryTag
