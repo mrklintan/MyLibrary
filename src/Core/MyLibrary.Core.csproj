@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Checks"/>
+    <ProjectReference Include="..\TagFileNames\MyLibrary.TagFileNames.csproj"/>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15"/>
+    <PackageReference Include="TagLibSharp" Version="2.3.0"/>
+    <None Update="Audio\bass.dll" Link="bass.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

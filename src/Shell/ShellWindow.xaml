@@ -1,0 +1,185 @@
+<ui:FluentWindow x:Class="MyLibrary.Shell.ShellWindow" x:ClassModifier="internal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:fluent="urn:fluent-ribbon"
+    xmlns:ad="clr-namespace:AvalonDock;assembly=AvalonDock"
+    xmlns:workspace="clr-namespace:MyLibrary.Shell.Workspace"
+    Title="MyLibrary · Musikbibliotek" Width="1220" Height="760" MinWidth="820" MinHeight="520"
+    ExtendsContentIntoTitleBar="True" WindowBackdropType="None">
+    <!-- Text boxes keep their own Ctrl+Z; the key reaches the window only from the list, the tree and the ribbon. -->
+    <ui:FluentWindow.InputBindings>
+        <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}" />
+        <KeyBinding Key="Y" Modifiers="Control" Command="{Binding RedoCommand}" />
+    </ui:FluentWindow.InputBindings>
+    <Grid Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="MyLibrary · Musikbibliotek">
+            <ui:TitleBar.Icon><ui:SymbolIcon Symbol="MusicNote224" /></ui:TitleBar.Icon>
+            <!-- The button stays usable while only Gör om is left; a click with nothing to undo does nothing. -->
+            <ui:TitleBar.Header>
+                <ui:SplitButton x:Name="UndoButton" Margin="12,0,0,0" Padding="8,3" Appearance="Transparent"
+                    Click="OnUndoClick" IsEnabled="{Binding HasHistory}" ToolTip="{Binding UndoLabel}"
+                    ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Ångra"
+                    AutomationProperties.HelpText="{Binding UndoLabel}">
+                    <ui:SymbolIcon Symbol="ArrowUndo24" Opacity="{Binding UndoOpacity}" />
+                    <ui:SplitButton.Flyout>
+                        <ContextMenu>
+                            <MenuItem Header="{Binding RedoLabel}" Command="{Binding RedoCommand}">
+                                <MenuItem.Icon><ui:SymbolIcon Symbol="ArrowRedo24" /></MenuItem.Icon>
+                            </MenuItem>
+                        </ContextMenu>
+                    </ui:SplitButton.Flyout>
+                </ui:SplitButton>
+            </ui:TitleBar.Header>
+        </ui:TitleBar>
+        <fluent:Ribbon x:Name="Commands" Grid.Row="1" AutomaticStateManagement="False"
+            IsQuickAccessToolBarVisible="False" CanUseSimplified="False" CanMinimize="True"
+            SelectedTabIndex="{Binding Tab,Mode=TwoWay}" IsMinimized="{Binding RibbonMinimized,Mode=TwoWay}">
+            <fluent:RibbonTabItem Header="Bibliotek" KeyTip="B">
+                <fluent:RibbonGroupBox Header="Bibliotek" IsLauncherVisible="False">
+                    <fluent:Button Header="Lägg till mapp" KeyTip="L" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.AddRoot}">
+                        <fluent:Button.LargeIcon><ui:SymbolIcon Symbol="FolderAdd24" FontSize="28" /></fluent:Button.LargeIcon>
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="FolderAdd24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:Button Header="Nytt bibliotek…" KeyTip="N" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.NewCollection}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Add24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                </fluent:RibbonGroupBox>
+                <fluent:RibbonGroupBox Header="Skanning" IsLauncherVisible="False">
+                    <fluent:Button x:Name="ScanButton" Header="{Binding ScanLabel}" KeyTip="S" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.Scan}">
+                        <fluent:Button.LargeIcon><ui:SymbolIcon Symbol="ArrowSync24" FontSize="28" /></fluent:Button.LargeIcon>
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="ArrowSync24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:CheckBox Header="Bakgrundsskanning" KeyTip="G" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" IsChecked="{Binding BackgroundScan,Mode=TwoWay}" />
+                </fluent:RibbonGroupBox>
+                <fluent:RibbonGroupBox Header="Verktyg" IsLauncherVisible="False">
+                    <fluent:Button Header="Sök dubletter…" KeyTip="D" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.Duplicates}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Search24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:Button Header="Genre Cleanup…" KeyTip="C" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.GenreCleanup}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Filter24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                </fluent:RibbonGroupBox>
+                <fluent:RibbonGroupBox Header="Taggar och filnamn" IsLauncherVisible="False">
+                    <fluent:Button Header="Döp om filer från taggar…" KeyTip="T" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.RenameFromTag}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="TextEditStyle24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:Button Header="Läs taggar från filnamn…" KeyTip="F" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.ImportFromName}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="TagSearch24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                </fluent:RibbonGroupBox>
+            </fluent:RibbonTabItem>
+            <fluent:RibbonTabItem Header="Avancerad sökning" KeyTip="A">
+                <fluent:RibbonGroupBox Header="Sökvillkor" IsLauncherVisible="False">
+                    <fluent:ComboBox Header="Villkor" MinWidth="180" ItemsSource="{Binding RuleJoins}"
+                        SelectedItem="{Binding RuleJoin,Mode=TwoWay}" KeyTip="V" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
+                    <fluent:ComboBox Header="Fält" MinWidth="180" ItemsSource="{Binding RuleFields}"
+                        SelectedItem="{Binding RuleField,Mode=TwoWay}" KeyTip="F" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
+                    <fluent:ComboBox Header="Jämförelse" MinWidth="180" ItemsSource="{Binding RuleModes}"
+                        SelectedItem="{Binding RuleMode,Mode=TwoWay}" KeyTip="J" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
+                    <fluent:TextBox Header="Värde" MinWidth="220" MaxWidth="400" Text="{Binding RuleValue,UpdateSourceTrigger=PropertyChanged}"
+                        KeyDown="OnRuleKeyDown" KeyTip="R" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
+                    <fluent:Button Header="Lägg till" KeyTip="L" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.AddRule}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Add24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                </fluent:RibbonGroupBox>
+                <fluent:RibbonGroupBox Header="Sökning" IsLauncherVisible="False">
+                    <fluent:Button Header="Ångra steg" KeyTip="Z" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.UndoRule}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="ArrowUndo24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:Button Header="Rensa" KeyTip="C" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.ClearRules}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Delete24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:Button Header="Spara" KeyTip="S" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.SaveSearch}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Save24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                </fluent:RibbonGroupBox>
+            </fluent:RibbonTabItem>
+            <fluent:RibbonTabItem Header="Visa" KeyTip="V">
+                <fluent:RibbonGroupBox Header="Paneler" IsLauncherVisible="False">
+                    <fluent:Button Header="Biblioteksmappar" KeyTip="B" Command="{Binding ShowFoldersCommand}">
+                        <fluent:Button.LargeIcon><ui:SymbolIcon Symbol="Folder24" FontSize="28" /></fluent:Button.LargeIcon>
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Folder24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:Button Header="{Binding PanelModeLabel}" KeyTip="N" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ToggleAutoHideCommand}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Pin24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:Button Header="{Binding DockLabel}" KeyTip="F" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ToggleDockCommand}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Window24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                </fluent:RibbonGroupBox>
+                <fluent:RibbonGroupBox Header="Utseende" IsLauncherVisible="False">
+                    <fluent:Button Header="Inställningar…" KeyTip="I" Command="{Binding OpenSettingsCommand}">
+                        <fluent:Button.LargeIcon><ui:SymbolIcon Symbol="Settings24" FontSize="28" /></fluent:Button.LargeIcon>
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Settings24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:DropDownButton Header="Kolumner" KeyTip="K" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" ItemsSource="{Binding Columns}">
+                        <fluent:DropDownButton.Icon><ui:SymbolIcon Symbol="ColumnTriple24" Margin="0,0,4,0" /></fluent:DropDownButton.Icon>
+                        <fluent:DropDownButton.ItemTemplate>
+                            <DataTemplate>
+                                <fluent:MenuItem Header="{Binding Name}" IsCheckable="True"
+                                    IsChecked="{Binding Visible,Mode=TwoWay}" IsEnabled="{Binding CanToggle}" />
+                            </DataTemplate>
+                        </fluent:DropDownButton.ItemTemplate>
+                    </fluent:DropDownButton>
+                </fluent:RibbonGroupBox>
+            </fluent:RibbonTabItem>
+        </fluent:Ribbon>
+        <TextBlock Grid.Row="2" Text="{Binding Error}" TextWrapping="Wrap" Margin="8,0" />
+        <Grid Grid.Row="3" Margin="8,8,8,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ui:TextBox x:Name="SearchBox" PlaceholderText="Sök filnamn, artist, titel, album" ClearButtonEnabled="True"
+                Text="{Binding SearchText,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Sök i biblioteket">
+                <ui:TextBox.Icon><ui:SymbolIcon Symbol="Search24" /></ui:TextBox.Icon>
+            </ui:TextBox>
+            <CheckBox Grid.Column="1" Content="Inkludera undermappar" IsChecked="{Binding Recursive,Mode=TwoWay}"
+                Margin="16,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{Binding Count}" Margin="16,0,4,0" VerticalAlignment="Center"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.Name="Antal filer" />
+        </Grid>
+        <TextBlock Grid.Row="4" Text="{Binding RulePreview}" TextWrapping="Wrap" Margin="12,0,12,6"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.Name="Aktiva sökregler"
+            Style="{StaticResource HideWhenEmpty}" />
+        <ad:DockingManager x:Name="Docking" Grid.Row="5" />
+        <Border x:Name="StatusBar" Grid.Row="6" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+            Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}">
+            <Grid Margin="12,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                    ToolTip="{Binding Status}" AutomationProperties.Name="Status" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Grid.Column="1" Text="Sparar sökresultat …" Margin="16,0,0,0" VerticalAlignment="Center"
+                    Visibility="{Binding Saving,Converter={StaticResource BoolToVisibility}}" />
+                <ProgressBar Grid.Column="2" IsIndeterminate="True" Width="120" Margin="16,0,0,0" VerticalAlignment="Center"
+                    Visibility="{Binding Scanning,Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Skannar" />
+            </Grid>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

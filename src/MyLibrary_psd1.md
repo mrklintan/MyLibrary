@@ -1,0 +1,127 @@
+# MyLibrary.psd1 – referens för AI-agenter
+
+Använd modulen för att hitta indexerade MP3-, AIF- och WAV-filer, läsa deras taggar, redigera ID3-taggar eller visa den SQL-fråga som MyLibrary skulle köra. Appen sköter skanningen. Sökkommandona läser det befintliga SQLite-indexet och fungerar även när appens fönster är stängt.
+
+## Import
+
+Modulversion 1.3.0 kräver Windows PowerShell 5.1 eller PowerShell 7 på Windows. Sökning och SQL-generering startar `MyLibrary.exe --search-api` i releasemappen ovanför modulen och kräver inget `dotnet` i PATH. Behåll releasemappens struktur.
+
+```powershell
+Import-Module 'C:\Git\MyLibrary\Release\PowerShell\MyLibrary.psd1' -ErrorAction Stop
+```
+
+## Välj kommando
+
+| Uppgift | Kommando | Utdata |
+|---|---|---|
+| Lista registrerade fysiska bibliotek | `Get-MyLibraryRoot [-Database <fil>]` | Ett objekt per rot med `Name` och `Path`, även för tomma bibliotek. |
+| Hitta filer | `Find-MyLibraryTrack [-Text <sträng>] [-Rule <object[]>] [-Library <namn eller sökväg>] [-VirtualFolderId <id>] [-Folder <mapp>] [-NoRecurse] [-Database <fil>]` | Ett PowerShell-objekt per matchande fil |
+| Inspektera eller förklara SQL | `New-MyLibraryQuery [-Text <sträng>] [-Rule <object[]>] [-Library <namn eller sökväg>] [-VirtualFolderId <id>] [-Folder <mapp>] [-NoRecurse] [-Database <fil>]` | Ett objekt med `Sql` och `Parameters`. Ett specifikt biblioteksval slås upp i indexet. Övriga frågor kan byggas utan databas. |
+| Skapa ett avancerat söksteg | `New-MyLibraryRule -Field <fält> -Value <sträng> [-Mode <läge>] [-Join <operator>]` | Ett objekt med `Field`, `Value`, `Mode` och `Join` |
+
+## Skriv ID3-taggar
+
+`Set-MyLibraryTag` skriver ett fält på en eller flera indexerade MP3- eller AIF-filer och uppdaterar SQLite. Ange `-Path` eller skicka träffar från `Find-MyLibraryTrack` via pipeline. Kommandot returnerar `Path`, `Field`, `Before` och `After` per sparad fil. `-Database` väljer index. Använd `-WhatIf` för att visa vilka filer kommandot skulle ändra.
+
+```powershell
+Find-MyLibraryTrack -Rule (New-MyLibraryRule Genre 'Hosue' -Mode 'Är exakt') |
+    Set-MyLibraryTag -Field Genre -Value 'House' -WhatIf
+Set-MyLibraryTag -Path 'D:\Musik\Låt.aif' -Field Genre -Value 'House / Disco'
+```
+
+Fälten är Artist, Titel, Album, Albumartist, Kommentar, År, Genre, Spårnummer, Kompositör, BPM, Key och Energi. Värdet ersätter hela fältet. Använd exakt ` / ` mellan flera värden och `-Value ''` för att tömma fältet. Energi accepterar 1–10 eller tomt. WAV är skrivskyddat för taggredigering.
+
+## Välj bibliotek
+
+```powershell
+Get-MyLibraryRoot | Format-Table Name, Path
+Find-MyLibraryTrack -Library Alla -Text '"2 Unlimited"'
+Find-MyLibraryTrack -Library 'DJ Library' -Rule (New-MyLibraryRule Genre House)
+New-MyLibraryQuery -Library 'C:\Musik' -Text 'Alice'
+```
+
+Utelämnat `-Library` och `-Library Alla` ger samma urval. Ett specifikt bibliotek anges med visningsnamn eller registrerad sökväg. Vid lika namn, eller om biblioteket heter Alla, använd `Path`. Varje fil tillhör sin närmaste registrerade rot. Med `-Library` kan `-Folder` begränsa sökningen ytterligare och `-NoRecurse` väljer enbart filer direkt i den angivna mappen eller roten. Ett okänt bibliotek ger fel. Vid en alternativ databas hämtas visningsnamnen från `settings.json` bredvid databasen. Utan ett eget visningsnamn används sökvägen.
+
+## Egna virtuella bibliotek och mappar
+
+```powershell
+$set = New-MyLibraryVirtualFolder -Name 'Pump up the jam'
+$intro = New-MyLibraryVirtualFolder -Name 'Intro' -ParentId $set.Id
+$spår = @(Find-MyLibraryTrack -Text '"2 Unlimited"')
+if ($spår.Count) { Add-MyLibraryVirtualTrack -Id $intro.Id -Path $spår.Sökväg }
+Get-MyLibraryVirtualFolder | Format-Table Id, ParentId, Name, Links, Children
+Find-MyLibraryTrack -VirtualFolderId $set.Id
+```
+
+Utelämna `-ParentId` för en biblioteksrot. `Links` och `Children` räknar direkta länkar respektive barn. Använd nodens stabila `Id` även efter namnbyte och flytt. `-NoRecurse` begränsar sökning till direkta fillänkar. Samma urval fungerar med `New-MyLibraryQuery` och alla kommandon accepterar `-Database`.
+
+| Åtgärd | Kommando |
+|---|---|
+| Byt namn | `Rename-MyLibraryVirtualFolder -Id $intro.Id -Name 'Warmup'` |
+| Flytta en egen mapp eller biblioteksrot med alla barn | `Move-MyLibraryVirtualFolder -Id $intro.Id -ParentId $mål.Id` |
+| Ta bort direkta fillänkar | `Remove-MyLibraryVirtualTrack -Id $intro.Id -Path $spår.Sökväg` |
+| Ta bort en egen mapp eller ett eget bibliotek | `Remove-MyLibraryVirtualFolder -Id $set.Id -Recurse` |
+| Avregistrera ett fysiskt bibliotek | `Remove-MyLibraryRoot -Library 'DJ Library'` |
+
+En tom egen mapp tas bort direkt. För ett underträd krävs `-Recurse`. `-WhatIf` förhandsvisar en borttagning och `-Force` hoppar över innehållsfrågan för egna mappar. Musikfilerna ligger kvar. Tryck F5 i en öppen MyLibrary-instans för att se modulens ändringar i trädet.
+
+## Enkel sökning och urval
+
+```powershell
+$spår = @(Find-MyLibraryTrack -Text 'Bob & Alice' -ErrorAction Stop)
+$spår | Select-Object Artist, Titel, Sökväg
+```
+
+- **Text.** Enkel sökning använder det gemensamma fältet `Alla vanliga`, byggt av filnamn, artist, titel och album. Alla sökdelar ska förekomma. De kan ligga i olika fält och i valfri ordning. En delsträng räcker, så `natt` träffar även `Sommarnatt`.
+- **Frassökning.** `Find-MyLibraryTrack '"2 Unlimited"'` söker frasen inom ett enskilt vanligt fält. Citattecken fungerar också i regler med läget Innehåller. Fria ord och flera fraser kan kombineras.
+- **Artistvarianter.** Vid normalisering behandlas fristående `feat`, `feat.`, `featuring`, `ft`, `ft.`, `x` och `&` som avskiljare. Exemplet kan därför träffa artisten `Alice ft. Bob`. Sökningen normaliserar skiftläge och skiljetecken. Bokstäverna i exempelvis `å` och `a` förblir olika. Består sökningen enbart av en avskiljare används reservmatchning för själva termen. Resultaten visar taggarnas ursprungliga text.
+- **Omfattning.** Utan `-Library` och `-Folder` söker modulen i hela indexet, oberoende av vald mapp i appen. Med `-Folder` ingår undermappar som standard. Lägg till `-NoRecurse` för endast den angivna mappen. Ange mappens sökväg på disk även när roten har ett eget visningsnamn i trädet. Relativa sökvägar utgår från PowerShell-sessionens aktuella katalog.
+- **Databas.** `Find-MyLibraryTrack` öppnar normalt `%LOCALAPPDATA%\MyLibrary\library.sqlite` för läsning. Ange `-Database` för ett annat MyLibrary-index. Ett anrop utan text eller regler returnerar alla filer inom vald omfattning.
+
+## Avancerad sökning
+
+Giltiga fält är `Alla vanliga`, `Filnamn`, `Artist`, `Titel`, `Album`, `Albumartist`, `Kommentar`, `År`, `Genre`, `Spårnummer`, `Kompositör`, `BPM`, `Key` och `Energi`.
+
+| `-Mode` | Matchning |
+|---|---|
+| `Innehåller` (standard) | Alla sökdelar förekommer som delsträngar i valt fält. |
+| `Är exakt` | Hela det normaliserade fältet är lika med det normaliserade sökvärdet. |
+| `Börjar med` | Det normaliserade fältet börjar med sökvärdet i angiven ordning. |
+
+Ange ett sökvärde med minst ett synligt tecken. Även år, spårnummer och BPM jämförs som text. För ett specifikt år, välj exempelvis `År` med `-Mode 'Är exakt'`.
+
+**Regelordningen styr grupperingen.** Varje nytt steg kombineras med hela det föregående uttrycket. `-Join` tar `OCH` (standard) eller `ELLER`. Första stegets operator saknar betydelse. Reglerna `A`, `ELLER B`, `OCH C` betyder `((A ELLER B) OCH C)`. Om även `-Text` anges läggs textvillkoret sist med `OCH`.
+
+Följande exempel söker efter titlar som innehåller ”natt” och som antingen har artisten ”Alice” eller utgivningsåret 2025. Samma argument används för att visa SQL och hämta träffarna.
+
+```powershell
+$regler = @(
+    New-MyLibraryRule -Field Artist -Value 'Alice' -Mode 'Är exakt'
+    New-MyLibraryRule -Field År -Value '2025' -Mode 'Är exakt' -Join ELLER
+    New-MyLibraryRule -Field Titel -Value 'natt' -Join OCH
+)
+$filter = @{ Rule = $regler; Folder = 'C:\Musik' }
+
+$fråga = New-MyLibraryQuery @filter
+$fråga.Sql
+$fråga.Parameters | ConvertTo-Json -Compress
+$spår = @(Find-MyLibraryTrack @filter -ErrorAction Stop)
+```
+
+`Parameters` har egenskaper med namn som `$p0`, `$dir` och `$prefix` när respektive värde behövs. Läs exempelvis första sökparametern med `$fråga.Parameters.'$p0'`. Behåll SQL och parametervärden åtskilda. Vissa frågor använder SQLite-funktionerna `norm()`, `words()` och `phrase()` som MyLibrary registrerar på sin anslutning. Biblioteksurval använder också `under_root()`. För att köra frågan via modulens publika gränssnitt, skicka samma sökargument till `Find-MyLibraryTrack`.
+
+## Spårimport och filutbyte
+
+För att länka en lista med artist, titel och mix till ett befintligt eget bibliotek använder du projektets [importskript](../Snippets/Import-ScreenshotTracks.ps1). Följande exempel kör en förhandsgranskning från projektroten med Dropbox som fysisk källa.
+
+```powershell
+.\Snippets\Import-ScreenshotTracks.ps1 -JsonPath '.\Snippets\90s Eurodance.json' -SourceLibrary 'Dropbox' -VirtualLibrary '90s Eurodance' -Preview
+```
+
+Kör samma anrop utan `-Preview` för att lägga till bekräftade träffar. `Find-MyLibraryTrack -VirtualFolderId` läser indexerade filer i ett eget bibliotek. I appen kan samma bibliotek exporteras till M3U, CSV eller en mapp med musikfiler. [Exportformat och hantering av döda länkar](../Doc/Anvandarhandbok.md#exportera-ett-virtuellt-bibliotek)
+
+## Resultat och felhantering
+
+Varje träff har egenskaperna `Filnamn`, `Artist`, `Titel`, `Album`, `År`, `Genre`, `Kommentar`, `Albumartist`, `Spårnummer`, `Kompositör`, `BPM`, `Key`, `Energi`, `Sökväg` och `Läsfel`. Appens listvy och dess CSV-export innehåller även storlek i byte och längd i sekunder. Modulens resultat använder grunduppsättningen av fält ovan. Standardordningen är artist, titel och filnamn. Använd `Sökväg` för att identifiera filen. `Läsfel` beskriver ett eventuellt fel när appen läste just den filen.
+
+Samla resultatet med `@(...)` för att få en array även vid noll eller en träff. Ett lyckat anrop med noll träffar ger en tom array. Hantera exekveringsfel separat med `-ErrorAction Stop` och `try/catch`. Vid laddningsfel, kontrollera att `MyLibrary.exe` finns i mappen ovanför `PowerShell`. Vid databasfel, kontrollera sökvägen och att appen har skapat indexet för den aktuella Windows-användaren.

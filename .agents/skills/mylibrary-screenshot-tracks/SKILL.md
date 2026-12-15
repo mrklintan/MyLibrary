@@ -3,7 +3,7 @@ name: mylibrary-screenshot-tracks
 description: Läs artist, titel och mix från en skärmdump av en låtlista, sök spåren i MyLibrary och länka träffar till ett valfritt virtuellt bibliotek.
 ---
 
-Använd den bifogade skärmdumpen. Om den saknas, be om den. Om användaren inte redan angett om träffarna ska länkas, lista befintliga rötter med `Get-MyLibraryVirtualFolder` från projektets publicerade modul och erbjud **Endast sök** samt de virtuella biblioteken som val. Låt användaren välja ett annat källbibliotek om det anges. Standardkällan är hela den fysiska Dropbox-mappen inklusive underbibliotek.
+Använd den bifogade skärmdumpen eller annan källa. Om den saknas, be om den. Om användaren inte redan angett om träffarna ska länkas, lista befintliga rötter med `Get-MyLibraryVirtualFolder` från projektets publicerade modul (`Release\PowerShell\MyLibrary.psd1`) och erbjud **Endast sök** samt de virtuella biblioteken som val. Låt användaren välja ett annat källbibliotek om det anges. Standardkällan är hela den fysiska Dropbox-mappen inklusive underbibliotek.
 
 Skriv en UTF-8-JSON-array i bildens ordning med `artist`, `title` och valfritt `mix`. Bevara versioner, skiljetecken och medverkande. Markera en avklippt version med … och gissa inte slutet. För flera bilder av samma lista, ta med varje synlig inspelning en gång.
 

@@ -8,3 +8,13 @@ obj/
 *.sqlite-wal
 *.sqlite-shm
 /Snippets/* resultat.csv
+/debug/
+*.dll
+*.exe
+*.mp3
+*.aif
+*.aiff
+*.wav
+*.zip
+settings.json
+settings.json.scan

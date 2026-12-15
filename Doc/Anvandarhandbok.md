@@ -4,9 +4,22 @@
 
 1. Starta `MyLibrary.exe` i releasemappen och välj **Bibliotek → Lägg till mapp**.
 2. Välj mappen som innehåller din musik, exempelvis en musikmapp i Dropbox. MyLibrary läser ID3-taggar från filer med ändelsen **.mp3** eller **.aif** och går igenom undermapparna. WAV-filer tas också med. Titel hämtas från filnamnet utan filändelse. Filnamn och sökväg kan redigeras för WAV.
-3. Välj en mapp i trädet till vänster. Till höger visas filerna och antalet träffar. **Inkludera undermappar** är förvalt. Avmarkera rutan för att visa enbart filerna direkt i mappen.
+3. Välj en mapp i trädet till vänster. Till höger visas filerna. Sökrutan, **Inkludera undermappar** och antalet träffar ligger ovanför listan, och aktiva sökvillkor visas på raden under sökrutan. **Inkludera undermappar** är förvalt. Avmarkera rutan för att visa enbart filerna direkt i mappen.
 
 Du kan lägga till flera biblioteksmappar. Välj **Alla Bibliotek** för att söka över dem alla. Nästa gång du startar programmet öppnas det sparade biblioteket.
+
+Ersätt hela innehållet i programmappen vid uppdatering. Biblioteket och inställningarna i `%LOCALAPPDATA%\MyLibrary` ligger kvar, så du behöver inte lägga till musikmapparna igen.
+
+### Huvudfönstret
+
+Huvudfönstret har Fluent-utseende och följer valt ljust eller mörkt tema, även i titelraden. Uppifrån och ned innehåller det:
+
+- **Menyfliksområdet** med flikarna **Bibliotek**, **Avancerad sökning** och **Visa**.
+- **Sökraden** med snabbsökningen, **Inkludera undermappar** och antalet filer, exempelvis **1 fil** eller **12 filer**. Raden under visar aktiva sökvillkor och döljs när det inte finns några.
+- **Dockade paneler.** **Bibliotek** innehåller biblioteksträdet, **Musikbibliotek** innehåller fillistan och **Spelare** innehåller förhandslyssningen. Panelerna kan flyttas, frigöras och fällas in. Se [Anpassa arbetsytan](#anpassa-arbetsytan).
+- **Statusraden** visar **Klar** i viloläge, och vid skanning eller sparande även förlopp. En lång statustext kortas med … och visas i sin helhet när du håller pekaren över den.
+
+Alla fönster, dialoger, högerklicksmenyer och verktygstips följer samma tema.
 
 **Storlek** visas i B, kB eller MB (1 kB = 1 024 byte). **Längd** visar sekunder för korta klipp, minuter och sekunder för låtar, och timmar vid behov, exempelvis 6:03 eller 1:03:02. Båda listorna sorterar efter byte respektive hela sekunder. Speltiden fylls i för äldre bibliotek vid nästa skanning. Välj **Skanna nu** om bakgrundsskanning är av.
 
@@ -18,8 +31,8 @@ Sätt dubbla citattecken runt en fras, exempelvis `"2 Unlimited"`. I snabbsökni
 
 **Avancerad sökning** låter dig kombinera villkor. Så här hittar du låtar från 2026 med ”natt” i titeln.
 
-1. Öppna fliken **Avancerad sökning**. Välj **År**, **Är exakt**, skriv `2026` och välj **Lägg till**.
-2. Välj **OCH**, **Titel**, **Innehåller**, skriv `natt` och välj **Lägg till** igen. Uttrycket ovanför listan visar hur villkoren kombineras.
+1. Öppna fliken **Avancerad sökning**. Gruppen **Sökvillkor** har fälten **Villkor**, **Fält**, **Jämförelse** och **Värde**. Välj fältet **År** och jämförelsen **Är exakt**, skriv `2026` i **Värde** och välj **Lägg till**. Tryck Enter i **Värde** för att lägga till på samma sätt.
+2. Välj **OCH**, **Titel**, **Innehåller**, skriv `natt` och välj **Lägg till** igen. Raden under sökrutan visar hur villkoren kombineras.
 3. Använd **Ångra steg** för att ta tillbaka senaste villkoret till inmatningsfälten. **Rensa** tar bort alla avancerade steg. Töm även snabbsökrutan för att åter visa hela mappurvalet.
 
 Du kan välja **Alla vanliga** eller ett enskilt fält, exempelvis **Kommentar**, **Genre** eller **BPM**. **Börjar med** matchar början av fältet. Varje **OCH** eller **ELLER** kombinerar nästa steg med hela uttrycket hittills. En ifylld snabbsökning läggs till sist med **OCH**.
@@ -37,15 +50,15 @@ Välj **Avancerad sökning → Spara** för att spara de aktuella träffarna. Va
 1. Välj en källgenre. Listan visar förslag först, med antalet låtar i båda genrerna. Exempelvis kan **Hosue (2) → House (190)** föreslås för ett bokstavsbyte. Du kan också markera flera källgenrer med Ctrl eller Skift.
 2. Bläddra i källistan med **pil upp/ned**. Tryck **Enter** eller dubbelklicka på en genre för att förhandsgranska. Fokus stannar i källistan. En ny piltryckning tömmer förhandsvisningen och inaktiverar **Verkställ**. Du kan också välja eller skriva en **Målgenre** och klicka på **Förhandsgranska**. Listan visar artist, titel, gammal och ny genre samt sökväg för varje berörd låt. Om en låt redan har målgenren behålls den en gång. Låtens övriga genrer följer med.
 3. Tryck **Enter** eller klicka på **Verkställ** för att spara de förhandsgranskade ändringarna. Efter **Verkställ** återgår fokus till samma radnummer i den uppdaterade genrelistan. Om raden försvunnit längst ned markeras sista kvarvarande genre. Om du ändrar urval eller målgenre krävs en ny förhandsgranskning. Förloppsindikatorn följer skrivningen. **Avbryt** stoppar efter den pågående filen. Redan sparade ändringar kan ångras. Om en genre ändrats efter förhandsvisningen rapporteras filen som ett fel.
-4. Välj **Förhandsgranska ångring**, granska låtarna och klicka på **Ångra visade ändringar**. Upprepa för att gå bakåt genom tidigare omgångar, även efter omstart. Ångringen återställer genrefältet och bevarar senare ändringar i andra taggfält. Historiken gäller ändringar gjorda med Genre Cleanup.
+4. Varje **Verkställ** blir ett steg i ångerhistoriken. Ångra det med **Ctrl+Z** i huvudfönstret eller i **Ångerhistorik**, se [Ångra och gör om](#ångra-och-gör-om). Ångringen återställer genrefältet och bevarar senare ändringar i andra taggfält.
 
 ## Organisera musik i egna bibliotek
 
 1. Högerklicka på **Alla Bibliotek** och välj **Nytt bibliotek…**. Samma kommando finns på menyfliken **Bibliotek**.
 2. Högerklicka på ditt bibliotek och välj **Ny mapp…**. Det fungerar även i en sparad sökning och i dess undermappar. Om du exempelvis sparat sökningen **Pump up the jam** kan du skapa en mapp direkt i den, dra **Single and EP** till ett annat virtuellt bibliotek eller släppa den på **Alla Bibliotek** för att göra den fristående.
-3. Klicka på en fil i högra listan. Använd **Ctrl+klick** för att välja fler enskilda filer eller **Skift+klick** för att välja ett intervall. Släpp tangenten och dra från någon av de markerade raderna till biblioteket eller en av dess mappar. En grön markering visar målmappen under dragningen. När utrymmet räcker visas även antalet filer på raden. Varje fil får en länk och kan ingå i flera mappar. Samma fil visas en gång per mapp.
+3. Klicka på en fil i högra listan. Använd **Ctrl+klick** för att välja fler enskilda filer eller **Skift+klick** för att välja ett intervall. Släpp tangenten och dra från någon av de markerade raderna till biblioteket eller en av dess mappar. En accentfärgad markering visar en giltig målmapp under dragningen. Varje fil får en länk och kan ingå i flera mappar. Samma fil visas en gång per mapp.
 4. Dra en egen mapp, ett eget bibliotek eller namnet på ett sparat sök- eller dublettresultat till en annan egen mapp eller ett annat eget bibliotek. Hela grenen följer med. För att göra den till ett fristående bibliotek igen, dra namnet tillbaka till **Alla Bibliotek**. Håll pekaren över en trädnod för att fälla ut den. Musikfilernas sökvägar på disken är desamma.
-5. Klicka på en mapp för att se länkarna. **Inkludera undermappar** tar också med låtar längre ned i trädet. För att ta bort en enskild länk, öppna mappen där den lagts till och högerklicka på låten.
+5. Klicka på en mapp för att se länkarna. **Inkludera undermappar** tar också med låtar längre ned i trädet. För att ta bort en enskild länk, öppna mappen där den lagts till, högerklicka på låten och välj **Ta bort fillänk från denna mapp**.
 
 **Ta bort mapp…** tar bort en tom egen mapp direkt. Finns det fillänkar får du en bekräftelsefråga. Finns det undermappar varnar frågan uttryckligen för att hela grenen tas bort. På biblioteksroten heter kommandot **Ta bort bibliotek…**. Själva musikfilerna finns kvar. Tidigare sparade vanliga sökningar blir automatiskt redigerbara bibliotek nästa gång du öppnar appen. Vid en namnkrock i samma mapp får det tillkommande namnet ett löpnummer.
 
@@ -55,11 +68,19 @@ Högerklicka på ett eget bibliotek, en egen undermapp eller roten till en spara
 
 - **M3U-spellista…** sparar en UTF-8-spellista med fullständiga sökvägar till de tillgängliga musikfilerna. När exporten är klar får du frågan om du vill öppna spellistan i QuickPlay. Välj **Ja** för att öppna den eller **Nej** för att bara spara filen.
 - **CSV med taggar…** sparar indexerade taggar, filnamn, sökväg, storlek i byte och längd i sekunder. Den använder Windows listavgränsare och UTF-8 med BOM. Döda länkar följer med och känns igen i kolumnen Läsfel.
-- **Kopiera till mapp…** lägger musikfilerna direkt i målmappen. Vid namnkrock får nästa kopia ett nummer, exempelvis **Låt (2).mp3**. Befintliga filer skyddas även om du exporterar till samma mål igen. Om originalfilen redan ligger direkt i målmappen hoppas den över.
+- **Kopiera till mapp…** öppnar ett fönster där du väljer **Målmapp** med **Bläddra…** och klickar på **Kopiera**. Som standard får kopiorna originalnamnen direkt i målmappen. Vid namnkrock får nästa kopia ett nummer, exempelvis **Låt (2).mp3**. Befintliga filer skyddas även om du exporterar till samma mål igen. Om originalfilen redan ligger direkt i målmappen hoppas den över. Originalfilerna, taggarna och biblioteket ändras aldrig.
+
+#### Döp om kopiorna
+
+Markera **Döp om filer** för att namnge kopiorna efter en mall. Rutan är avmarkerad varje gång fönstret öppnas; den senast använda mallen förväljs när du markerar den. Mallen byggs av fält och fri text under **Filnamn och undermappar**. **Lägg till fält** infogar ett fält där markören står, och ett fält tas bort med × eller Backspace. Flytta ett fält genom att dra det till en ny plats, eller markera det och tryck **Ctrl+Vänsterpil**/**Ctrl+Högerpil**. Fälten är **Nr** (radens plats i listan, utfylld med nollor efter antalet rader), **Artist**, **Titel**, **Album**, **Albumartist**, **År**, **Genre**, **Spårnummer**, **Kompositör**, **BPM**, **Key**, **Energi**, **Filnamn** (originalets namn utan ändelse) och **Spellista**. Standardmallen är Nr - Artist - Titel, och filändelsen behålls alltid.
+
+Ett `\` i mallen skapar en undermapp under målmappen. Spellista\Nr - Artist - Titel lägger exempelvis låtarna i `D:\Export\Slut\01 - Artist - Titel.mp3`, och Album\Nr - Artist - Titel lägger varje låt i en mapp med albumets namn. Mappar skapas först vid kopieringen. Ett `\` eller `/` inne i en tagg skapar ingen mapp utan ersätts med `_`.
+
+Förhandsvisningen visar originalnamn, ny sökväg och en anmärkning för varje fil, även när **Döp om filer** är av. Saknas en tagg utelämnas fältet och dess avskiljare, och anmärkningen säger det. Blir namnet tomt används originalnamnet. Otillåtna tecken ersätts och för långa namn kortas. En fil hoppas över om en undermapp skulle bli tom, till exempel när Album saknas. En ogiltig mall eller målmapp förklaras under fältet och gör **Kopiera** inaktiv.
 
 En M3U-fil pekar på originalen. Välj **Kopiera till mapp…** om själva musiken ska följa med till exempelvis ett USB-minne. Kopierar du samma bibliotek till samma mål igen kan det bli ytterligare numrerade kopior. En ny eller tom målmapp ger en enda uppsättning.
 
-Statusraden visar antalet exporterade filer. Om filer hoppas över vid spellistexport eller kopiering visas också antalet och den första berörda sökvägen.
+Statusraden visar antalet exporterade filer. Om filer hoppas över vid spellistexport eller kopiering visas också antalet och den första berörda sökvägen. Alla överhoppade filer skrivs då med orsak till en loggfil i mappen `Loggar` bredvid `settings.json`, och du får frågan om loggen ska öppnas i Anteckningar.
 
 ### Reparera en död fillänk
 
@@ -71,15 +92,35 @@ När skannern upptäcker att en länkad fil har försvunnit visas **[Död länk]
 4. Välj **Reparera markerade**. Ersättarna länkas till den mapp som ägde länken. Du kan sedan fortsätta med nästa döda länk. En fil som redan finns i mappen får bara en länk.
 
 
+## Lyssna i huvudfönstret
+
+Markera en låt och tryck **mellanslag** för att spela från början. Tryck igen för att pausa eller fortsätta. Markera en annan låt och tryck mellanslag för att byta. Spelaren ligger i panelen **Spelare**. Den har två runda ikonknappar, ▷ **Spela/Pausa** och □ **Stopp**, följda av vågformen. Under uppspelning visar den första knappen en pausikon. Verktygstipsen visar **Spela (Mellanslag)**, **Pausa (Mellanslag)** och **Stoppa och ta bort låten**. Utan laddad låt visar vågformsytan *Ingen låt vald*. I en smal, hög panel ligger knapparna ovanför vågformen. Klicka i vågformen för att hoppa. **Stopp** stoppar uppspelningen och tar bort låten ur spelaren. **Vänster-** och **högerpil** spolar 15 sekunder bakåt respektive framåt när en låt är laddad, men stannar vid låtens början och slut. Det gäller även i låtlistan, där pilarna då spolar i stället för att flytta markeringen till cellen bredvid. Aktuell cell ändras inte, så **F2** och **Tab** redigerar samma celler som tidigare. När du skriver i ett sökfält, redigerar en cell, använder en rullgardinslista, en meny eller menyfliksområdet eller står i mappträdet används mellanslag och pilarna som vanligt.
+
+## Skapa, spara och redigera ett DJ-set
+
+Högerklicka på startlåten och välj **Skapa DJ set**. Fönstret öppnar det virtuella bibliotek eller den fysiska rotmapp du kom från. Från **Alla** används den mest specifika rotmappen för startlåten. Öppna biblioteksvalet och fäll ut eller ihop grenar med plus och minus. Klicka på ett namn för att välja biblioteket med alla dess underbibliotek. Med tangentbordet använder du piltangenterna och bekräftar med Enter.
+
+Den sista låten i spellistan styr förslagen. Som förval får nästa låt avvika högst fyra procent i BPM, matcha någon av de fem Basic-stilarna och ligga inom ett energisteg från baslåten. Startlåtens genrer visas som valda knappar. Klicka på × för att ta bort en genre eller välj en genre i rullistan för att lägga till den direkt. Utan valda genrer söker du bland alla. **Halv/dubbel tid** låter exempelvis 70 och 140 BPM matcha. Under **Mix-stil** kan du välja en grupp eller enskilda stilar och se vilka tonarter varje stil leder till. BPM-reglaget har stegen ±2, ±4, ±6, ±8, ±16 och ±50 %. Ett eget energival gäller tills du väljer **Följ baslåten** med **±1** (förval), **±2** eller **±3**. Energi visar **Alla** när alla tio nivåer är valda.
+
+Skriv i genrerutan, till exempel *house*, och välj **Lägg till alla träffar** överst i listan för att lägga till alla genrer som matchar. Redan valda genrer behålls och ingen genre läggs till två gånger.
+
+Låtar som saknar BPM, tonart eller energi visas inte som förval. Kryssa i **Utan BPM** på filterraden, **Ta med låtar utan key** under **Mix-stil** eller **Ta med låtar utan energi** under **Energi** för att ta med dem. Varje ruta gäller bara sitt eget fält. En låt som saknar flera värden kräver alla motsvarande rutor, och kända värden måste fortfarande klara filtren. Knapparna märks **+ utan key** och **+ utan energi** när rutan är på. Där en skillnad inte går att räkna visas **–**. Statusraden visar hur många träffar som utesluts för att de saknar värden och om baslåten saknar ett värde som inte jämförs. Saknar baslåten BPM eller key visas inga träffar förrän du slår på motsvarande ruta.
+
+Markera en träff eller en låt i setlistan och tryck **mellanslag** för att lyssna. En träff spelas från 30 procent in i låten. Tryck igen för att pausa eller klicka i vågformen för att hoppa. Markerar du en låt i spellistan visas den i spelaren, och **Play** startar den från början även om en träff spelas. Den sista låten styr fortfarande förslagen. Spelaren har samma knappar och piltangenter som i huvudfönstret. Spelarstatusen längst till vänster i musiklistan, sökresultatet och spellistan visar en animerad 4-stapels-EQ i accentfärg på den laddade låten. Staplarna rör sig vid uppspelning, står still vid paus och syns inte på andra rader. Kolumnen **Key** sorteras i Camelot-ordning 1A, 1B, 2A, 2B … 12A, 12B, även när taggen är skriven utan inledande nolla; lagrade värden ändras inte. Spelaren använder Windows standardljudenhet. Vill du använda en annan utgång kan du högerklicka i vågformen före programmets första förhandslyssning. Stäng fönstret för att stoppa dess spelare.
+
+Välj **Lägg till**, dubbelklicka eller tryck **Enter** för att lägga träffen sist. Dra handtaget i spellistans vänsterkant för att ändra ordningen. Klicka på papperskorgen för att ta bort en låt. Antal låtar och sammanlagd speltid visas under listan.
+
+Skriv ett namn under spellistan och välj **Spara spellista**. Listan visas med **♫** i biblioteksträdet. Kolumnen **#** visar varje låts position i setet. Klicka på rubriken för att sortera stigande eller fallande. Filtrering i huvudfönstret behåller låtarnas ursprungliga nummer. Högerklicka där och välj **Redigera spellista** för att fortsätta med hela setet i sparad ordning. **Spara spellista** uppdaterar samma lista. Högerklicka på den sparade listan och använd **Exportera** för M3U, CSV eller kopiering till mapp. M3U och CSV följer den sparade låtordningen även om du sorterat om huvudlistans visning.
+
 ## Hitta dubletter
 
 1. Välj **Bibliotek → Sök dubletter…**. Välj **Alla bibliotek**, ett bibliotek eller en mapp. Du kan också högerklicka på en fysisk eller virtuell mapp i trädet och välja **Sök dubletter…**. Guiden öppnas med mappen förvald och söker även i dess undermappar. Varje fil hör till den närmaste registrerade roten. Om både Dropbox och Dropbox\Musik 2026 är bibliotek söker valet Dropbox i sina egna mappar och hoppar över biblioteket Musik 2026. **Alla bibliotek** jämför även filer över biblioteksgränser.
 2. Välj exempelvis **Artist** och **Titel**, eller välj **Filstorlek** som enda fält. Minst två olika ID3-fält eller ett filfält krävs. Alla valda fält ska ha värden och matcha. Filstorlek jämförs i byte och datum per lokal kalenderdag.
-3. Välj **Nästa** för att granska fälten och sedan **Sök**. Öppna **Dublett sök ÅÅÅÅ-MM-DD**. Filer med samma nummer i kolumnen **Dublettgrupp** hör ihop. Lika storlek kan ge träff även för olika inspelningar.
+3. Välj **Nästa** för att granska fälten och sedan **Sök**. **Tillbaka** återgår till fältvalet. **Nästa** är inaktiv tills fältvalet är giltigt. Öppna **Dublett sök ÅÅÅÅ-MM-DD**. Filer med samma nummer i kolumnen **Dublettgrupp** hör ihop. Lika storlek kan ge träff även för olika inspelningar.
 
 När en dublettsökning eller en avancerad sökning sparas visar statusraden **Sparar sökresultat …**. Du kan fortsätta använda huvudfönstret under tiden. När resultatet är klart väljs den virtuella mappen i trädet.
 
-Högerklicka på dublettmappen och välj **Öppna dubletter…** för att se grupperna tillsammans. Du kan också dubbelklicka på ett gruppnummer för att börja vid just den gruppen. Högerklicka på en kolumnrubrik för att välja synliga kolumner. Här finns huvudlistans fält samt Markering och Ändrad. Klicka på en rubrik för att sortera kopiorna inom varje grupp. Fönstret återställer sitt läge, sin storlek samt kolumnernas bredd och ordning.
+Högerklicka på dublettmappen och välj **Öppna dubletter…** för att se grupperna tillsammans. Du kan också dubbelklicka på ett gruppnummer för att börja vid just den gruppen. Högerklicka på en kolumnrubrik för att välja synliga kolumner. Här finns huvudlistans fält samt Markering och Ändrad. Klicka på en rubrik för att sortera kopiorna inom varje grupp. Fönstret återställer sitt läge, sin storlek samt kolumnernas bredd och ordning. Knapparna längst ned, **Lyssna**, **Sök och markera…**, **Ångra markering**, **Till papperskorgen…** och **Stäng**, motsvarar tangenterna nedan. Kolumnen **Markering** visar **● Markerad** för röda filer. Knappen **Till papperskorgen** visar antalet markerade filer.
 
 | Tangent i fillistan | Åtgärd |
 | --- | --- |
@@ -116,7 +157,22 @@ Markera cellen och tryck **F2**, högerklicka och välj **Redigera**, eller hål
 
 Efter en lyckad flytt visar raden den nya sökvägen och ligger kvar i den aktuella vyn tills vyn läses om. Byt mapp för att se det nya urvalet. Flyttar du filen utanför samtliga biblioteksmappar försvinner den från indexet. Om destinationsmappen saknas eller en fil med samma namn redan finns där visas ett felmeddelande.
 
-**Ctrl+Z i listan** ångrar den senast sparade celländringen under den aktuella körningen, även ett namnbyte eller en flytt som gjordes i cellen. En senare sparad celländring ersätter den förra ångermöjligheten.
+## Byt namn och läs taggar på flera filer
+
+Markera filerna i listan och välj **Taggar och filnamn** i högerklicksmenyn eller i gruppen med samma namn på fliken **Bibliotek**. Kommandona är aktiva när minst en fil är markerad. Båda fönstren använder samma mallredigerare som **Kopiera till mapp** och visar en förhandsvisning innan något ändras. Mallen sparas till nästa gång.
+
+- **Döp om filer från taggar…** byter namn på filerna efter mallen under **Filnamn och undermappar**. Standardmallen är Nr - Artist - Titel. **Nr** är radens plats i listans aktuella sortering. **Spellista** är namnet på den öppna spellistan. Ett `\` skapar en undermapp under filens egen mapp, och filändelsen behålls. Förhandsvisningen visar **Original**, **Nytt namn** och **Anmärkning**. Filer som redan har rätt namn markeras **Oförändrad.** och hoppas över. En fil skriver aldrig över en annan fil. Klicka på **Döp om**.
+- **Läs taggar från filnamn…** delar filnamnet efter **Filnamnets mall** och skriver fälten som taggar. Standardmallen är Artist - Titel. Skriv den fria text som skiljer fälten åt, exempelvis ` - `, mellan fälten. Ett `\` matchar mappen ovanför, och **Ignorera** hoppar över en del av namnet. Bara taggfält kan läsas, och bara fälten i mallen skrivs. Förhandsvisningen har kolumnerna **Fil**, en kolumn per fält och **Anmärkning**. Skriver ett fält över ett befintligt värde visas `gammalt → nytt`. Ett filnamn som inte följer mallen eller kan delas på flera sätt hoppas över med en förklaring. Ett tomt eller ogiltigt fält lämnas orört medan övriga fält skrivs. `04` blir spårnummer 4. Klicka på **Skriv taggar**.
+
+Båda körningarna ändrar riktiga filer på disken och kan ta en stund. Under körningen visas ett förlopp. Filerna förblir markerade efteråt och statusraden visar exempelvis **Döpte om 100 filer. Ctrl+Z ångrar.** Hela körningen är ett steg i ångerhistoriken. Filer som hoppades över eller misslyckades skrivs till en logg i mappen `Loggar`, som du kan öppna i Anteckningar.
+
+## Ångra och gör om
+
+Ändringar av riktiga filer sparas som steg i en ångerhistorik som finns kvar efter omstart: taggändringar, namnbyten och flyttar i celler, namnbyten av mappar, **Radera**, **Kopiera till mapp**, **Döp om filer från taggar**, **Läs taggar från filnamn**, dubletter till papperskorgen och **Genre Cleanup**. **Ctrl+Z** i listan ångrar det senaste steget och **Ctrl+Y** gör om det. Knappen **Ångra** i titelraden gör samma sak; dess listpil visar **Gör om**. Statusraden visar vad som ångrades. Om en fil har ändrats efter steget, eller inte går att återställa, hoppas den över och listas i ett meddelande.
+
+**Radera (till papperskorgen)** i högerklicksmenyn eller **Delete** i listan flyttar markerade filer till papperskorgen. Kommandot finns inte i egna bibliotek, där filerna är länkar. Med **Bekräfta radering** på frågar appen först.
+
+**Inställningar → Ångra → Visa historik…** öppnar **Ångerhistorik** med alla steg. Välj ett steg och klicka på **Ångra steget** eller **Gör om steget**. Under **Filer i steget** kan du filtrera på filnamn och markera **Välj** för att bara ångra eller göra om vissa filer. **Ta bort ur historiken** tar bort steget utan att ändra filerna.
 
 ## Kortkommandon och högerklick
 
@@ -125,12 +181,14 @@ Efter en lyckad flytt visar raden den nya sökvägen och ligger kvar i den aktue
 | Enter | Öppnar en markerad fil med Windows standardprogram | Sparar och avslutar |
 | Ctrl+C | Kopierar markerade filer så att de kan klistras in i Utforskaren | Kopierar markerad text |
 | F2 | Öppnar aktuell cell för redigering | Ingen åtgärd |
+| Delete | Flyttar markerade filer till papperskorgen (inte i egna bibliotek) | Raderar text |
+| Ctrl+Z / Ctrl+Y | Ångrar eller gör om senaste steget i ångerhistoriken | Ångrar eller gör om text |
 | Tab | | Sparar och öppnar nästa synliga redigerbara cell i kolumnordningen. Fortsätter på nästa rad om det finns en. |
 | Esc | | Avbryter inmatningen |
 
 **I listan** finns även **Visa i Explorer** för att markera filen i Utforskaren och **Döp om…** för att byta filnamn. Dubbelklick i en cell öppnar filen.
 
-**På en mapp i trädet** finns **Öppna Explorer**, **Öppna med Quick Play** och **Döp om mapp…**. Ett mappnamnbyte uppdaterar även sökvägarna till filerna under mappen. QuickPlay tar emot den valda mappen i den kompatibla spelare som redan körs. Annars startar MyLibrary spelaren från undermappen `QuickPlay` bredvid programmet. QuickPlay sparar sin normala fönsterstorlek och sitt maximerade läge. Windows väljer position vid start.
+**På en mapp i trädet** finns **Öppna Explorer**, **Öppna med Quick Play** och **Döp om mapp…**. Ett mappnamnbyte uppdaterar även sökvägarna till filerna under mappen. Trädets meny öppnas med högerklick, med Programtangenten eller med Shift+F10. Menyn och dess dialoger följer programmets ljusa eller mörka tema. QuickPlay tar emot den valda mappen i den kompatibla spelare som redan körs. Annars startar MyLibrary spelaren från undermappen `QuickPlay` bredvid programmet. QuickPlay sparar sin normala fönsterstorlek och sitt maximerade läge. Windows väljer position vid start.
 
 Högerklicka på en biblioteksrot och välj **Döp om biblioteksmapp…** för att ge den ett visningsnamn. Håll pekaren över namnet för att se sökvägen. **Döp om mapp på disken…** byter namn även i Utforskaren.
 
@@ -142,11 +200,29 @@ Högerklicka på en tillagd mapp direkt under **Alla Bibliotek** och välj **Ta 
 
 Under **Visa → Kolumner** kan du visa och dölja kolumner. Samma val finns vid högerklick på en kolumnrubrik. Dra en rubrik för att byta ordning, dra kanten för att ändra bredd och klicka på rubriken för att sortera.
 
-Klicka på **Lossa nålen** för att fälla in trädet. För pekaren över pilen vid vänsterkanten för att visa mapparna ovanpå listan. Panelen fälls in när pekaren lämnar den. **Nåla fast** låser panelen till vänster igen. Läget sparas när du stänger programmet.
+Välj **Visa → Dölj automatiskt** eller använd nålen i mappanelens rubrik för att fälla in trädet till en kantflik. För pekaren över kantfliken, klicka på den eller välj **Visa → Biblioteksmappar** för att visa trädet ovanpå listan. **Visa → Nåla fast** eller panelens nål dockar panelen igen.
 
-Välj **Visa → Docka / frigör mappar** för att lägga mappträdet i ett eget fönster eller docka tillbaka det. Dra avdelaren mellan panelerna för att ändra bredd. **Visa → Växla tema** växlar mellan ljust och mörkt även i appens dialoger, snabbmenyer och undermenyer. I mörkt tema behåller vald mapp en blå markering när du arbetar i listan.
+Välj **Visa → Frigör mappar** för att lägga mappträdet i ett eget fönster och **Visa → Docka mappar** för att docka tillbaka det. Du kan också dra panelens rubrik och släppa den på AvalonDocks dockningsmarkeringar. Dra avdelaren mellan panelerna för att ändra bredd. Stänger du mappanelen döljs den; **Visa → Biblioteksmappar** visar den igen. Dockning, automatisk döljning och flytande fönster sparas i `settings.json`. Tidigare panelinställningar används när den nya layouten saknas.
+
+Panelen **Spelare** dockas, frigörs och fälls in på samma sätt med panelens rubrik, menypil och nål. Den kan inte stängas. Dess placering sparas med övrig layout. En layout från en tidigare version utan spelarpanel ersätts av standardlayouten med spelaren under listan.
+
+**Visa → Inställningar…** öppnar fönstret Inställningar. Till vänster finns kategorierna, till höger kategorins inställningar. Ändringar gäller och sparas direkt; fönstret har bara **Stäng**.
+
+- **Utseende:** Tema **Ljust**, **Mörkt** eller **Följ Windows**, som byter tema när Windows byter. **Accentfärg** är Windows accentfärg eller en fast färg och gäller menyfliksområdet, knappar och paneler. **Återställ fönsterlayout** dockar mappanelen och spelaren som från början.
+- **Kolumner:** Samma kolumnval som **Visa → Kolumner**. **Återställ kolumner** återställer bredd, ordning och synlighet.
+- **Skanning:** **Bakgrundsskanning** och **Undermappar**, samma val som i menyfliken Bibliotek.
+- **Filer och mappar:** Datamappen och loggmappen med **Öppna**. Felloggar i loggmappen som är äldre än angivet antal dagar (standard 30) rensas vid start. **QuickPlay** anger spelaren; ett tomt fält använder `QuickPlay\QuickPlay.WinUI.exe` bredvid MyLibrary. En sökväg som inte finns sparas men visar **Filen finns inte.**
+- **Ångra:** **Bekräfta radering**, **Spara historik i (dagar)** (standard 7) och **Största storlek (MB)** (standard 500) styr hur länge och hur mycket historik som sparas. **Historikens storlek** visar aktuellt utrymme, **Töm historik** rensar den och **Visa historik…** öppnar **Ångerhistorik**. **Plats** visar mappen med **Öppna** och **Ändra…**.
+
+Temabytet gäller hela arbetsytan, det frigjorda trädet och befintliga dialoger, menyer och meddelanderutor utan omstart. Ett tidigare sparat ljust eller mörkt tema behålls vid uppdatering. Tangentbordsfokus i dialogknappar visas med en tydlig fokusram i båda teman. Trädets valda mapp behåller en markering när du arbetar i listan. Använd piltangenterna för att navigera i trädet och **menytangenten** eller **Skift+F10** för mappmenyn.
+
+Menyflikarna **Bibliotek**, **Avancerad sökning** och **Visa** använder Fluent.Ribbon. Dubbelklicka på en flik eller använd pilen längst till höger för att minimera menyfliksområdet. Flik och minimering sparas. Tryck **Alt** för att visa tangenttips för ribbonens kommandon, även när fokus ligger i fillistan eller sökrutan. Tryck sedan flikens bokstav och kommandots bokstav, till exempel **Alt**, **V**, **I** för att öppna Inställningar. Menyfliksområdets egna texter, till exempel minimeringsmenyn, visas på svenska.
+
+Programmet använder skalningen för den skärm där fönstret visas. Menyknapparnas texter hålls på en rad och knapparnas bredd följer texten. Vid mindre utrymme fäller ribbonen ihop sina grupper. Huvudfönstrets storlek och placering sparas i skalningsoberoende enheter; äldre pixelbaserade inställningar läses fortfarande. Vid återställning anpassas fönstret till en tillgänglig skärms arbetsyta.
 
 MyLibrary sparar bland annat vald mapp, öppna trädgrenar, söktext och söksteg, undermappsval, tema, flik, fönsterlayout, sortering och kolumninställningar när du stänger huvudfönstret.
+
+För en isolerad provkörning kan du starta `MyLibrary.exe --data-directory "C:\Temp\MyLibrary-prov"`. Databas, inställningar och skanningskö läses då enbart från den angivna mappen. Lägg endast till tillfälliga kopior av musikfiler om du vill prova redigering utan att påverka originalen. Vanlig start utan argument använder fortfarande `%LOCALAPPDATA%\MyLibrary`. En oläsbar inställningsfil ger ett startfel i stället för att skrivas över.
 
 ## Håll biblioteket aktuellt
 
@@ -156,7 +232,7 @@ Vid snabba mappbyten får den senaste mappen företräde. Upp till tio tidigare 
 
 Tryck **F5** för att läsa om aktuell vy. I en fysisk mapp, även en biblioteksrot, kontrolleras också filerna på nytt. F5 fungerar med avstängd bakgrundsskanning. **Skanna nu** startar en genomgång av alla bibliotek. En pausad skanning återupptas med **Återuppta skanning**.
 
-Under en skanning växlar **Skanna nu** till **Pausa skanning**. Pausen gäller även efter omstart. Välj **Återuppta skanning** för att fortsätta. Den avbrutna mappen kontrolleras igen. Om du tar bort en biblioteksrot avbryts skanningen och den sparade kön rensas.
+Statusraden längst ned visar **Klar** i viloläge och skanningens förlopp med en förloppsindikator. Under en skanning växlar **Skanna nu** till **Pausa skanning**. Pausen gäller även efter omstart. Välj **Återuppta skanning** för att fortsätta. Den avbrutna mappen kontrolleras igen. Om du tar bort en biblioteksrot avbryts skanningen och den sparade kön rensas.
 
 Stäng av kryssrutan om du vill styra tidpunkten själv. **Skanna nu** fungerar även då. Biblioteksindexet och inställningarna ligger under `%LOCALAPPDATA%\MyLibrary`, i `library.sqlite` respektive `settings.json`.
 
@@ -165,6 +241,6 @@ Stäng av kryssrutan om du vill styra tidpunkten själv. **Skanna nu** fungerar 
 | En tom lista | Välj **Alla Bibliotek**, töm snabbsökningen och rensa de avancerade stegen. Kontrollera filändelsen och kör **Skanna nu**. |
 | En fil med saknade uppgifter | Visa kolumnen **Läsfel**. Ett tomt taggfält kan också betyda att filen saknar just den taggen. |
 | Ett fel när du sparar | Kontrollera att filen är skrivbar och tillgänglig. Om den ändrats i ett annat program, skanna om och öppna cellen på nytt. |
-| Ett fel när QuickPlay ska starta | Kontrollera att `QuickPlay\QuickPlay.WinUI.exe` och spelarens övriga publicerade filer finns bredvid MyLibrary i releasepaketet. |
+| Ett fel när QuickPlay ska starta | Kontrollera sökvägen under **Visa → Inställningar… → Filer och mappar**. Med tomt fält ska `QuickPlay\QuickPlay.WinUI.exe` och spelarens övriga publicerade filer finnas bredvid MyLibrary i releasepaketet. |
 
-I PowerShell listar `Get-MyLibraryRoot` dina anslutna bibliotek. Använd exempelvis `Find-MyLibraryTrack -Library Alla -Text natt` eller byt ut `Alla` mot ett biblioteksnamn. Fler exempel finns i [PowerShell-referensen](../MyLibrary_psd1.md).
+I PowerShell listar `Get-MyLibraryRoot` dina anslutna bibliotek. Använd exempelvis `Find-MyLibraryTrack -Library Alla -Text natt` eller byt ut `Alla` mot ett biblioteksnamn. Fler exempel finns i [PowerShell-referensen](../src/MyLibrary_psd1.md).

@@ -4,9 +4,23 @@ MyLibrary är ett Windows-program för att söka och redigera ID3-taggar i en lo
 
 ## Kom igång
 
-1. Öppna `Release\MyLibrary.exe` på en Windows x64-dator med .NET 10 Desktop Runtime. Behåll releasemappens struktur.
-2. Välj **Bibliotek → Lägg till mapp** och välj din musikmapp.
-3. Klicka på en mapp i trädet och skriv i sökrutan. Tryck **F2** i en taggcell för att redigera och **Enter** för att spara.
+1. Klona repot:
+   ```powershell
+   git clone https://github.com/Michael-Klinteberg_avevaemu/MyLibrary
+   cd MyLibrary
+   ```
+2. Installera BASS (`src\Core\Audio\bass.dll`), som inte ingår i git:
+   ```powershell
+   .\Snippets\Install-Bass.ps1
+   ```
+3. Öppna mappen i Copilot. I Copilot-appen lägger du till den klonade mappen som projekt. I Copilot CLI kör du `copilot` i repomappen.
+4. Bygg releasen med skillen `mylibrary-release`. I appen skriver du prompten `Bygg release med skillen mylibrary-release`. I CLI:
+   ```powershell
+   copilot -i "Bygg release med skillen mylibrary-release"
+   ```
+5. Öppna `Release\MyLibrary.exe`. Exe-filen kräver inte installerat .NET. Behåll undermapparna `PowerShell` och `QuickPlay` bredvid den.
+6. Välj **Bibliotek → Lägg till mapp** och välj din musikmapp.
+7. Klicka på en mapp i trädet och skriv i sökrutan. Tryck **F2** i en taggcell för att redigera och **Enter** för att spara.
 
 Du kan även bygga sökningar i flera steg, flytta och döpa om filer från listan, organisera låtar i egna virtuella bibliotek, spara sökresultat som virtuella mappar, granska dublettgrupper, öppna en mapp i QuickPlay och söka från PowerShell.
 
@@ -20,19 +34,22 @@ Om en musikfil har försvunnit från ett eget virtuellt bibliotek, dubbelklicka 
 
 | Jag vill … | Börja här |
 |---|---|
-| Använda biblioteket, förstå kortkommandon eller lösa ett problem | [Användarhandbok](Doc/Anvandarhandbok.md) |
-| Söka i biblioteket från ett skript | [PowerShell-referens och exempel](MyLibrary_psd1.md) |
+| Komma igång med appen och DJ-set | [Användarhandbok (HTML)](Doc/Handbok.html) |
+| Detaljer om kortkommandon, kolumner eller felsökning | [Utförlig handbok](Doc/Anvandarhandbok.md) |
+| Söka i biblioteket från ett skript | [PowerShell-referens och exempel](src/MyLibrary_psd1.md) |
 | Förstå hur koden hänger ihop och hitta en funktion | [Kodkarta med dataflöden och filregister](Doc/Kodkarta.md) |
 | Arbeta i projektet som AI-agent | [Projektinstruktioner](Agents.md) |
 
 ## Bygg från källkod
 
-Kör från projektroten på Windows med .NET 10 SDK eller en kompatibel senare SDK.
+Källkoden ligger i `src`, dokumentationen i `Doc` och den senaste releasen i `Release`. Kör från projektroten på Windows med .NET 10 SDK eller en kompatibel senare SDK.
+
+Installera BASS enligt [Kom igång](#kom-igång) och bygg sedan:
 
 ```powershell
-dotnet build MyLibrary.csproj
+dotnet build src/MyLibrary.csproj
 ```
 
 Vid utveckling väljer du testgrupper efter vad som ändrats. Vid release kör du hela kontrollprogrammet och båda PowerShell-kontrollerna. Kommandon och gruppindelning finns i [Bygg- och testinstruktionerna](Agents.md).
 
-Publiceringen inkluderar PowerShell-modulen. QuickPlay byggs från sitt eget projekt och distribueras separat i `Release\QuickPlay`. Den katalogen behövs när MyLibrary ska starta spelaren. Byggberoenden och paketversioner finns i [MyLibrary.csproj](MyLibrary.csproj).
+Releasen byggs med [release.ps1](.agents/skills/mylibrary-release/release.ps1) och debugbygget med [debug.ps1](.agents/skills/mylibrary-debug/debug.ps1). Publiceringen inkluderar PowerShell-modulen. QuickPlay byggs från sitt eget projekt och distribueras separat i `Release\QuickPlay`. Den katalogen behövs när MyLibrary ska starta spelaren. Byggberoenden och paketversioner finns i [MyLibrary.csproj](src/MyLibrary.csproj).
