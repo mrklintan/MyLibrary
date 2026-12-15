@@ -6,17 +6,17 @@ MyLibrary är ett Windows-program för att söka och redigera ID3-taggar i en lo
 
 1. Klona repot:
    ```powershell
-   git clone https://github.com/Michael-Klinteberg_avevaemu/MyLibrary
+   git clone https://github.com/mrklintan/MyLibrary
    cd MyLibrary
    ```
 2. Installera BASS (`src\Core\Audio\bass.dll`), som inte ingår i git:
    ```powershell
    .\Snippets\Install-Bass.ps1
    ```
-3. Öppna mappen i Copilot. I Copilot-appen lägger du till den klonade mappen som projekt. I Copilot CLI kör du `copilot` i repomappen.
-4. Bygg releasen med skillen `mylibrary-release`. I appen skriver du prompten `Bygg release med skillen mylibrary-release`. I CLI:
+3. Installera .NET 10 SDK och PowerShell 7. Modultesterna behöver även Windows PowerShell 5.1 och Python i PATH.
+4. Följ [releaseskillen](.agents/skills/mylibrary-release/SKILL.md) för en verifierad lokal release. Bygg- och teststeget körs från projektroten.
    ```powershell
-   copilot -i "Bygg release med skillen mylibrary-release"
+   pwsh -NoProfile -File .agents/skills/mylibrary-release/release.ps1
    ```
 5. Öppna `Release\MyLibrary.exe`. Exe-filen kräver inte installerat .NET. Behåll undermapparna `PowerShell` och `QuickPlay` bredvid den.
 6. Välj **Bibliotek → Lägg till mapp** och välj din musikmapp.
@@ -38,7 +38,7 @@ Om en musikfil har försvunnit från ett eget virtuellt bibliotek, dubbelklicka 
 | Detaljer om kortkommandon, kolumner eller felsökning | [Utförlig handbok](Doc/Anvandarhandbok.md) |
 | Söka i biblioteket från ett skript | [PowerShell-referens och exempel](src/MyLibrary_psd1.md) |
 | Förstå hur koden hänger ihop och hitta en funktion | [Kodkarta med dataflöden och filregister](Doc/Kodkarta.md) |
-| Arbeta i projektet som AI-agent | [Projektinstruktioner](Agents.md) |
+| Arbeta i projektet som AI-agent | [Projektinstruktioner](AGENTS.md) |
 
 ## Bygg från källkod
 
@@ -50,6 +50,6 @@ Installera BASS enligt [Kom igång](#kom-igång) och bygg sedan:
 dotnet build src/MyLibrary.csproj
 ```
 
-Vid utveckling väljer du testgrupper efter vad som ändrats. Vid release kör du hela kontrollprogrammet och båda PowerShell-kontrollerna. Kommandon och gruppindelning finns i [Bygg- och testinstruktionerna](Agents.md).
+Vid utveckling väljer du testgrupper efter vad som ändrats. Vid release kör du hela kontrollprogrammet och båda PowerShell-kontrollerna. Kommandon och gruppindelning finns i [testskillen](.agents/skills/mylibrary-test/SKILL.md).
 
 Releasen byggs med [release.ps1](.agents/skills/mylibrary-release/release.ps1) och debugbygget med [debug.ps1](.agents/skills/mylibrary-debug/debug.ps1). Publiceringen inkluderar PowerShell-modulen. QuickPlay byggs från sitt eget projekt och distribueras separat i `Release\QuickPlay`. Den katalogen behövs när MyLibrary ska starta spelaren. Byggberoenden och paketversioner finns i [MyLibrary.csproj](src/MyLibrary.csproj).

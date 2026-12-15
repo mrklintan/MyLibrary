@@ -1,6 +1,6 @@
-﻿---
+---
 name: mylibrary-handbok
-description: Skriv eller uppdatera MyLibrarys användarhandbok Doc\Handbok.html, en fristående HTML på svenska för DJ:ar med riktiga skärmbilder från Release\MyLibrary.exe inbäddade som base64. Använd när handboken ska skapas, uppdateras efter UI-ändringar, få nya skärmbilder eller kontrolleras inför en release, även när användaren bara säger "handboken", "manualen" eller "skärmbilderna i dokumentationen".
+description: Skapa eller uppdatera MyLibrarys svenska HTML-handbok och dess skärmbilder vid UI-ändring eller release.
 ---
 
 # Användarhandbok för MyLibrary

@@ -1,4 +1,4 @@
-﻿---
+---
 name: mylibrary-release
 description: Bygg en verifierad MyLibrary-release för Windows x64 som en enda exe till Release\. Uppdatera handboken och kodkartan, kör hela C#-sviten och modultesterna i båda PowerShell-värdarna och behåll bara den senaste versionen.
 ---
@@ -15,7 +15,7 @@ Releasen hamnar i `C:\Git\MyLibrary\Release` och byggs bara för Windows x64. Ma
    pwsh -NoProfile -File .agents/skills/mylibrary-release/release.ps1
    ```
    [release.ps1](release.ps1) avbryter vid första fel och gör följande i ordning:
-   - Varnar för lokala länkar och sökvägar inom backticks (`src/`, `Doc/`, `.agents/`) som inte finns i `Doc\*.md`, `Agents.md`, `Readme.md` och `src\MyLibrary_psd1.md`. Åtgärda varningarna och kör igen.
+   - Varnar för lokala länkar och sökvägar inom backticks (`src/`, `Doc/`, `.agents/`) som inte finns i `Doc\*.md`, `AGENTS.md`, `Readme.md` och `src\MyLibrary_psd1.md`. Åtgärda varningarna och kör igen.
    - Kör `dotnet run --project src/Checks/Checks.csproj -c Release -- --all`.
    - Publicerar till en temporär mapp och ersätter sedan innehållet i `Release\`. Mappen `Release\QuickPlay` behålls och skriptet varnar om den saknas. `Doc\Handbok.html` kopieras till `Release\Handbok.html` och jämförs med hash.
    - Kör `src/Checks/SearchModule.ps1` mot `Release\PowerShell\MyLibrary.psd1` i både Windows PowerShell 5.1 och PowerShell 7. Kontrollen kräver `python` i PATH.

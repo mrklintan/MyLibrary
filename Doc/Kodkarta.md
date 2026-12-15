@@ -1,6 +1,22 @@
 # MyLibrary – kodkarta
 
-**Läs först raden för din uppgift och följ sedan symbolerna i filregistret.** Kartan täcker projektets egen C#-kod, PowerShell-kod, projektfiler och kontroller. Genererade och publicerade kopior representeras av sina källor. Kartan är vanlig Markdown med ett Mermaid-diagram som GitHub kan rendera.
+## Snabbval för återanvändning
+
+Sök i tabellen med uppgiftens ord. Öppna den länkade källan och sök efter symbolen. Läs motsvarande symptom längre ned om du behöver följa fler anrop. Välj kontroller efter det som faktiskt ändras.
+
+| Uppgift | Befintlig ingång och delad logik | Relevanta Checks |
+|---|---|---|
+| Ribbon, meny, genväg | [ShellViewModel](../src/Shell/ShellViewModel.cs) → [Execute](../src/Shell/Workspace/LibraryWorkspace.Shell.cs). Koppla fler ingångar till samma kommando. | `main` |
+| Filter, SQL, PowerShell | [Engine](../src/Core/Search/Engine.cs) och [BuildQuery](../src/Core/Data/Library.cs) delas med [SearchApi](../src/Core/App/SearchApi.cs). Se [modulkontraktet](../src/MyLibrary_psd1.md). | `search`, `views`, SearchModule |
+| Skanning, F5, radurval | [Scanner](../src/Core/Scanning/Scanner.cs) → [ScanService](../src/Core/Scanning/ScanService.cs) → [bakgrundsuppdatering](../src/Shell/Workspace/LibraryWorkspace.BackgroundScan.cs) | `index`, `navigation`, `pause`, `main` |
+| F2, Tab, ID3 | [Cellredigeraren](../src/Shell/Workspace/LibraryWorkspace.CellEditor.cs) → [EditCell](../src/Core/Data/CellEdit.cs). För flera taggar per fil finns `SetIndexedTags`. | `main`, `tags` |
+| Flytt, namnbyte, ångra | [MoveFile och MoveToFolder](../src/Core/Data/Move.cs), [Rename](../src/Core/Data/Rename.cs) och [Revert](../src/Core/Undo/LibraryUndo.cs). Följ även [historiken i UI](../src/Shell/Workspace/LibraryWorkspace.Undo.cs). | `files`, `tags`, `main` |
+| Egna bibliotek, sparade sökningar, döda länkar | [Collections](../src/Core/Data/Collections.cs), [SavedViews](../src/Core/Data/SavedViews.cs), [LinkRepair](../src/Core/Data/LinkRepair.cs) | `collections`, `views` |
+| Export, kopiering, filnamnsmallar | [LibraryExport.Run](../src/Core/App/LibraryExport.cs) för hela noden. [TagFileTargets](../src/Core/App/TagFileTargets.cs) för förhandsvisning och mål via [mallprojektet](../src/TagFileNames/MyLibrary.TagFileNames.csproj). | `export` med [malltester](../src/Checks/TagFileNameChecks.cs) |
+| Genre Cleanup, dubletter | [GenreCleanup](../src/Shell/Workspace/LibraryWorkspace.GenreCleanup.cs) och [DuplicateGroup](../src/Shell/Workspace/LibraryWorkspace.DuplicateGroup.cs). Följ `ToolSource.Query` för urvalet. | `genres`, `duplicates` |
+| Inställningar, layout | [Settings](../src/Core/App/Settings.cs) → [kategorier](../src/Shell/Settings/SettingsCategories.cs) eller [WindowLayout](../src/Shell/Settings/WindowLayout.cs) | `main` med [inställningstester](../src/Checks/WpfSettingsChecks.cs) |
+| DJ-set, spellista, spelare | [DjSetMatcher](../src/Core/Search/DjSetMatcher.cs), [DjPlaylists](../src/Core/Data/DjPlaylists.cs) och delad [PreviewPlayer](../src/Shell/Player/PreviewPlayer.cs). QuickPlay är en separat app. | `djset`, `main` |
+
 
 ## Hitta rätt startpunkt
 
@@ -183,10 +199,10 @@ På denna arbetsstation finns källprojektet i `C:\Git\QuickPlay`. Under dess `C
 
 ## Underhåll kartan
 
-Filregistret beskriver handskrivna källor. Kör följande från `src` för att jämföra kartan med det aktuella filträdet efter en ändring.
+Kör följande från `src` för att hitta versionshanterade källfiler som saknar direktlänk i kartan. Tomt svar betyder att alla har en länk. Kontrollera även att ändrade symboler och anropskedjor stämmer.
 
 ```powershell
-rg --files -g '*.cs' -g '*.csproj' -g '*.ps1' -g '*.psm1' -g '*.psd1' -g '!**/bin/**' -g '!**/obj/**'
+git ls-files -- "*.cs" "*.xaml" "*.csproj" "*.ps1" "*.psm1" "*.psd1" | Where-Object { -not (Select-String -Quiet -SimpleMatch "../src/$_)" ../Doc/Kodkarta.md) }
 ```
 
 Den förenklade kartan använder namngivna relationer och direkta källhänvisningar för att göra projektet navigerbart. Förebild för upplägget är [Graphify](https://github.com/Graphify-Labs/graphify).
