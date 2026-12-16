@@ -13,7 +13,16 @@ MyLibrary är ett Windows-program för att söka och redigera ID3-taggar i en lo
    ```powershell
    .\Snippets\Install-Bass.ps1
    ```
-3. Installera .NET 10 SDK och PowerShell 7. Modultesterna behöver även Windows PowerShell 5.1 och Python i PATH.
+3. Installera .NET 10 SDK och PowerShell 7 med WinGet. Modultesterna kräver även Windows PowerShell 5.1, som ingår i Windows 10 och 11, och Python 3 i `PATH`. Kör bara raderna för de verktyg du saknar.
+
+   ```powershell
+   winget install --id Microsoft.DotNet.SDK.10 --exact --source winget
+   winget install --id Microsoft.PowerShell --exact --source winget
+   winget install --id Python.Python.3.13 --exact --source winget
+   ```
+
+   **Om du nyss installerat Python, stäng hela Windows Terminal eller Kommandotolken (cmd) och starta den igen** så att den läser in uppdaterad `PATH`. Gå tillbaka till projektmappen och kontrollera att `python --version` visar Python 3 innan du fortsätter.
+
 4. Följ [releaseskillen](.agents/skills/mylibrary-release/SKILL.md) för en verifierad lokal release. Bygg- och teststeget körs från projektroten.
    ```powershell
    pwsh -NoProfile -File .agents/skills/mylibrary-release/release.ps1
