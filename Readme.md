@@ -2,6 +2,17 @@
 
 MyLibrary är ett Windows-program för att söka och redigera ID3-taggar i en lokal samling av `.mp3`- och `.aif`-filer. WAV-filer indexeras också, med filnamnet utan filändelse som titel. Ett SQLite-index gör biblioteket sökbart direkt vid nästa start. När du sparar en tagg ändras både musikfilen och indexet.
 
+## Funktioner
+
+- Sök efter taggar, sökväg, filstorlek, datum och tomma fält.
+- Kombinera sökvillkor med **OCH**, **ELLER** och **INTE**.
+- Redigera taggar och döp om filer med mallar.
+- Hitta och granska dubletter.
+- Provlyssna med **Mellanslag** och välj egna kortkommandon.
+- Skapa DJ-set, spellistor och virtuella bibliotek.
+- Exportera till M3U, CSV eller en mapp med musikfiler.
+- Sök och redigera taggar från PowerShell.
+
 ## Kom igång
 
 1. Klona repot:
