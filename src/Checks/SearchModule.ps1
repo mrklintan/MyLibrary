@@ -12,7 +12,7 @@ with sqlite3.connect(sys.argv[1]) as c:
     c.executemany("INSERT INTO roots VALUES (?)", [(r"C:\Musik",),(r"C:\Musik\Sub",),(r"C:\Tom",)])
     c.execute("CREATE TABLE songs (name,artist,title,album,year,genre,comment,albumartist,track,composer,bpm,path,error,dir,common)")
     c.executemany("INSERT INTO songs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [
-        ("a.mp3","Alice ft. Bob","Sommarnatt","Skiva","2026","","","","","","",r"C:\Musik\a.mp3","",r"C:\Musik","a mp3 alice bob sommarnatt skiva"),
+        ("a.mp3","Alice ft. Bob","Sommarnatt","Skiva",None,"","","","","","",r"C:\Musik\a.mp3","",r"C:\Musik","a mp3 alice bob sommarnatt skiva"),
         ("b.aif","Anna","Natt","Album","2025","","","","","","",r"C:\Musik\Sub\b.aif","",r"C:\Musik\Sub","b aif anna natt album")])
     for column in ("stamp","created","duration","size"):
         c.execute("ALTER TABLE songs ADD COLUMN "+column+" INTEGER")
@@ -48,6 +48,22 @@ with sqlite3.connect(sys.argv[1]) as c:
     $negative=@(Find-MyLibraryTrack -Database $db -Rule (New-MyLibraryRule Artist '"Alice ft. Bob"' -Mode 'Innehåller inte'))
     if($without.Count -ne 1 -or $without[0].Filnamn -ne 'a.mp3' -or
        $negative.Count -ne 1 -or $negative[0].Filnamn -ne 'b.aif'){throw 'INTE eller Innehåller inte med citerad fras'}
+    $day=[datetime]::new(638713296000000000,[DateTimeKind]::Utc).ToLocalTime().ToString('yyyy-MM-dd')
+    if($files[0].Storlek -ne 1572864 -or $files[0].Längd -ne 210 -or $files[0].Ändrad -ne $day -or $files[0].Skapad -ne $day){
+        throw 'Sökbara filuppgifter saknas i resultatraden'
+    }
+    foreach($empty in @('', $null, 'TOM', 'NULL', '""', "''")){
+        $rule=New-MyLibraryRule År $empty -Mode 'Är exakt'
+        $emptyYear=@(Find-MyLibraryTrack -Database $db -Rule $rule)
+        if($emptyYear.Count -ne 1 -or $emptyYear[0].Filnamn -ne 'a.mp3'){throw "Tomt år med $empty"}
+    }
+    $emptyRules=@((New-MyLibraryRule Genre ''),(New-MyLibraryRule Skapad $null),(New-MyLibraryRule Längd TOM))
+    $missing=@(Find-MyLibraryTrack -Database $db -Rule $emptyRules)
+    if($missing.Count -ne 1 -or $missing[0].Filnamn -ne 'b.aif' -or $null -ne $missing[0].Skapad -or $null -ne $missing[0].Längd){
+        throw 'Tom sträng, saknat datum och okänd längd'
+    }
+    $filled=@((New-MyLibraryRule Titel '' -Mode 'Innehåller inte'),(New-MyLibraryRule Längd TOM -Join INTE))
+    if((Find-MyLibraryTrack -Database $db -Rule $filled).Filnamn -ne 'a.mp3'){throw 'Ifyllda fält'}
     $simple=@(Find-MyLibraryTrack 'Bob & Alice' -Database $db)
     if($simple.Count -ne 1 -or $simple[0].Filnamn -ne 'a.mp3'){throw 'Enkel sökning'}
     $rules=@((New-MyLibraryRule År 2025 -Mode 'är exakt'),(New-MyLibraryRule Artist 'alice feat. bob' -Mode 'Är exakt' -Join eller))

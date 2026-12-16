@@ -30,6 +30,18 @@ public static class SearchApi
         };
     }
 
+    static object? ResultValue(DataRow row,DataColumn column)
+    {
+        if(row.IsNull(column))return null;
+        var value=row[column];
+        return column.ColumnName switch {
+            "Ändrad" or "Skapad"=>new DateTime((long)value,DateTimeKind.Utc).ToLocalTime()
+                .ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture),
+            "Längd" when (long)value<0=>null,
+            _=>value
+        };
+    }
+
     public static int Run(TextReader input,TextWriter output,TextWriter error)
     {
         try
@@ -93,12 +105,13 @@ public static class SearchApi
                 using var schema=Library.Command(c,"SELECT 1 FROM sqlite_master WHERE name='view_placement'");
                 includeViews=schema.ExecuteScalar()!=null;
             }
-            var query=Library.BuildQuery(folder,request.Recursive,rules,root:root,collection:request.Node,includeNestedViews:includeViews);
+            var query=Library.BuildQuery(folder,request.Recursive,rules,root:root,collection:request.Node,includeNestedViews:includeViews,
+                fileDetails:true,includeCreated:true);
             if (request.Action=="Build") output.WriteLine(JsonSerializer.Serialize(query));
             else if (request.Action=="Find") {
                 var rows = new Library(request.Database).Query(query);
                 foreach(DataRow row in rows.Rows) {
-                    var track=rows.Columns.Cast<DataColumn>().ToDictionary(col=>col.ColumnName,col=>row[col]);
+                    var track=rows.Columns.Cast<DataColumn>().ToDictionary(col=>col.ColumnName,col=>ResultValue(row,col));
                     output.WriteLine(JsonSerializer.Serialize(track));
                 }
             } else throw new InvalidDataException("Okänt sökkommando.");

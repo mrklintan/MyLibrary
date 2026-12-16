@@ -4,7 +4,7 @@ Använd modulen för att hitta indexerade MP3-, AIF- och WAV-filer, läsa deras 
 
 ## Import
 
-Modulversion 1.3.0 kräver Windows PowerShell 5.1 eller PowerShell 7 på Windows. Sökning och SQL-generering startar `MyLibrary.exe --search-api` i releasemappen ovanför modulen och kräver inget `dotnet` i PATH. Behåll releasemappens struktur.
+Modulversion 1.4.0 kräver Windows PowerShell 5.1 eller PowerShell 7 på Windows. Sökning och SQL-generering startar `MyLibrary.exe --search-api` i releasemappen ovanför modulen och kräver inget `dotnet` i PATH. Använd modulen tillsammans med den MyLibrary.exe som byggts från samma kodversion. Ladda om med `Import-Module -Force` om en äldre version redan är importerad.
 
 ```powershell
 Import-Module 'C:\Git\MyLibrary\Release\PowerShell\MyLibrary.psd1' -ErrorAction Stop
@@ -80,6 +80,8 @@ $spår | Select-Object Artist, Titel, Sökväg
 
 ## Avancerad sökning
 
+I appen motsvarar **Villkor** parametern `-Join`, **Fält** motsvarar `-Field`, **Jämförelse** motsvarar `-Mode` och sökvärdet anges med `-Value`. Använd samma regler med `New-MyLibraryQuery` för att se SQL och `Find-MyLibraryTrack` för att få träffar.
+
 Textfält är `Alla vanliga`, `Filnamn`, `Artist`, `Titel`, `Album`, `Albumartist`, `Kommentar`, `År`, `Genre`, `Spårnummer`, `Kompositör`, `BPM`, `Key` och `Energi`.
 
 | `-Mode` | Matchning |
@@ -89,9 +91,32 @@ Textfält är `Alla vanliga`, `Filnamn`, `Artist`, `Titel`, `Album`, `Albumartis
 | `Är exakt` | Hela det normaliserade fältet är lika med det normaliserade sökvärdet. |
 | `Börjar med` | Det normaliserade fältet börjar med sökvärdet i angiven ordning. |
 
-Ange ett sökvärde med minst ett synligt tecken. `Sökväg` och `Läsfel` har också textlägen. En sökväg jämförs som en sammanhängande sträng med bevarade skiljetecken och utan hänsyn till skiftläge. För `År`, `Spårnummer`, `BPM` och `Energi` finns dessutom `Större än` och `Mindre än` för numeriska jämförelser.
+`Sökväg` och `Läsfel` har också textlägen. En sökväg jämförs som en sammanhängande sträng med bevarade skiljetecken och utan hänsyn till skiftläge. För `År`, `Spårnummer`, `BPM` och `Energi` finns dessutom `Större än` och `Mindre än` för numeriska jämförelser.
 
-För följande filfält är standardläget `Är exakt`. Sökningen använder indexets värden även om fälten saknas i resultatraden.
+### Tomma och ifyllda fält
+
+Välj ett enskilt fält och ange `TOM`, `NULL`, `''`, `""` eller `$null`. PowerShell tolkar båda citatteckensparen som en tom sträng. Modulen översätter den och `$null` till sökmotorns `TOM`. Även bokstavliga citatteckenspar som `'""'` fungerar. Ett värde med enbart blanksteg avvisas.
+
+- `Innehåller` och `Är exakt` hittar saknade värden, tom text och fält med enbart vanliga mellanslag. Okänd längd räknas som tom, medan noll sekunder är ett värde.
+- `Innehåller inte` hittar ifyllda textfält. Använd `-Join INTE` med `Är exakt` för ifyllda datum, storlekar och längder.
+- I `Alla vanliga` och i snabbsökningen är `Tom` ett vanligt sökord. Använd ett enskilt fält för tomsökning.
+
+```powershell
+# Låtar utan år men med en ifylld genre
+$regler = @(
+    New-MyLibraryRule År '' -Mode 'Är exakt'
+    New-MyLibraryRule Genre TOM -Mode 'Innehåller inte'
+)
+Find-MyLibraryTrack -Rule $regler | Select-Object Artist, Titel, År, Genre
+
+# Saknat skapandedatum respektive känd längd
+Find-MyLibraryTrack -Rule (New-MyLibraryRule Skapad $null)
+Find-MyLibraryTrack -Rule (New-MyLibraryRule Längd TOM -Join INTE)
+```
+
+### Filstorlek, längd och datum
+
+För följande filfält är standardläget `Är exakt`. Sökningen använder de indexerade värdena.
 
 | Fält | Ytterligare lägen | Värde |
 |---|---|---|
@@ -106,6 +131,8 @@ $villkor = @(
 )
 Find-MyLibraryTrack -Rule $villkor
 ```
+
+### Kombinera regler
 
 **Regelordningen styr grupperingen.** Varje nytt steg kombineras med hela det föregående uttrycket. `-Join` tar `OCH` (standard), `ELLER` eller `INTE`. Första steget med `INTE` utesluter träffar ur hela urvalet. I senare steg betyder `INTE` att hela det tidigare resultatet kombineras med det omvända villkoret genom OCH. Exempelvis ger `New-MyLibraryRule Titel Remix -Join INTE` samma urval som `New-MyLibraryRule Titel Remix -Mode 'Innehåller inte'`. I samma steg tar de två negationerna ut varandra. Reglerna `A`, `ELLER B`, `OCH C` betyder `((A ELLER B) OCH C)`. Om även `-Text` anges läggs textvillkoret sist med `OCH`.
 
@@ -139,6 +166,6 @@ Kör samma anrop utan `-Preview` för att lägga till bekräftade träffar. `Fin
 
 ## Resultat och felhantering
 
-Varje träff har egenskaperna `Filnamn`, `Artist`, `Titel`, `Album`, `År`, `Genre`, `Kommentar`, `Albumartist`, `Spårnummer`, `Kompositör`, `BPM`, `Key`, `Energi`, `Sökväg` och `Läsfel`. Appens listvy och dess CSV-export innehåller även storlek i byte och längd i sekunder. Modulens resultat använder grunduppsättningen av fält ovan. Standardordningen är artist, titel och filnamn. Använd `Sökväg` för att identifiera filen. `Läsfel` beskriver ett eventuellt fel när appen läste just den filen.
+Varje träff har egenskaperna `Filnamn`, `Artist`, `Titel`, `Album`, `År`, `Genre`, `Kommentar`, `Albumartist`, `Spårnummer`, `Kompositör`, `BPM`, `Key`, `Energi`, `Sökväg` och `Läsfel`. Dessutom får du `Storlek` i byte, `Längd` i sekunder samt `Skapad` och `Ändrad` som lokala datum i formatet `ÅÅÅÅ-MM-DD`. Saknade filuppgifter och okänd längd returneras som `$null`. När du använder storleken i en ny regel, ange enheten B eftersom ett tal utan enhet tolkas som MB. Standardordningen är artist, titel och filnamn. Använd `Sökväg` för att identifiera filen. `Läsfel` beskriver ett eventuellt fel när appen läste just den filen.
 
 Samla resultatet med `@(...)` för att få en array även vid noll eller en träff. Ett lyckat anrop med noll träffar ger en tom array. Hantera exekveringsfel separat med `-ErrorAction Stop` och `try/catch`. Vid laddningsfel, kontrollera att `MyLibrary.exe` finns i mappen ovanför `PowerShell`. Vid databasfel, kontrollera sökvägen och att appen har skapat indexet för den aktuella Windows-användaren.

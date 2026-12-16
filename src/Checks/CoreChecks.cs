@@ -24,6 +24,8 @@ internal partial class Checks
         int Count(string field,string mode,string value)=>db.Query("",true,[new(field,mode,value,"OCH")]).Rows.Count;
         Check(Count("Sökväg","Är exakt",path.ToUpperInvariant())==1 && Count("Sökväg","Innehåller",@"å & x\")==1 &&
             Count("Sökväg","Börjar med","c:/DJ/")==4,"Sökväg bevarar skiljetecken och hanterar svenska tecken");
+        Check(Count("År","Är exakt","TOM")==4 && Count("År","Är exakt","2026")==0 &&
+            Count("År","Innehåller inte","NULL")==0,"NULL i årtal kan sökas och uteslutas utan fel vid normalisering");
         var saved=db.SaveSearch(Library.BuildQuery("",true,[new("Storlek","Större än","1 MB","OCH")]));
         Check(db.Query(Library.BuildQuery("",true,[new("Sökväg","Är exakt",path,"OCH")],viewId:saved)).Rows.Count==1,
             "Sökväg inom sparad sökning har entydig SQL-kolumn");

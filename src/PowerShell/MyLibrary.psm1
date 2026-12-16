@@ -2,13 +2,23 @@
     <#
     .SYNOPSIS
     Skapar ett steg för avancerad sökning. Join kombinerar steget med föregående uttryck.
+    .PARAMETER Value
+    TOM, NULL, en tom sträng eller $null söker efter saknade värden i ett valt fält.
+    .PARAMETER Mode
+    Standard är Är exakt för Storlek, Längd, Ändrad och Skapad, annars Innehåller.
+    .PARAMETER Join
+    OCH, ELLER eller INTE. INTE utesluter träffar på steget.
+    .EXAMPLE
+    Find-MyLibraryTrack -Rule (New-MyLibraryRule År '')
+    .EXAMPLE
+    Find-MyLibraryTrack -Rule (New-MyLibraryRule Ändrad '2026-01-01' -Mode 'Nyare än')
     #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory,Position=0)]
         [ValidateSet('Alla vanliga','Filnamn','Artist','Titel','Album','Albumartist','Kommentar','År','Genre','Spårnummer','Kompositör','BPM','Key','Energi','Sökväg','Storlek','Längd','Ändrad','Skapad','Läsfel')]
         [string]$Field,
-        [Parameter(Mandatory,Position=1)][ValidateNotNullOrEmpty()][string]$Value,
+        [Parameter(Mandatory,Position=1)][AllowNull()][AllowEmptyString()][string]$Value,
         [ValidateSet('Innehåller','Innehåller inte','Börjar med','Är exakt','Större än','Mindre än','Nyare än','Äldre än')][string]$Mode='Innehåller',
         [ValidateSet('OCH','ELLER','INTE')][string]$Join='OCH'
     )
@@ -22,7 +32,16 @@
     if(!$PSBoundParameters.ContainsKey('Mode') -and $canonical.Field -in 'Storlek','Längd','Ändrad','Skapad'){
         $canonical.Mode='Är exakt'
     }
-    [pscustomobject]@{Field=$canonical.Field;Value=$Value;Mode=$canonical.Mode;Join=$canonical.Join}
+    # PowerShell removes the quotes in both '' and "" before binding the argument.
+    if([string]::IsNullOrEmpty($Value)){
+        if($canonical.Field -eq 'Alla vanliga' -or $canonical.Mode -notin 'Innehåller','Innehåller inte','Är exakt'){
+            throw 'Välj ett enskilt fält och Innehåller, Innehåller inte eller Är exakt för ett tomt värde.'
+        }
+        $Value='TOM'
+    } elseif([string]::IsNullOrWhiteSpace($Value)){
+        throw 'Ange ett sökvärde eller använd TOM för ett tomt fält.'
+    }
+    [pscustomobject]@{Field=$canonical.Field;Value=$Value.Trim();Mode=$canonical.Mode;Join=$canonical.Join}
 }
 
 function Invoke-LibrarySearch {

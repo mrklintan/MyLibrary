@@ -9,8 +9,13 @@ public partial class Library(string file) : ILibrary
     public SqliteConnection Open(bool readOnly = false)
     {
         var c = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file, Mode = readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWriteCreate, ForeignKeys=true, DefaultTimeout = 15 }.ToString());
-        c.Open(); c.CreateFunction<string,string>("fold",s=>s.ToLowerInvariant(),true);
-        c.CreateFunction<string,string,bool>("under_root",UnderRoot,true); c.CreateFunction<string, string>("norm", Engine.Normalize, true); c.CreateFunction<string, string>("words", Engine.Words, true); c.CreateFunction<string?,string,bool>("phrase",Engine.HasPhrase,true); return c;
+        c.Open();
+        c.CreateFunction<string?,string>("fold",s=>s?.ToLowerInvariant()??"",true);
+        c.CreateFunction<string,string,bool>("under_root",UnderRoot,true);
+        c.CreateFunction<string?,string>("norm",s=>Engine.Normalize(s??""),true);
+        c.CreateFunction<string?,string>("words",s=>Engine.Words(s??""),true);
+        c.CreateFunction<string?,string,bool>("phrase",Engine.HasPhrase,true);
+        return c;
     }
     public static SqliteCommand Command(SqliteConnection c, string sql, params object[] values)
     {
@@ -102,13 +107,14 @@ public partial class Library(string file) : ILibrary
     public static string Prefix(string path) => Path.EndsInDirectorySeparator(path) ? path : path + Path.DirectorySeparatorChar;
     public sealed record SearchQuery(string Sql, Dictionary<string,string> Parameters);
 
-    public static SearchQuery BuildQuery(string dir,bool recursive,IEnumerable<Rule> rules, IReadOnlyCollection<string>? paths=null,long? viewId=null,bool groups=false,bool fileDetails=false,bool media=false,string? root=null,long? collection=null,bool showMissing=false,bool includeNestedViews=true)
+    public static SearchQuery BuildQuery(string dir,bool recursive,IEnumerable<Rule> rules, IReadOnlyCollection<string>? paths=null,long? viewId=null,bool groups=false,bool fileDetails=false,bool media=false,string? root=null,long? collection=null,bool showMissing=false,bool includeNestedViews=true,bool includeCreated=false)
     {
         var (filter, values) = Engine.Compile(rules);
         var parameters = values.Select((value,index)=>(value,index)).ToDictionary(p=>"$p"+p.index,p=>p.value);
         string sql = "SELECT name AS Filnamn,artist AS Artist,title AS Titel,album AS Album,year AS År,genre AS Genre,comment AS Kommentar,albumartist AS Albumartist,track AS Spårnummer,composer AS Kompositör,bpm AS BPM,path AS Sökväg,error AS Läsfel,coalesce(musical_key,'') AS Key,coalesce(energy,'') AS Energi FROM songs WHERE 1=1";
         if(media || fileDetails)sql=sql.Replace(" FROM songs WHERE",", size AS Storlek, duration AS Längd FROM songs WHERE");
         if(fileDetails)sql=sql.Replace(" FROM songs WHERE",", stamp AS Ändrad FROM songs WHERE");
+        if(includeCreated)sql=sql.Replace(" FROM songs WHERE",", created AS Skapad FROM songs WHERE");
         if(collection.HasValue){
             string nodes=recursive ? """
                 WITH RECURSIVE subtree(id) AS (SELECT $collection UNION ALL
@@ -155,15 +161,19 @@ public partial class Library(string file) : ILibrary
         using var c = Open(readOnly:true);
         using var cmd = c.CreateCommand();
         // A read-only PowerShell client may open an index before the new GUI migrates it.
-        using var schema=Command(c,"SELECT count(*) FROM pragma_table_info('songs') WHERE name='energy'");
-        cmd.CommandText = (long)schema.ExecuteScalar()! == 0
-            ? "WITH songs AS (SELECT *, '' AS musical_key, '' AS energy FROM main.songs) " + query.Sql
-            : query.Sql;
+        using var schema=Command(c,"SELECT name FROM pragma_table_info('songs')");
+        var columns=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using(var names=schema.ExecuteReader())while(names.Read())columns.Add(names.GetString(0));
+        var missing=new List<string>();
+        foreach(var name in new[]{"musical_key","energy","created","duration"})
+            if(!columns.Contains(name))missing.Add($"NULL AS {name}");
+        cmd.CommandText=missing.Count==0 ? query.Sql
+            : $"WITH songs AS (SELECT *, {string.Join(", ",missing)} FROM main.songs) "+query.Sql;
         foreach (var pair in query.Parameters) cmd.Parameters.AddWithValue(pair.Key,pair.Value);
         using var reader=cmd.ExecuteReader();
         var rows=new DataTable();
         // SQLite cannot infer the type of a computed column when the result is empty.
-        for (int i=0;i<reader.FieldCount;i++) rows.Columns.Add(reader.GetName(i),reader.GetName(i) is "Dublettgrupp" or "Storlek" or "Längd" or "Ändrad"?typeof(long):typeof(string));
+        for (int i=0;i<reader.FieldCount;i++) rows.Columns.Add(reader.GetName(i),reader.GetName(i) is "Dublettgrupp" or "Storlek" or "Längd" or "Ändrad" or "Skapad"?typeof(long):typeof(string));
         var values=new object[reader.FieldCount];
         while(reader.Read()) { reader.GetValues(values); rows.Rows.Add(values); }
         rows.AcceptChanges();
