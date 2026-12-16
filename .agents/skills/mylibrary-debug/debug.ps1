@@ -10,12 +10,14 @@ $debug = Join-Path $Root 'debug'
 function Step($name) { Write-Host "== $name" -ForegroundColor Cyan }
 function Native { & $args[0] $args[1..($args.Count - 1)]; if ($LASTEXITCODE) { throw "$($args[0]) avslutades med kod $LASTEXITCODE" } }
 
-# Första matchande mönster vinner. Grupperna beskrivs i Agents.md.
+# Första matchande mönster vinner. Grupperna beskrivs i AGENTS.md.
 $map = [ordered]@{
     'src/App/ShellFile\.cs'                                = 'shell'
     'src/(App/RecycleBin|Shell/Dialogs/RecycleProgress)'   = 'duplicates'
     'src/Core/App/SearchApi\.cs|src/PowerShell/|SearchModule'= 'search', 'module'
-    'LibraryExport|\.Export\.cs'                           = 'export'
+    'CopyConflictChecks|src/Core/App/IssueLog'             = 'files', 'export'
+    'src/Core/Undo/|\.Undo\.cs'                            = 'files', 'tags', 'main'
+    'LibraryExport|\.Export\.cs|TagFile|TagToFile|FileToTag|src/TagFileNames/' = 'export'
     'src/Core/Data/CellEdit|\.CellEditor\.cs'              = 'tags', 'main'
     'src/Core/Data/(Move|Rename)'                          = 'files'
     'Collections|SearchLibraries|LibraryScope|LinkRepair'  = 'collections'
@@ -46,7 +48,7 @@ foreach ($file in $Files -replace '\\', '/') {
     $hit = $map.Keys | Where-Object { $file -match $_ } | Select-Object -First 1
     if ($hit) { foreach ($g in $map[$hit]) { if (!$groups.Contains($g)) { $groups.Add($g) } } } else { $unmapped += $file }
 }
-foreach ($file in $unmapped) { Write-Warning "Ingen grupp för $file. Välj grupper själv enligt Agents.md." }
+foreach ($file in $unmapped) { Write-Warning "Ingen grupp för $file. Välj grupper själv enligt AGENTS.md." }
 $module = $groups.Remove('module')
 Write-Host "Grupper: $(if ($groups.Count) { $groups -join ' ' } else { 'inga' })$(if ($module) { ' + modulkontroll' })"
 if ($ListOnly) { return }

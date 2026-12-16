@@ -6,7 +6,7 @@ namespace MyLibrary.TagFileNames;
 public sealed record TagFileSource(string Path,int Number,IReadOnlyDictionary<string,string?> Tags);
 
 /// <summary>A planned target relative to the caller's base folder, with notes on adjusted names, or the reason the file is skipped.</summary>
-public sealed record TagFilePlan(TagFileSource Source,string? RelativePath,IReadOnlyList<string> Notes,string? Error);
+public sealed record TagFilePlan(TagFileSource Source,string? RelativePath,IReadOnlyList<string> Notes,string? Error,bool NameConflict=false);
 
 /// <summary>The outcome of one file: its actual full target, or why it was not copied or renamed.</summary>
 public sealed record TagFileResult(TagFileSource Source,string? Target,string? Error);
@@ -76,7 +76,7 @@ public static class TagToFile
             while(planned.Contains(Key())||occupied(source.Path,relative))relative=Path.Combine([..folders,FileNames.Suffixed(name,++number)]);
             if(number>1)notes.Add($"Namnet fanns redan och fick tillägget ({number}).");
             planned.Add(Key());
-            plans.Add(new(source,relative,notes,null));
+            plans.Add(new(source,relative,notes,null,number>1));
         }
         return plans;
     }

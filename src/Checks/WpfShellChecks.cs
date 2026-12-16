@@ -159,6 +159,35 @@ internal partial class Checks
                     Check(settings.Current.Rules.SequenceEqual(original.Rules) && model.RuleValue=="Wpf" && model.RuleField=="Titel" &&
                         WpfVisuals<Fluent.TextBox>(ribbon).Single().Text=="Wpf",
                         "Ångra i ribbonen återställer regelns inmatningsvärden");
+                    Check(model.RuleJoins.SequenceEqual(["OCH","ELLER","INTE"]) &&
+                        model.RuleModes.SequenceEqual(["Innehåller","Innehåller inte","Börjar med","Är exakt"]),
+                        "Ribbonen erbjuder INTE och Innehåller inte för text");
+                    model.RuleJoin="INTE";model.RuleMode="Börjar med";
+                    model.ExecuteWorkspaceCommand.Execute(WorkspaceCommand.AddRule);
+                    Check(model.RulePreview.Contains("OCH INTE ([Titel]"),"INTE visas i aktiva sökregler");
+                    model.ExecuteWorkspaceCommand.Execute(WorkspaceCommand.UndoRule);
+                    Check(model.RuleJoin=="INTE" && model.RuleMode=="Börjar med","Ångra steg återställer INTE och jämförelsen");
+                    model.RuleJoin="OCH";
+                    model.RuleField="Storlek";model.RuleMode="Större än";model.RuleValue="10,5 MB";
+                    model.ExecuteWorkspaceCommand.Execute(WorkspaceCommand.AddRule);
+                    model.ExecuteWorkspaceCommand.Execute(WorkspaceCommand.UndoRule);
+                    Check(model.RuleMode=="Större än" && model.RuleValue=="10,5 MB" &&
+                        model.RuleModes.Contains("Mindre än"),"Storlek har numeriska jämförelser och regeln kan ångras");
+                    model.RuleField="Ändrad";model.RuleValue="2026-02-30";
+                    var calendarMenu=WpfVisuals<Fluent.DropDownButton>(ribbon).Single(b=>b.Header?.ToString()=="Kalender");
+                    Check(calendarMenu.IsVisible && !model.ExecuteWorkspaceCommand.CanExecute(WorkspaceCommand.AddRule) &&
+                        model.RuleWarning.Length>0,"Ogiltigt datum ger hjälp och kan inte läggas till");
+                    model.RuleMode="Nyare än";
+                    var calendar=(SW.Controls.Calendar)calendarMenu.Items[0];
+                    calendarMenu.IsDropDownOpen=true;
+                    PumpShell(()=>calendar.IsVisible);
+                    calendar.SelectedDate=new DateTime(2026,3,29);
+                    PumpShell(()=>!calendarMenu.IsDropDownOpen);
+                    Check(model.RuleValue=="2026-03-29" && model.ExecuteWorkspaceCommand.CanExecute(WorkspaceCommand.AddRule) &&
+                        WpfVisuals<Fluent.ComboBox>(ribbon).Any(b=>b.SelectedItem?.ToString()=="Nyare än"),
+                        "Kalendern fyller i datum och ribbonen visar rätt jämförelse");
+                    model.RuleField="Titel";
+                    Check(!calendarMenu.IsVisible && model.RuleMode=="Innehåller","Textfält återställer textjämförelser");
                     model.RuleValue="pågående inmatning";
                     workspace.SetBackgroundScan(true);workspace.SetBackgroundScan(false);
                     Check(model.RuleValue=="pågående inmatning","Skanningsstatus avbryter inte inmatning i ribbonen");
@@ -242,7 +271,16 @@ internal partial class Checks
                         !ReferenceEquals(playerPane.Parent,docking.Folder.Parent),
                         "Spelaren har en egen dockningspanel i skalet, skild från mappanelen även efter frigöring och dockning");
                     playerPane.Float();
-                    PumpShell(()=>playerPane.IsFloating && application.Windows.OfType<LayoutAnchorableFloatingWindowControl>().Any());
+                    LayoutAnchorableFloatingWindowControl? PlayerWindow()=>application.Windows.OfType<LayoutAnchorableFloatingWindowControl>()
+                        .SingleOrDefault(w=>w.IsVisible && w.Model.Descendents().Contains(playerPane));
+                    PumpShell(()=>playerPane.IsFloating && PlayerWindow()!=null);
+                    CheckPlayerDrop(window,PlayerWindow()!);
+                    PumpShell(()=>!playerPane.IsFloating && playerPane.IsVisible);
+                    Check(playerPane.Content==workspace.Player && playerPane.FindParent<LayoutPanel>() is {Orientation:SW.Controls.Orientation.Vertical} stack &&
+                        stack.Children.First() is LayoutDocumentPane && !stack.Descendents().Contains(docking.Folder),
+                        "Spelaren kan släppas under Musikbibliotek utan att sträcka sig under mappträdet");
+                    playerPane.Float();
+                    PumpShell(()=>playerPane.IsFloating && PlayerWindow()!=null);
                     playerPane.Dock();
                     PumpShell(()=>!playerPane.IsFloating && playerPane.IsVisible);
                     Check(playerPane.Content==workspace.Player && !ReferenceEquals(playerPane.Parent,docking.Folder.Parent),
@@ -272,6 +310,7 @@ internal partial class Checks
                     PumpShell(()=>docking.Folder.IsAutoHidden);
                     playerPane.ToggleAutoHide();
                     PumpShell(()=>playerPane.IsAutoHidden);
+                    playerPane.CanDockAsTabbedDocument=false; // Simulate an older saved layout.
                     window.Left=130;window.Top=110;window.Width=1120;window.Height=720;
                 }
                 finally{ClosePopups();window.Close();}
@@ -287,7 +326,7 @@ internal partial class Checks
                     "WPF sparar tema och layout utan att tappa sökregler, rotnamn eller biblioteksdata");
                 var restoredDock=new DockingService(settings,theme,Microsoft.Extensions.Logging.Abstractions.NullLogger<DockingService>.Instance);
                 restoredDock.Initialize(new DockingManager(),new object(),new object(),new object());
-                Check(restoredDock.AutoHide && !restoredDock.Floating && restoredDock.Player?.IsAutoHidden==true,
+                Check(restoredDock.AutoHide && !restoredDock.Floating && restoredDock.Player is {IsAutoHidden:true,CanDockAsTabbedDocument:true},
                     "AvalonDock återläser sin sparade layout och kopplar panelinnehållet via stabila id:n");
                 var older=new DockingManager {Layout=new LayoutRoot {RootPanel=new LayoutPanel {Children={
                     new LayoutAnchorablePane(new LayoutAnchorable {ContentId="folders",Content=new object()}),
@@ -370,6 +409,22 @@ internal partial class Checks
     {
         foreach(var node in nodes){yield return node;foreach(var child in Flatten(node.Children))yield return child;}
     }
+    // Dock() bypasses AvalonDock's hit testing. Exercise the actual drop area and bottom panel target instead.
+    static void CheckPlayerDrop(ShellWindow window,LayoutAnchorableFloatingWindowControl floating)
+    {
+        var manager=WpfVisuals<DockingManager>(window).Single();
+        var host=typeof(DockingManager).GetInterface("IOverlayWindowHost")!;
+        var areas=(IEnumerable<object>)host.GetMethod("GetDropAreas")!.Invoke(manager,[floating])!;
+        var pane=areas.OfType<DropArea<LayoutDocumentPaneControl>>().SingleOrDefault();
+        Check(pane!=null,"Musikbibliotek är en släppyta när spelaren dras");
+        var targetType=typeof(DockingManager).Assembly.GetType("AvalonDock.Controls.DocumentPaneDropAsAnchorableTarget",true)!;
+        var target=Activator.CreateInstance(targetType,Private|System.Reflection.BindingFlags.Public,null,
+            [pane!.AreaElement,SW.Rect.Empty,DropTargetType.DocumentPaneDockAsAnchorableBottom],null);
+        targetType.GetMethod("Drop",[typeof(LayoutFloatingWindow)])!.Invoke(target,[floating.Model]);
+        manager.Layout.CollectGarbage();
+        host.GetMethod("HideOverlayWindow")!.Invoke(manager,null);
+    }
+
     static IEnumerable<T> WpfVisuals<T>(SW.DependencyObject parent) where T:SW.DependencyObject
     {
         if(parent is T match)yield return match;

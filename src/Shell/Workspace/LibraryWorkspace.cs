@@ -72,6 +72,7 @@ internal sealed partial class LibraryWorkspace : IWorkspace, IDisposable
         player=new PreviewPlayer(createAudio());
         player.Failed+=SetStatus;
         player.UseTrackSelection(ToggleSelectedTrack);
+        player.SetPlaybackShortcut(Tracks.ListShortcut.Listen.Gesture(state));
         list.ShowPlayerStatus(player);
         InstallMenus(); InstallCollectionDrag(); InstallCellEditor();
         list.List.SelectionChanged+=(_,_)=>CommandsChanged?.Invoke();
@@ -117,7 +118,14 @@ internal sealed partial class LibraryWorkspace : IWorkspace, IDisposable
         ReloadFolderView();QueueSelectedFolder();NavigationChanged?.Invoke();
     }
     IEnumerable<NavNode> AllNodes()=>root.Descendants().Prepend(root);
-    void AddRule() { if (string.IsNullOrWhiteSpace(ruleInput.Value)) return; var r = ruleInput; state.Rules.Add(new(r.Field, r.Mode, r.Value.Trim(), r.Join)); ruleInput = r with { Value = "" }; ChangedRules(); }
+    void AddRule()
+    {
+        var r=ruleInput;
+        if(!Engine.ValidValue(r.Field,r.Mode,r.Value))return;
+        state.Rules.Add(new(r.Field,r.Mode,r.Value.Trim(),r.Join));
+        ruleInput=r with { Value="" };
+        ChangedRules();
+    }
     void UndoRule() { if (state.Rules.Count == 0) return; var r = state.Rules[^1]; state.Rules.RemoveAt(state.Rules.Count - 1); ruleInput = new(r.Join, r.Field, r.Mode, r.Value); ChangedRules(); }
     void ChangedRules() { ReloadFolderView();CommandsChanged?.Invoke(); }
     void SetStatus(string text) { statusText = text; CommandsChanged?.Invoke(); }

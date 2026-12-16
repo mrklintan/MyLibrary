@@ -110,7 +110,8 @@ internal sealed class DuplicateReviewWindow : Ui.FluentWindow
 
     void Load(bool refresh)
     {
-        var layout=refresh?Files.CaptureLayout():null;
+        double scale=SW.Media.VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var layout=refresh?Files.CaptureLayout(scale):null;
         var sort=Files.SortState;
         rows=db.Query(Library.BuildQuery("",true,[],viewId:view,groups:true,fileDetails:true));
         foreach(var single in rows.AsEnumerable().GroupBy(r=>r.Field<long>("Dublettgrupp")).Where(g=>g.Count()==1).Select(g=>g.First()).ToList())
@@ -119,7 +120,7 @@ internal sealed class DuplicateReviewWindow : Ui.FluentWindow
         rows.AcceptChanges();
         Files.Bind(rows);
         Files.List.Items.GroupDescriptions.Add(new WData.PropertyGroupDescription("Dublettgrupp"));
-        if(layout!=null)Files.ApplyLayout(layout);
+        if(layout!=null)Files.ApplyLayout(layout,scale);
         if(sort is var (name,descending))SortBy(name,descending);
         Marks.Reconcile(rows.AsEnumerable().Select(r=>(string)r["Sökväg"]));
         PaintMarks();
@@ -130,14 +131,14 @@ internal sealed class DuplicateReviewWindow : Ui.FluentWindow
     {
         double scale=SW.Media.VisualTreeHelper.GetDpi(this).DpiScaleX;
         var names=First.Concat(Files.List.Columns.Select(LibraryList.Name)).Distinct().Where(n=>Files.Column(n)!=null).ToList();
-        var layout=names.Select((name,index)=>new ColumnState(name,name switch{
-            "Filnamn"=>210,"Sökväg"=>420,"Titel"=>170,"Artist" or "Album" or "Ändrad"=>135,_=>95},index)).ToList();
+        var layout=names.Select((name,index)=>new ColumnState(name,(int)Math.Round(scale*(name switch{
+            "Filnamn"=>210,"Sökväg"=>420,"Titel"=>170,"Artist" or "Album" or "Ändrad"=>135,_=>95})),index)).ToList();
         foreach(var saved in state.DuplicateColumns){
             string name=saved.Name=="Byte"?"Storlek":saved.Name;
             int index=layout.FindIndex(c=>c.Name==name);
-            if(index>=0)layout[index]=new(name,(int)Math.Round(Math.Max(25,saved.Width)/scale),saved.Position,saved.Hidden);
+            if(index>=0)layout[index]=new(name,Math.Max(25,saved.Width),saved.Position,saved.Hidden);
         }
-        Files.ApplyLayout(layout);
+        Files.ApplyLayout(layout,scale);
     }
 
     void SortBy(string name,bool descending)
@@ -288,7 +289,7 @@ internal sealed class DuplicateReviewWindow : Ui.FluentWindow
             }
         }
         double scale=SW.Media.VisualTreeHelper.GetDpi(this).DpiScaleX;
-        state.DuplicateColumns=Files.CaptureLayout().Select(c=>c with {Width=(int)Math.Round(c.Width*scale)}).ToList();
+        state.DuplicateColumns=Files.CaptureLayout(scale);
         state.DuplicateMaximized=WindowState==SW.WindowState.Maximized;
         state.DuplicateBounds=WindowLayout.Capture(this);
         state.Save(settingsPath);

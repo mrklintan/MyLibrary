@@ -30,8 +30,8 @@ internal partial class Checks
         history.Record(UndoItem.MoveKind,"Flytta",[UndoItem.Move(file,db.MoveFile(file,moved),FileVersion.Read(moved))]);
         history.Record(UndoItem.FolderKind,"Byt mappnamn",[UndoItem.Folder(dir,db.Rename(dir,"Bytt mapp",true))]);
         string inRenamed=Path.Combine(renamedDir,Path.GetFileName(file));
-        File.Copy(inRenamed,copy);
-        history.Record(UndoItem.CopyKind,"Kopiera",[UndoItem.Copy(inRenamed,copy,FileVersion.Read(copy))]);
+        var copied=new LibraryExport(db).CopyVerified(inRenamed,folder,Path.GetFileName(copy));
+        history.Record(UndoItem.CopyKind,"Kopiera",[UndoItem.Copy(copied)]);
         Check(Step(false).Done==1 && !File.Exists(copy) && Step(false).Done==1 && Directory.Exists(dir) && Step(false).Done==1 &&
             File.Exists(file) && Step(false).Done==1 && !Directory.Exists(dir) && history.Next(false)==null,
             "Ångra återställer ny mapp, flytt, mappnamn och kopia i omvänd ordning");
@@ -44,6 +44,7 @@ internal partial class Checks
         Check(history.Prune(0,1000) && history.Steps().Count==1,"Rensning efter ålder behåller det senaste steget");
         history.Clear();
         Check(history.Steps().Count==0,"Töm historik tar bort alla steg");
+        CheckCopyConflicts(temp,file);
     }
     // F1: a file that fails is reported per file and stays not undone, while the rest of the step is undone. A failure
     // writing the history itself is not a per-file issue and must reach the caller.
@@ -249,6 +250,7 @@ internal partial class Checks
             }
             if (Run("search")) {
                 CheckSearchApi();
+                CheckFileRules(temp);
                 Check(db.Query(root, false, []).Rows.Count == 1 && db.Query(root, true, []).Rows.Count == 2, "Mapp och undermappar");
                 foreach (var sep in new[] { "feat", "feat.", "ft", "ft.", "x", "&" }) Check(db.Query(root, true, [new("Alla vanliga", "Innehåller", "Bob " + sep + " Alice", "OCH")]).Rows.Count == 2, "Artistsökning " + sep);
                 Check(db.Query(root, true, [new("År", "Är exakt", "2026", "OCH"), new("Kommentar", "Innehåller", "kväll", "OCH")]).Rows.Count == 2, "Avancerad sökning");
@@ -393,7 +395,9 @@ internal partial class Checks
                 var originalRow=gridTable.Rows[0];
                 int mutations=0;
                 gridTable.DefaultView.ListChanged+=(_,_)=>mutations++;
-                void Settle()=>PumpUntil(()=>!Field<SW.Threading.DispatcherTimer>(ws,"refresh").IsEnabled && Field<HashSet<string>>(ws,"pendingPaths").Count==0);
+                // The timer stops before LoadRows awaits SQLite. Wait for the new table before holding a cell.
+                void Settle()=>PumpUntil(()=>!Field<SW.Threading.DispatcherTimer>(ws,"refresh").IsEnabled &&
+                    !Field<bool>(ws,"fullReloadPending") && Field<HashSet<string>>(ws,"pendingPaths").Count==0);
                 void RunPass(bool manual){
                     ws.Scan.Start(false,manual);
                     PumpUntil(()=>!ws.Scan.Running);
@@ -418,6 +422,9 @@ internal partial class Checks
                 SW.Controls.TextBox Hold(string column) {
                     var row=list.Rows.First();
                     list.SetCurrent(row,column,true);
+                    // Finish the horizontal ScrollIntoView before pressing. Scrolling cancels a real hold.
+                    grid.UpdateLayout();
+                    PumpDispatcher();
                     ListMouse(list,row,column,true);
                     PumpUntil(()=>list.Editor!=null);
                     ListMouse(list,row,column,false);
@@ -447,7 +454,13 @@ internal partial class Checks
                 WpfKey(list.Editor!,SW.Input.Key.Escape);
                 PumpUntil(()=>list.Editor==null);
                 Settle();
-                editor=Hold("Sökväg");Check(list.CurrentField=="Sökväg","Rätt cell för flytt");editor.Text=outside;
+                editor=Hold("Sökväg");Check(list.CurrentField=="Sökväg","Rätt cell för flytt");
+                editor.Text=new string('x',160);
+                editor.CaretIndex=editor.Text.Length;
+                editor.ScrollToEnd();
+                PumpDispatcher();
+                Check(editor.HorizontalOffset>0 && list.Editor==editor,"Horisontell rullning i sökvägsrutan behåller redigeringen");
+                editor.Text=outside;
                 WpfKey(editor,SW.Input.Key.Enter);
                 var moved=Path.Combine(outside,Path.GetFileName(renamed));
                 PumpUntil(()=>grid.Items.Count==1 && Equals(list.Rows.First()["Sökväg"],moved));

@@ -80,17 +80,34 @@ $spår | Select-Object Artist, Titel, Sökväg
 
 ## Avancerad sökning
 
-Giltiga fält är `Alla vanliga`, `Filnamn`, `Artist`, `Titel`, `Album`, `Albumartist`, `Kommentar`, `År`, `Genre`, `Spårnummer`, `Kompositör`, `BPM`, `Key` och `Energi`.
+Textfält är `Alla vanliga`, `Filnamn`, `Artist`, `Titel`, `Album`, `Albumartist`, `Kommentar`, `År`, `Genre`, `Spårnummer`, `Kompositör`, `BPM`, `Key` och `Energi`.
 
 | `-Mode` | Matchning |
 |---|---|
 | `Innehåller` (standard) | Alla sökdelar förekommer som delsträngar i valt fält. |
+| `Innehåller inte` | Utesluter träffar på hela motsvarande `Innehåller`-villkor, inklusive citerade fraser. |
 | `Är exakt` | Hela det normaliserade fältet är lika med det normaliserade sökvärdet. |
 | `Börjar med` | Det normaliserade fältet börjar med sökvärdet i angiven ordning. |
 
-Ange ett sökvärde med minst ett synligt tecken. Även år, spårnummer och BPM jämförs som text. För ett specifikt år, välj exempelvis `År` med `-Mode 'Är exakt'`.
+Ange ett sökvärde med minst ett synligt tecken. `Sökväg` och `Läsfel` har också textlägen. En sökväg jämförs som en sammanhängande sträng med bevarade skiljetecken och utan hänsyn till skiftläge. För `År`, `Spårnummer`, `BPM` och `Energi` finns dessutom `Större än` och `Mindre än` för numeriska jämförelser.
 
-**Regelordningen styr grupperingen.** Varje nytt steg kombineras med hela det föregående uttrycket. `-Join` tar `OCH` (standard) eller `ELLER`. Första stegets operator saknar betydelse. Reglerna `A`, `ELLER B`, `OCH C` betyder `((A ELLER B) OCH C)`. Om även `-Text` anges läggs textvillkoret sist med `OCH`.
+För följande filfält är standardläget `Är exakt`. Sökningen använder indexets värden även om fälten saknas i resultatraden.
+
+| Fält | Ytterligare lägen | Värde |
+|---|---|---|
+| `Storlek` | `Större än`, `Mindre än` | B, kB, MB eller GB i steg om 1 024. Utan enhet gäller MB. Både komma och punkt fungerar. |
+| `Längd` | `Större än`, `Mindre än` | Sekunder, m:ss eller h:mm:ss. Okänd längd utelämnas. |
+| `Skapad`, `Ändrad` | `Nyare än`, `Äldre än` | Datum i formatet ÅÅÅÅ-MM-DD. Exakt matchning avser hela det lokala dygnet. Övriga jämförelser utesluter det dygnet. |
+
+```powershell
+$villkor = @(
+    New-MyLibraryRule Storlek '10,5 MB' -Mode 'Större än'
+    New-MyLibraryRule Ändrad '2026-01-31' -Mode 'Nyare än'
+)
+Find-MyLibraryTrack -Rule $villkor
+```
+
+**Regelordningen styr grupperingen.** Varje nytt steg kombineras med hela det föregående uttrycket. `-Join` tar `OCH` (standard), `ELLER` eller `INTE`. Första steget med `INTE` utesluter träffar ur hela urvalet. I senare steg betyder `INTE` att hela det tidigare resultatet kombineras med det omvända villkoret genom OCH. Exempelvis ger `New-MyLibraryRule Titel Remix -Join INTE` samma urval som `New-MyLibraryRule Titel Remix -Mode 'Innehåller inte'`. I samma steg tar de två negationerna ut varandra. Reglerna `A`, `ELLER B`, `OCH C` betyder `((A ELLER B) OCH C)`. Om även `-Text` anges läggs textvillkoret sist med `OCH`.
 
 Följande exempel söker efter titlar som innehåller ”natt” och som antingen har artisten ”Alice” eller utgivningsåret 2025. Samma argument används för att visa SQL och hämta träffarna.
 
@@ -108,7 +125,7 @@ $fråga.Parameters | ConvertTo-Json -Compress
 $spår = @(Find-MyLibraryTrack @filter -ErrorAction Stop)
 ```
 
-`Parameters` har egenskaper med namn som `$p0`, `$dir` och `$prefix` när respektive värde behövs. Läs exempelvis första sökparametern med `$fråga.Parameters.'$p0'`. Behåll SQL och parametervärden åtskilda. Vissa frågor använder SQLite-funktionerna `norm()`, `words()` och `phrase()` som MyLibrary registrerar på sin anslutning. Biblioteksurval använder också `under_root()`. För att köra frågan via modulens publika gränssnitt, skicka samma sökargument till `Find-MyLibraryTrack`.
+`Parameters` har egenskaper med namn som `$p0`, `$dir` och `$prefix` när respektive värde behövs. Läs exempelvis första sökparametern med `$fråga.Parameters.'$p0'`. Behåll SQL och parametervärden åtskilda. Vissa frågor använder SQLite-funktionerna `norm()`, `words()`, `fold()` och `phrase()` som MyLibrary registrerar på sin anslutning. Biblioteksurval använder också `under_root()`. För att köra frågan via modulens publika gränssnitt, skicka samma sökargument till `Find-MyLibraryTrack`.
 
 ## Spårimport och filutbyte
 

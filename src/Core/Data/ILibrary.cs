@@ -19,7 +19,7 @@ public interface ILibrary
     /// <summary>Writes several tags of one indexed MP3 or AIF in a single file replacement.</summary>
     IReadOnlyList<Library.TagEdit> SetIndexedTags(string path, IReadOnlyList<(string Field, string Value, string? Expected)> changes);
     /// <summary>Undoes or redoes one recorded change after checking that the file still looks as it did; returns the file's new version.</summary>
-    FileVersion? Revert(Undo.UndoItem item, bool redo, Action<string> recycle);
+    Undo.RevertResult Revert(Undo.UndoItem item, bool redo, Action<string> recycle);
     /// <summary>Moves a main-list file to the Recycle Bin if it still has the given version.</summary>
     void RecycleFile(string path, FileVersion version, Action<string> recycle);
 

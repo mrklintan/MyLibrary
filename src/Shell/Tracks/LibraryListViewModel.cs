@@ -27,7 +27,7 @@ internal interface ILibraryListActions
     void RemoveLinks(long collection,string[] files);
     void Delete(string[] files);
     void Refresh();
-    void TogglePlayback();
+    void TogglePlayback(string? path);
     void ToggleColumn(string name);
     void ShowError(string message);
 }
@@ -40,7 +40,7 @@ internal sealed partial class LibraryListViewModel(ILibraryListActions actions) 
     partial void OnTargetChanged(ListTarget? value)
     {
         foreach(var command in new IRelayCommand[]{OpenCommand,CopyCommand,EditCommand,RevealCommand,RenameCommand,RenameFromTagCommand,ImportFromNameCommand,CreateDjSetCommand,
-            ReviewDuplicatesCommand,RepairLinkCommand,RemoveLinksCommand,DeleteCommand})command.NotifyCanExecuteChanged();
+            ReviewDuplicatesCommand,RepairLinkCommand,RemoveLinksCommand,DeleteCommand,TogglePlaybackCommand})command.NotifyCanExecuteChanged();
     }
 
     void Run(Action action)
@@ -72,8 +72,8 @@ internal sealed partial class LibraryListViewModel(ILibraryListActions actions) 
     bool CanDelete()=>Target is {AnyMissing:false,Collection:null,Files.Length:>0};
     [RelayCommand(CanExecute=nameof(CanDelete))] void Delete()=>Run(()=>actions.Delete(Target!.Files));
     [RelayCommand] void Refresh()=>Run(actions.Refresh);
-    bool CanTogglePlayback()=>actions.CanTogglePlayback;
-    [RelayCommand(CanExecute=nameof(CanTogglePlayback))] void TogglePlayback()=>Run(actions.TogglePlayback);
+    bool CanTogglePlayback()=>actions.CanTogglePlayback && Target?.Missing!=true;
+    [RelayCommand(CanExecute=nameof(CanTogglePlayback))] void TogglePlayback()=>Run(()=>actions.TogglePlayback(Target?.Path));
     [RelayCommand] void ToggleColumn(string name)=>Run(()=>actions.ToggleColumn(name));
 
     // Enter repairs a dead link in an own library and opens the file otherwise; a missing file elsewhere shows why it cannot open.

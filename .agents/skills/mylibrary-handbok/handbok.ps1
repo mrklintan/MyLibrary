@@ -115,7 +115,9 @@ public static class HbWin{
                 Snap $main 'bibliotek-meny' (Open-Menu $app $main) } }
         'musikbibliotek-meny' = @{ Settings = @{ Tab = 2; Folder = $peak }; Run = { param($app, $main)
                 Focus-Main $main; Focus-Row $main 1; Snap $main 'musikbibliotek-meny' (Open-Menu $app $main -KeyUp) } }
-        'avancerad-sokning' = @{ Settings = @{ Tab = 1; Rules = @(@{ Field = 'Genre'; Mode = 'Innehåller'; Value = 'House'; Join = 'OCH' }, @{ Field = 'Energi'; Mode = 'Är exakt'; Value = '6'; Join = 'OCH' }) }
+        'avancerad-sokning' = @{ Settings = @{ Tab = 1; Folder = ''; Text = ''; ColumnsInDip = $true
+                Columns = @(@{ Name='Storlek'; Width=110; Position=0 }, @{ Name='Artist'; Width=190; Position=1 }, @{ Name='Titel'; Width=280; Position=2 }, @{ Name='Sökväg'; Width=300; Position=15; Hidden=$true })
+                Rules = @(@{ Field = 'Storlek'; Mode = 'Större än'; Value = '10 MB'; Join = 'OCH' }, @{ Field = 'Ändrad'; Mode = 'Nyare än'; Value = '2026-01-31'; Join = 'OCH' }) }
             Run = { param($app, $main) Snap $main 'avancerad-sokning' } }
         dockning          = @{ Settings = @{ Tab = 2; AutoHideFolders = $true }; Run = { param($app, $main) Snap $main 'dockning' } }
         dubletter         = @{ Settings = @{ Tab = 0 }; Run = { param($app, $main)

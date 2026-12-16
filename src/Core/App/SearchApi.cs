@@ -77,9 +77,9 @@ public static class SearchApi
             var rules=request.Rules.ToList();
             foreach (var rule in rules)
             {
-                if (rule is null || !MyLibrary.Search.Engine.Fields.ContainsKey(rule.Field) ||
-                    rule.Mode is not ("Innehåller" or "Är exakt" or "Börjar med") ||
-                    rule.Join is not ("OCH" or "ELLER") || string.IsNullOrWhiteSpace(rule.Value))
+                if (rule is null || !MyLibrary.Search.Engine.SearchFields.ContainsKey(rule.Field) ||
+                    !MyLibrary.Search.Engine.Modes(rule.Field).Contains(rule.Mode) ||
+                    !MyLibrary.Search.Engine.Joins.Contains(rule.Join) || string.IsNullOrWhiteSpace(rule.Value))
                     throw new InvalidDataException("Ogiltigt söksteg. Skapa steget med New-MyLibraryRule.");
             }
             if (!string.IsNullOrWhiteSpace(request.Text)) rules.Add(new("Alla vanliga","Innehåller",request.Text,"OCH"));

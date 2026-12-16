@@ -173,7 +173,7 @@ internal partial class Checks
         var window=(SettingsWindow)dialog;
         var list=window.Categories;
         var names=list.Items.Cast<SettingsCategory>().Select(c=>c.Name).ToArray();
-        Check(names.SequenceEqual(["Utseende","Kolumner","Skanning","Filer och mappar","Ångra"]) &&
+        Check(names.SequenceEqual(["Utseende","Kolumner","Skanning","Filer och mappar","Ångra","Kortkommandon"]) &&
             SW.Automation.AutomationProperties.GetName(list)=="Kategorier" &&
             Enumerable.Range(0,names.Length).All(i=>list.ItemContainerGenerator.ContainerFromIndex(i) is SW.DependencyObject item &&
                 SW.Automation.AutomationProperties.GetName(item)==names[i]),
@@ -235,6 +235,19 @@ internal partial class Checks
             Logical(dialog).OfType<SW.Controls.TextBlock>().Any(t=>t.Text.EndsWith(" MB") && t.Text.Contains("steg")),
             "Ångra sparar Bekräfta radering och historikens gränser direkt och visar plats och storlek");
         undo.ConfirmDelete=true;
+
+        list.SelectedIndex=5;PumpShell(()=>Shows("Kortkommandon"));
+        var listen=WpfControl<Wpf.Ui.Controls.Button>(dialog,"Lyssna");
+        WpfClick(dialog,"Lyssna");
+        WpfKey(listen,SW.Input.Key.F2);
+        Check(Logical(dialog).OfType<SW.Controls.TextBlock>().Any(t=>t.Text.Contains("används redan för Redigera")),
+            "En upptagen tangent visar vilket kommando som använder den");
+        WpfKey(listen,SW.Input.Key.F8);
+        Check(Settings.Load(paths.Settings).ListShortcuts["Listen"]=="F8" && Equals(listen.Content,"F8"),"Ny genväg sparas direkt");
+        WpfClick(dialog,"Lyssna");WpfKey(listen,SW.Input.Key.Back);
+        Check(Settings.Load(paths.Settings).ListShortcuts["Listen"]=="","Backsteg tar bort genvägen");
+        WpfClick(dialog,"Återställ kortkommandon");
+        Check(Settings.Load(paths.Settings).ListShortcuts.Count==0 && Equals(listen.Content,"Mellanslag"),"Återställ tar tillbaka Mellanslag");
 
         list.SelectedIndex=0;PumpShell(()=>Shows("Utseende"));
         docking.Folder!.ToggleAutoHide();

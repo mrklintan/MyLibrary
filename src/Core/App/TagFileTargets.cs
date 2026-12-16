@@ -116,7 +116,13 @@ public static class TagFileTargets
 public sealed class ExportCopier(LibraryExport exporter,string baseFolder,List<string>? created=null) : ITagFileCopier
 {
     public bool Occupied(string source,string relativePath)=>TagFileTargets.Occupied(baseFolder,source,relativePath);
-    public string Copy(string source,string relativePath)=>exporter.CopyFile(source,baseFolder,relativePath,created);
+    internal List<CopiedFile> Copies { get; }=[];
+    public string Copy(string source,string relativePath)
+    {
+        var copy=exporter.CopyVerified(source,baseFolder,relativePath,created);
+        Copies.Add(copy);
+        return copy.Target;
+    }
 }
 
 /// <summary>Rename mode: moves the existing file through <see cref="ILibrary.MoveFile"/>, which keeps index, playlists and

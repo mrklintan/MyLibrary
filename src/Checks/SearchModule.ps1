@@ -1,4 +1,4 @@
-param([string]$ModulePath = (Join-Path $PSScriptRoot '..\..\Release\PowerShell\MyLibrary.psd1'))
+﻿param([string]$ModulePath = (Join-Path $PSScriptRoot '..\..\Release\PowerShell\MyLibrary.psd1'))
 $ErrorActionPreference='Stop'
 Import-Module $ModulePath -Force
 $dir=[IO.Directory]::CreateDirectory((Join-Path ([IO.Path]::GetTempPath()) ("mylibrary-"+[guid]::NewGuid()))).FullName
@@ -14,6 +14,9 @@ with sqlite3.connect(sys.argv[1]) as c:
     c.executemany("INSERT INTO songs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [
         ("a.mp3","Alice ft. Bob","Sommarnatt","Skiva","2026","","","","","","",r"C:\Musik\a.mp3","",r"C:\Musik","a mp3 alice bob sommarnatt skiva"),
         ("b.aif","Anna","Natt","Album","2025","","","","","","",r"C:\Musik\Sub\b.aif","",r"C:\Musik\Sub","b aif anna natt album")])
+    for column in ("stamp","created","duration","size"):
+        c.execute("ALTER TABLE songs ADD COLUMN "+column+" INTEGER")
+    c.execute("UPDATE songs SET stamp=638713296000000000,created=638713296000000000,duration=210,size=1572864 WHERE name='a.mp3'")
 "@
     $fixture | python - $db
     if($LASTEXITCODE){throw 'Kunde inte skapa testbibliotek'}
@@ -33,6 +36,18 @@ with sqlite3.connect(sys.argv[1]) as c:
     catch { if($_.Exception.Message -notlike '*finns inte*'){throw} }
     $dj=@(Find-MyLibraryTrack -Rule @((New-MyLibraryRule Key 8A -Mode 'Är exakt'),(New-MyLibraryRule Energi 7 -Mode 'Är exakt')) -Database $db)
     if($dj.Count -ne 2 -or $dj[0].Energi -ne '7' -or $dj[0].Key -ne '8A'){throw 'DJ-fält'}
+    $fileRules=@((New-MyLibraryRule Sökväg 'C:\Musik\' -Mode 'Börjar med'),
+        (New-MyLibraryRule Storlek '1,5 MB'),(New-MyLibraryRule Längd '3:29' -Mode 'Större än'),
+        (New-MyLibraryRule Ändrad '2025-01-05' -Mode 'Äldre än'),(New-MyLibraryRule Skapad '2024-12-28' -Mode 'Nyare än'))
+    $files=@(Find-MyLibraryTrack -Database $db -Rule $fileRules)
+    if($files.Count -ne 1 -or $files[0].Filnamn -ne 'a.mp3'){throw 'Filfält, storlek, längd och datum'}
+    if(@(Find-MyLibraryTrack -Database $db -Rule (New-MyLibraryRule Storlek '1,5' -Mode 'Mindre än')).Count){throw 'Storleksgräns'}
+    try{New-MyLibraryQuery -Rule (New-MyLibraryRule Ändrad '2025-02-29') -Database $db -ErrorAction Stop;throw 'Felaktigt datum godtogs'}
+    catch{if($_.Exception.Message -notlike '*Ogiltigt värde*'){throw}}
+    $without=@(Find-MyLibraryTrack -Database $db -Rule (New-MyLibraryRule Artist Anna -Join inte))
+    $negative=@(Find-MyLibraryTrack -Database $db -Rule (New-MyLibraryRule Artist '"Alice ft. Bob"' -Mode 'Innehåller inte'))
+    if($without.Count -ne 1 -or $without[0].Filnamn -ne 'a.mp3' -or
+       $negative.Count -ne 1 -or $negative[0].Filnamn -ne 'b.aif'){throw 'INTE eller Innehåller inte med citerad fras'}
     $simple=@(Find-MyLibraryTrack 'Bob & Alice' -Database $db)
     if($simple.Count -ne 1 -or $simple[0].Filnamn -ne 'a.mp3'){throw 'Enkel sökning'}
     $rules=@((New-MyLibraryRule År 2025 -Mode 'är exakt'),(New-MyLibraryRule Artist 'alice feat. bob' -Mode 'Är exakt' -Join eller))
@@ -81,8 +96,6 @@ with open(path,"wb") as f:
     f.write((bytes.fromhex("fffb9000")+bytes(413))*100)
 st=os.stat(path)
 with sqlite3.connect(sys.argv[1]) as c:
-    c.execute("ALTER TABLE songs ADD COLUMN stamp INTEGER")
-    c.execute("ALTER TABLE songs ADD COLUMN size INTEGER")
     c.execute("INSERT INTO songs(path,name,dir,genre,error,size,stamp) VALUES(?,?,?,'','',?,?)",(path,os.path.basename(path),os.path.dirname(path),st.st_size,st.st_mtime_ns//100+621355968000000000))
 "@
     $tagFixture | python - $db $track

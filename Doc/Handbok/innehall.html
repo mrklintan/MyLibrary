@@ -62,7 +62,7 @@
 <li>Ett <code>\</code> i mallen skapar en undermapp: Spellista\Nr - Artist - Titel lägger allt i en mapp med spellistans namn, och Album\Nr - Artist - Titel en mapp per album.</li>
 <li>Förhandsvisningen visar varje fils nya namn och varför ett namn justerades eller en fil hoppas över.</li>
 </ol>
-<p>Originalfilerna och taggarna ändras aldrig. Finns namnet redan får kopian ett nummer, till exempel <strong>Låt (2).mp3</strong>. Hoppades filer över skrivs de till en logg i mappen <strong>Loggar</strong>, och du får frågan om du vill öppna den i Anteckningar.</p>
+<p>Originalfilerna och taggarna ändras aldrig. Finns namnet redan får kopian ett nummer, till exempel <strong>Låt (2).mp3</strong>. När namn krockar eller filer hoppas över får du välja om du vill öppna loggen i Anteckningar. Där ser du vilka kopior som fick nya namn och var de hamnade. Vid <strong>Gör om</strong> hoppas en ändrad källfil över. En kopiering som redan ångrats i en äldre version utan kontrollsumma behöver göras på nytt.</p>
 
 <h3 id="skanning">Skanning</h3>
 <ul>
@@ -74,7 +74,9 @@
 
 <h2 id="musikbibliotek">Musikbibliotek</h2>
 <p>Listan visar låtarna i den valda mappen med en rad per fil. Här söker, sorterar och redigerar du.</p>
-<figure><img src="bilder/musikbibliotek-meny.png" alt="Högerklicksmenyn i låtlistan med Öppna, Skapa DJ set, Kopiera, Redigera, Visa i Explorer och Döp om"><figcaption>Högerklicksmenyn i låtlistan.</figcaption></figure>
+<p>Högerklicka och välj <strong>Lyssna</strong> överst eller tryck <kbd>Mellanslag</kbd> i listan för att spela eller pausa. Längst ned finns <strong>Radera (till papperskorgen)</strong> för filer eller <strong>Ta bort fillänk från denna mapp</strong> för länkar. När du tar bort en länk ligger filen kvar.</p>
+<p>Öppna <strong>Visa → Inställningar → Kortkommandon</strong>. Klicka på knappen vid ett kommando och tryck önskade tangenter. Vid en krock visas vilket kommando som har genvägen. <kbd>Backsteg</kbd> tar bort genvägen och <kbd>Esc</kbd> avbryter. Valen sparas direkt och gäller låtlistan i Musikbibliotek. <strong>Återställ kortkommandon</strong> ger tillbaka standardvalen.</p>
+<figure><img src="bilder/musikbibliotek-meny.png" alt="Högerklicksmenyn i låtlistan med Lyssna, Öppna, Skapa DJ set, Kopiera, Redigera, Visa i Explorer och Döp om"><figcaption>Högerklicksmenyn i låtlistan.</figcaption></figure>
 
 <h3 id="kolumner">Kolumner</h3>
 <ul>
@@ -124,16 +126,21 @@
 
 <h2 id="avancerad-sokning">Avancerad sökning</h2>
 <p>Med avancerad sökning bygger du upp en sökning i steg, till exempel ”House med energi 6”. Varje steg smalnar av eller breddar träfflistan.</p>
-<figure><img src="bilder/avancerad-sokning.png" alt="Fliken Avancerad sökning med reglerna Genre Innehåller House och Energi Är exakt 6"><figcaption>Två villkor som tillsammans ger tolv låtar.</figcaption></figure>
+<figure><img src="bilder/avancerad-sokning.png" alt="Avancerad sökning med Storlek större än 10 MB och Ändrad nyare än 2026-01-31"><figcaption>Filer över 10 MB som ändrats från och med 1 februari 2026.</figcaption></figure>
 <ol>
 <li>Öppna fliken <strong>Avancerad sökning</strong>.</li>
-<li>Välj <strong>Villkor</strong>: <strong>OCH</strong> (båda ska gälla) eller <strong>ELLER</strong> (något av dem räcker).</li>
+<li>Välj <strong>Villkor</strong>: <strong>OCH</strong> (båda ska gälla), <strong>ELLER</strong> (något av dem räcker) eller <strong>INTE</strong> (ta bort träffar som matchar nästa steg).</li>
 <li>Välj <strong>Fält</strong>, till exempel Genre, BPM eller Energi.</li>
-<li>Välj <strong>Jämförelse</strong>: <strong>Innehåller</strong>, <strong>Är exakt</strong> eller <strong>Börjar med</strong>.</li>
+<li>Välj <strong>Jämförelse</strong>. Alternativen anpassas efter fältet.</li>
 <li>Skriv ett <strong>Värde</strong> och tryck <kbd>Enter</kbd> eller <strong>Lägg till</strong>.</li>
 </ol>
 <ul>
-<li><strong>Ångra steg</strong> tar bort det senaste villkoret.</li>
+<li>För att utesluta remixer, välj <strong>OCH → Titel → Innehåller inte → Remix</strong>. Du kan också använda <strong>INTE → Titel → Innehåller → Remix</strong>. Väljer du båda negationerna i samma steg tar de ut varandra.</li>
+<li>Välj <strong>Sökväg</strong> och <strong>Börjar med</strong> för att söka i exempelvis <code>D:\Musik\House\</code>.</li>
+<li>Hitta stora filer med <strong>Storlek → Större än → 10,5 MB</strong>. Du kan skriva B, kB, MB eller GB. Utan enhet används MB.</li>
+<li>Välj <strong>Ändrad</strong> eller <strong>Skapad</strong> och använd <strong>Kalender</strong> eller skriv <code>2026-01-31</code>. <strong>Nyare än</strong> börjar nästa dag. <strong>Äldre än</strong> slutar dagen före.</li>
+<li>För <strong>Längd</strong> betyder <code>3:30</code> tre minuter och trettio sekunder. Även BPM, år, energi och spårnummer kan jämföras med <strong>Större än</strong> och <strong>Mindre än</strong>.</li>
+<li><strong>Ångra steg</strong> tar tillbaka det senaste villkoret för redigering.</li>
 <li><strong>Rensa</strong> tar bort alla villkor.</li>
 <li><strong>Spara</strong> sparar sökningen som en virtuell mapp under Alla Bibliotek, med ett namn som ”Sök 2026-05-01”.</li>
 </ul>
@@ -146,6 +153,7 @@
 <li><strong>Fäst:</strong> Klicka på nålen igen eller välj <strong>Visa → Nåla fast</strong>.</li>
 <li><strong>Storlek:</strong> Dra i avdelaren mellan panelerna.</li>
 <li><strong>Flytta:</strong> Dra panelens rubrik och släpp den på en av dockningsmarkeringarna.</li>
+<li>För att få tillbaka <strong>Spelare</strong> under låtlistan, dra fönstrets rubrik över <strong>Musikbibliotek</strong>. Släpp på den nedersta yttre pilen i markeringen mitt över listan när förhandsvisningen ligger under listan.</li>
 <li><strong>Docka av:</strong> Välj <strong>Visa → Frigör mappar</strong> för ett eget fönster, och <strong>Visa → Docka mappar</strong> för att docka tillbaka.</li>
 <li><strong>Stäng och visa igen:</strong> Stänger du Bibliotek visar du det igen med <strong>Visa → Biblioteksmappar</strong>. Spelaren kan inte stängas.</li>
 </ul>

@@ -193,6 +193,14 @@ internal partial class Checks
             WpfKey(list.Editor!,SW.Input.Key.Space);
             Check(playing==1 && mainPauses==1 && list.Editor!=null,"Mellanslag i cellredigeringen styr inte spelaren");
             WpfKey(list.Editor!,SW.Input.Key.Escape);PumpDispatcher();
+            Invoke(workspace,"AddFileItems",list.Rows.Skip(1).First(),"Titel");
+            var entries=mainGrid.ContextMenu.Items.OfType<SW.Controls.MenuItem>().ToArray();
+            Check(Equals(entries[0].Header,"Lyssna") && Equals(entries[1].Header,"Öppna") &&
+                Equals(entries[^1].Header,"Ta bort fillänk från denna mapp") && !workspace.ListCommands.DeleteCommand.CanExecute(null),
+                "Spellistans meny avslutas med borttagning av länk och tillåter inte filradering");
+            entries[0].Command.Execute(null);
+            Check(mainPlayer.Track==order[1] && playing==2,"Lyssna spelar den högerklickade låten");
+            mainPlayer.Stop();
             var menu=workspace.FolderMenu(workspace.SelectedFolder);
             Check(MenuItem(menu,"Exportera").Children is {Count:3},"Sparad spellista har ordinarie exportmeny");
             MenuItem(menu,"Redigera spellista").Run!();

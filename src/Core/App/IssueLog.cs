@@ -5,15 +5,17 @@ namespace MyLibrary.App;
 /// <summary>A file that was skipped or failed, with the planned target when there was one.</summary>
 public sealed record FileIssue(string Source,string Reason,string? Target=null);
 
-/// <summary>Writes every skipped or failed file of one run to a text file under the data folder's Loggar.</summary>
+public sealed record CopyConflict(string Source,string Target);
+
+/// <summary>Writes skipped files, failures and resolved name conflicts for one run to a text file under the data folder's Loggar.</summary>
 public static class IssueLog
 {
     public const string FolderName="Loggar";
 
     /// <summary>The log's path, or null when the run had no issues and nothing was written.</summary>
-    public static string? Write(string dataFolder,string action,string destination,int done,IReadOnlyList<FileIssue> issues)
+    public static string? Write(string dataFolder,string action,string destination,int done,IReadOnlyList<FileIssue> issues,IReadOnlyList<CopyConflict>? conflicts=null)
     {
-        if(issues.Count==0)return null;
+        if(issues.Count==0 && conflicts is not {Count:>0})return null;
         var now=DateTime.Now;
         string folder=Directory.CreateDirectory(Path.Combine(dataFolder,FolderName)).FullName;
         var lines=new List<string>{$"Tid: {now:yyyy-MM-dd HH:mm:ss}",$"Åtgärd: {action}",$"Mål: {destination}",
@@ -23,6 +25,14 @@ public static class IssueLog
             lines.Add("  Orsak: "+issue.Reason);
             if(issue.Target!=null)lines.Add("  Planerat mål: "+issue.Target);
             lines.Add("");
+        }
+        if(conflicts is {Count:>0}){
+            lines.Add($"Kopierade med nytt namn vid namnkrock: {conflicts.Count}");
+            foreach(var copy in conflicts){
+                lines.Add(copy.Source);
+                lines.Add("  Kopierad till: "+copy.Target);
+                lines.Add("");
+            }
         }
         for(int attempt=0;;attempt++){
             string path=Path.Combine(folder,$"{now:yyyy-MM-dd_HHmmss_fff}{(attempt==0?"":$" ({attempt+1})")}.txt");

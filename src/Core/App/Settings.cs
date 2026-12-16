@@ -24,6 +24,7 @@ public class Settings
     public string QuickPlayPath { get; set; } = "";
     /// <summary>Asks before Radera moves files from the main list to the Recycle Bin.</summary>
     public bool ConfirmDelete { get; set; } = true;
+    public Dictionary<string,string> ListShortcuts { get; set; } = new();
     public int UndoDays { get; set; } = 7;
     public int UndoMegabytes { get; set; } = 500;
     /// <summary>Folder for undo.sqlite; empty for the data folder.</summary>
@@ -83,6 +84,7 @@ public class Settings
     // Schema 1 replaced the light/dark switch with a theme mode; Dark keeps the applied theme for older readers.
     void Migrate()
     {
+        ListShortcuts ??= new();
         if (SchemaVersion < 1) Theme = Dark ? ThemeMode.Dark : ThemeMode.Light;
         SchemaVersion = Math.Max(SchemaVersion, CurrentSchema);
     }

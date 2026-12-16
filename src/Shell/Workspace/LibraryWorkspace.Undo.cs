@@ -96,7 +96,7 @@ partial class LibraryWorkspace
             if(result.Folders.Count>0)BuildTree();
             string message=$"{(redo?"Gjorde om":"Ångrade")}: {step.Title}";
             SetStatus(result.Issues.Count==0 ? message : $"{message}. {result.Issues.Count:N0} filer kunde inte {(redo?"göras om":"ångras")}.");
-            if(result.Issues.Count>0)ShowIssues(verb,step.Title,result.Done,result.Issues);
+            if(result.Issues.Count>0 || result.Conflicts.Count>0)ShowIssues(verb,step.Title,result.Done,result.Issues,result.Conflicts);
         }
         RefreshUndo();
         Schedule();
@@ -114,14 +114,18 @@ partial class LibraryWorkspace
     }
 
     // The same log and Notepad offer as an export.
-    void ShowIssues(string action,string destination,int done,IReadOnlyList<FileIssue> issues)
+    void ShowIssues(string action,string destination,int done,IReadOnlyList<FileIssue> issues,IReadOnlyList<CopyConflict>? conflicts=null)
     {
         string? log=null;
-        try{log=IssueLog.Write(DataFolder,action,destination,done,issues);}
+        try{log=IssueLog.Write(DataFolder,action,destination,done,issues,conflicts);}
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){/* The summary is shown without a log. */}
-        string text=$"{issues.Count:N0} {(issues.Count==1?"fil":"filer")} kunde inte ändras.\n\n{issues[0].Source}\n{issues[0].Reason}";
+        string text=issues.Count>0?$"{issues.Count:N0} {(issues.Count==1?"fil":"filer")} kunde inte ändras.\n\n{issues[0].Source}\n{issues[0].Reason}":"";
+        if(conflicts is {Count:>0}){
+            if(text.Length>0)text+="\n\n";
+            text+=$"Kopierade med nytt namn vid namnkrock: {conflicts.Count:N0}.\n{conflicts[0].Target}";
+        }
         if(log==null){ShowMessage(text,action);return;}
-        if(ShowMessage(text+$"\n\nAlla filer finns i loggen:\n{log}\n\nVill du öppna loggen i Anteckningar?",action,
+        if(ShowMessage(text+$"\n\nDetaljer finns i loggen:\n{log}\n\nVill du öppna loggen i Anteckningar?",action,
             System.Windows.MessageBoxButton.YesNo,System.Windows.MessageBoxImage.Information)==System.Windows.MessageBoxResult.Yes)OpenLog(log);
     }
 

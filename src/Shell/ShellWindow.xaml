@@ -91,10 +91,15 @@
                         SelectedItem="{Binding RuleJoin,Mode=TwoWay}" KeyTip="V" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
                     <fluent:ComboBox Header="Fält" MinWidth="180" ItemsSource="{Binding RuleFields}"
                         SelectedItem="{Binding RuleField,Mode=TwoWay}" KeyTip="F" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
-                    <fluent:ComboBox Header="Jämförelse" MinWidth="180" ItemsSource="{Binding RuleModes}"
+                    <fluent:ComboBox Header="Jämförelse" MinWidth="215" ItemsSource="{Binding RuleModes}"
                         SelectedItem="{Binding RuleMode,Mode=TwoWay}" KeyTip="J" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
-                    <fluent:TextBox Header="Värde" MinWidth="220" MaxWidth="400" Text="{Binding RuleValue,UpdateSourceTrigger=PropertyChanged}"
+                    <fluent:TextBox Header="{Binding ValueLabel}" ToolTip="{Binding RuleHintWithEmpty}" MinWidth="245" MaxWidth="400" Text="{Binding RuleValue,UpdateSourceTrigger=PropertyChanged}"
                         KeyDown="OnRuleKeyDown" KeyTip="R" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
+                    <fluent:DropDownButton x:Name="DateMenu" Header="Kalender" KeyTip="D" SizeDefinition="Middle"
+                        Visibility="{Binding DateRule,Converter={StaticResource BoolToVisibility}}">
+                        <fluent:DropDownButton.Icon><ui:SymbolIcon Symbol="Calendar24" /></fluent:DropDownButton.Icon>
+                        <Calendar FirstDayOfWeek="Monday" Language="sv-SE" SelectedDatesChanged="OnRuleDateSelected" />
+                    </fluent:DropDownButton>
                     <fluent:Button Header="Lägg till" KeyTip="L" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.AddRule}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Add24" /></fluent:Button.Icon>
@@ -145,7 +150,10 @@
                 </fluent:RibbonGroupBox>
             </fluent:RibbonTabItem>
         </fluent:Ribbon>
-        <TextBlock Grid.Row="2" Text="{Binding Error}" TextWrapping="Wrap" Margin="8,0" />
+        <StackPanel Grid.Row="2">
+            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Margin="8,0" />
+            <TextBlock Text="{Binding RuleWarning}" Style="{StaticResource HideWhenEmpty}" TextWrapping="Wrap" Margin="12,2" />
+        </StackPanel>
         <Grid Grid.Row="3" Margin="8,8,8,4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />

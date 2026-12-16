@@ -42,6 +42,13 @@ internal partial class ShellWindow : Ui.FluentWindow
         }
         if(model.UndoCommand.CanExecute(null))model.UndoCommand.Execute(null);
     }
+    void OnRuleDateSelected(object sender,SW.Controls.SelectionChangedEventArgs e)
+    {
+        if(sender is not SW.Controls.Calendar {SelectedDate: DateTime day} calendar)return;
+        model.RuleValue=day.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture);
+        DateMenu.IsDropDownOpen=false;
+        calendar.SelectedDate=null;
+    }
     void OnRuleKeyDown(object sender,SW.Input.KeyEventArgs e)
     {
         if(e.Key!=SW.Input.Key.Enter || !model.ExecuteWorkspaceCommand.CanExecute(WorkspaceCommand.AddRule))return;

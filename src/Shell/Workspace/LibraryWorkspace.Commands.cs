@@ -5,6 +5,7 @@ using MyLibrary.Undo;
 using MyLibrary.App;
 using MyLibrary.Scanning;
 using WControls = System.Windows.Controls;
+using Shortcut = MyLibrary.Shell.Tracks.ListShortcut;
 using Ui = Wpf.Ui.Controls;
 
 namespace MyLibrary.Shell.Workspace;
@@ -154,22 +155,24 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
         if(!list.List.SelectedItems.Contains(row))list.SetCurrent(row,field,true);
         var model=ListCommands;
         model.Target=Target(row,field);
-        if(model.Target.Duplicate!=null)AddItem("Granska dublettgrupp…",Ui.SymbolRegular.DocumentCopy24,model.ReviewDuplicatesCommand);
-        if(model.Target.Collection!=null){
-            if(model.Target.Missing)AddItem("Reparera död länk…",Ui.SymbolRegular.LinkEdit24,model.RepairLinkCommand);
-            AddItem("Ta bort fillänk från denna mapp",Ui.SymbolRegular.Delete24,model.RemoveLinksCommand);
-        }
-        AddItem("Öppna",Ui.SymbolRegular.Open24,model.OpenCommand,"Enter");
-        AddItem("Skapa DJ set",Ui.SymbolRegular.MusicNote224,model.CreateDjSetCommand);
-        AddItem("Kopiera",Ui.SymbolRegular.Copy24,model.CopyCommand,"Ctrl+C");
-        AddItem("Redigera",Ui.SymbolRegular.Edit24,model.EditCommand,"F2");
-        AddItem("Visa i Explorer",Ui.SymbolRegular.FolderOpen24,model.RevealCommand);
+        void Add(Shortcut item,WControls.ItemsControl? parent=null)=>
+            AddItem(item.Title,item.Symbol,item.Command(model),item.Gesture(state),parent);
+
+        Add(Shortcut.Listen);
+        if(model.Target is {Missing:true,Collection:not null})
+            AddItem("Reparera död länk…",Ui.SymbolRegular.LinkEdit24,model.RepairLinkCommand,Shortcut.Open.Gesture(state));
+        else Add(Shortcut.Open);
+        Add(Shortcut.DjSet);
+        Add(Shortcut.Copy);
+        Add(Shortcut.Edit);
+        Add(Shortcut.Reveal);
+        if(model.Target.Duplicate!=null)Add(Shortcut.Review);
         listMenu.Items.Add(new WControls.Separator());
-        AddItem("Döp om…",Ui.SymbolRegular.Rename24,model.RenameCommand);
+        Add(Shortcut.Rename);
         var tagNames=AddItem("Taggar och filnamn",Ui.SymbolRegular.TagMultiple24,null);
-        AddItem("Döp om filer från taggar…",Ui.SymbolRegular.TextEditStyle24,model.RenameFromTagCommand,parent:tagNames);
-        AddItem("Läs taggar från filnamn…",Ui.SymbolRegular.TagSearch24,model.ImportFromNameCommand,parent:tagNames);
-        if(model.Target.Collection==null)AddItem("Radera (till papperskorgen)",Ui.SymbolRegular.Delete24,model.DeleteCommand,"Delete");
+        Add(Shortcut.RenameFromTag,tagNames);
+        Add(Shortcut.ImportFromName,tagNames);
+        Add(model.Target.Collection==null?Shortcut.Delete:Shortcut.RemoveLinks);
     }
     void AddColumnItems()
     {
@@ -198,7 +201,7 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
     void Tracks.ILibraryListActions.RemoveLinks(long collection,string[] files){db.CollectionFiles(collection,files,false);BuildTree();ReloadFolderView();}
     void Tracks.ILibraryListActions.Delete(string[] files)=>RecycleFiles(files);
     void Tracks.ILibraryListActions.Refresh()=>RefreshFolder();
-    void Tracks.ILibraryListActions.TogglePlayback(){try{ToggleSelectedTrack();}catch(Exception ex){SetStatus(ex.Message);}}
+    void Tracks.ILibraryListActions.TogglePlayback(string? path){try{if(path==null)ToggleSelectedTrack();else ToggleTrack(path);}catch(Exception ex){SetStatus(ex.Message);}}
     void Tracks.ILibraryListActions.ToggleColumn(string name)
     {
         if(Columns.FirstOrDefault(c=>c.Name==name) is {} column)SetColumnVisible(name,!column.Visible);

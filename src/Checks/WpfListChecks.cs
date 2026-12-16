@@ -122,6 +122,8 @@ internal partial class Checks
             int count=menu.Items.Count;
             Invoke(workspace,"AddFileItems",first,readOnly);
             var headers=menu.Items.OfType<SW.Controls.MenuItem>().Select(item=>item.Header).ToArray();
+            Check(Equals(headers[0],"Lyssna") && Equals(headers[1],"Öppna") && Equals(headers[^1],"Radera (till papperskorgen)") &&
+                ((SW.Controls.MenuItem)menu.Items[0]).InputGestureText=="Mellanslag","Filmenyn börjar med Lyssna och slutar med Radera");
             Check(menu.Items.Count==count && headers.Distinct().Count()==headers.Length,
                 $"Listans snabbmeny har samma poster vid upprepad öppning i {themeName} tema ({count}, {menu.Items.Count})");
             menu.PlacementTarget=grid;menu.IsOpen=true;

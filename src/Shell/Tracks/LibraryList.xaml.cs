@@ -129,12 +129,12 @@ public partial class LibraryList : Controls.UserControl
     internal static double DefaultWidth(string name)=>name switch{
         "#"=>56,"Filnamn"=>250,"Titel" or "Album" or "Artist"=>175,"Sökväg"=>390,"Mix-stil"=>155,"BPM-skillnad" or "Energiskillnad"=>125,_=>100};
 
-    internal void ApplyLayout(IReadOnlyList<ColumnState> layout)
+    internal void ApplyLayout(IReadOnlyList<ColumnState> layout,double scale=1)
     {
         foreach(var state in layout.OrderBy(c=>c.Position))
             if(Column(state.Name) is {} column){
                 column.Visibility=state.Hidden?SW.Visibility.Collapsed:SW.Visibility.Visible;
-                column.Width=state.Width;
+                column.Width=state.Width/scale;
                 column.DisplayIndex=Math.Clamp(state.Position,0,Grid.Columns.Count-1);
             }
     }
@@ -147,8 +147,8 @@ public partial class LibraryList : Controls.UserControl
             column.DisplayIndex=index;
         }
     }
-    internal List<ColumnState> CaptureLayout()=>Grid.Columns.Select(c=>new ColumnState(Name(c),
-        (int)Math.Round(c.ActualWidth>0?c.ActualWidth:c.Width.DisplayValue),c.DisplayIndex,c.Visibility!=SW.Visibility.Visible)).ToList();
+    internal List<ColumnState> CaptureLayout(double scale=1)=>Grid.Columns.Select(c=>new ColumnState(Name(c),
+        (int)Math.Round((c.ActualWidth>0?c.ActualWidth:c.Width.DisplayValue)*scale),c.DisplayIndex,c.Visibility!=SW.Visibility.Visible)).ToList();
 
     internal (string Name,bool Descending)? SortState=>Grid.Columns.FirstOrDefault(c=>c.SortDirection!=null) is {} sorted
         ? (Name(sorted),sorted.SortDirection==System.ComponentModel.ListSortDirection.Descending) : null;

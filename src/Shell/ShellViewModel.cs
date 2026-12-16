@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using MyLibrary.Search;
 using MyLibrary.Shell.Navigation;
 using MyLibrary.Shell.Settings;
 using MyLibrary.Shell.Workspace;
@@ -33,7 +34,7 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
     [ObservableProperty] string ruleField="Alla vanliga";
     [ObservableProperty] string ruleMode="Innehåller";
     [ObservableProperty,NotifyCanExecuteChangedFor(nameof(ExecuteWorkspaceCommand))] string ruleValue="";
-    [ObservableProperty] int tab;
+    [ObservableProperty,NotifyPropertyChangedFor(nameof(RuleWarning))] int tab;
     [ObservableProperty] bool ribbonMinimized;
     [ObservableProperty,NotifyCanExecuteChangedFor(nameof(UndoCommand)),NotifyPropertyChangedFor(nameof(HasHistory),nameof(UndoOpacity))] bool canUndo;
     [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RedoCommand)),NotifyPropertyChangedFor(nameof(HasHistory))] bool canRedo;
@@ -42,9 +43,25 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
     public double UndoOpacity=>CanUndo?1:0.4;
     [ObservableProperty] string undoLabel="";
     [ObservableProperty] string redoLabel="";
-    public IReadOnlyList<string> RuleJoins { get; }=["OCH","ELLER"];
-    public IReadOnlyList<string> RuleFields { get; }=MyLibrary.Search.Engine.Fields.Keys.ToArray();
-    public IReadOnlyList<string> RuleModes { get; }=["Innehåller","Är exakt","Börjar med"];
+    public IReadOnlyList<string> RuleJoins=>Engine.Joins;
+    public IReadOnlyList<string> RuleFields { get; }=Engine.SearchFields.Keys.ToArray();
+    public IReadOnlyList<string> RuleModes=>Engine.Modes(RuleField);
+    public bool DateRule=>RuleField is "Skapad" or "Ändrad";
+    public string ValueLabel=>RuleField switch {
+        "Storlek"=>"Värde (MB)", "Längd"=>"Tid (m:ss)", "Ändrad" or "Skapad"=>"ÅÅÅÅ-MM-DD", _=>"Värde"
+    };
+    public string RuleHint=>RuleField switch {
+        "Storlek"=>"Skriv t.ex. 10,5 MB, 500 kB eller 1 GB. Utan enhet används MB.",
+        "Längd"=>"Skriv sekunder, minuter och sekunder (3:30) eller timmar (1:02:30).",
+        "Ändrad" or "Skapad"=>"Välj i kalendern eller skriv ÅÅÅÅ-MM-DD. Jämförelsen gäller hela dagen.",
+        "Sökväg"=>"Ange hela sökvägen eller en del av den, inklusive eventuella mappavgränsare.",
+        _=>RuleMode is "Större än" or "Mindre än" ? "Ange ett heltal från noll och uppåt." : "Skriv sökvärdet och tryck Enter."
+    };
+    public string RuleHintWithEmpty=>Engine.SupportsEmpty(RuleField,RuleMode)
+        ? RuleHint+"\nSkriv TOM för att söka efter tomma värden. Med Innehåller inte hittar du ifyllda värden."
+        : RuleHint;
+    public string RuleWarning=>Tab==1 && !string.IsNullOrWhiteSpace(RuleValue) && !CanAddRule ? RuleHint : "";
+    bool CanAddRule=>Engine.ValidValue(RuleField,RuleMode,RuleValue);
     public bool AutoHide=>docking.AutoHide;
     public bool Floating=>docking.Floating;
     public string PanelModeLabel=>AutoHide?"Nåla fast":"Dölj automatiskt";
@@ -111,9 +128,27 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
     partial void OnRecursiveChanged(bool value){if(!refreshingCommands)Run(()=>workspace.SetSearch(SearchText,value));}
     void SyncRuleInput(){if(!refreshingCommands)    workspace.SetRuleInput(new(RuleJoin,RuleField,RuleMode,RuleValue));}
     partial void OnRuleJoinChanged(string value)=>SyncRuleInput();
-    partial void OnRuleFieldChanged(string value)=>SyncRuleInput();
-    partial void OnRuleModeChanged(string value)=>SyncRuleInput();
-    partial void OnRuleValueChanged(string value)=>SyncRuleInput();
+    partial void OnRuleFieldChanged(string value)
+    {
+        var mode=RuleModes.Contains(RuleMode)?RuleMode:RuleModes[0];
+        OnPropertyChanged(nameof(RuleModes));
+        RuleMode=mode;
+        // A new ItemsSource can clear the selection even when the old mode still applies.
+        OnPropertyChanged(nameof(RuleMode));
+        OnPropertyChanged(nameof(ValueLabel));
+        OnPropertyChanged(nameof(DateRule));
+        RuleOptionsChanged();
+    }
+    void RuleOptionsChanged()
+    {
+        OnPropertyChanged(nameof(RuleHint));
+        OnPropertyChanged(nameof(RuleHintWithEmpty));
+        OnPropertyChanged(nameof(RuleWarning));
+        ExecuteWorkspaceCommand.NotifyCanExecuteChanged();
+        SyncRuleInput();
+    }
+    partial void OnRuleModeChanged(string value)=>RuleOptionsChanged();
+    partial void OnRuleValueChanged(string value){OnPropertyChanged(nameof(RuleWarning));SyncRuleInput();}
     partial void OnTabChanged(int value)=>settings.Current.Tab=value;
     partial void OnRibbonMinimizedChanged(bool value)=>settings.Current.RibbonMinimized=value;
     void Run(Action action)
@@ -138,7 +173,7 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
     [RelayCommand] void ToggleAutoHide()=>Run(docking.ToggleAutoHide);
     [RelayCommand] void ToggleDock()=>Run(docking.ToggleFloat);
     bool CanExecuteWorkspace(WorkspaceCommand command)=>command switch {
-        WorkspaceCommand.AddRule=>!string.IsNullOrWhiteSpace(RuleValue),WorkspaceCommand.Scan=>ScanEnabled,
+        WorkspaceCommand.AddRule=>CanAddRule,WorkspaceCommand.Scan=>ScanEnabled,
         WorkspaceCommand.RenameFromTag or WorkspaceCommand.ImportFromName=>CanChangeFiles,_=>true
     };
     [RelayCommand(CanExecute=nameof(CanExecuteWorkspace))]

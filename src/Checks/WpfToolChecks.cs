@@ -146,7 +146,9 @@ internal partial class Checks
         Invoke(owner.Workspace,"ReviewDuplicateGroup",view,1L);
         review();
         var settings=Settings.Load(config);
-        Check(!settings.DuplicateBounds.IsEmpty && settings.DuplicateColumns.Single(c=>c.Name=="Titel").Width==193 && settings.DuplicateColumns.Single(c=>c.Name=="Kommentar").Hidden,"Dublettfönstret sparar layout");
+        var titleWidth=settings.DuplicateColumns.Single(c=>c.Name=="Titel").Width;
+        Check(!settings.DuplicateBounds.IsEmpty && titleWidth==193 && settings.DuplicateColumns.Single(c=>c.Name=="Kommentar").Hidden,
+            $"Dublettfönstret sparar layout (skala {scale}, titel {titleWidth} px, väntat 193 px)");
         Check(db.ReviewMarks(view).Count==2,"Markeringarna sparas när fönstret stängs");
         using var reopened=new WorkspaceHost(db,config);
         bool restored=false;

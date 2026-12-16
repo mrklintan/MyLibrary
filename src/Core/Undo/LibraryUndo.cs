@@ -1,4 +1,6 @@
 using System.Security.Principal;
+using System.Security.Cryptography;
+using MyLibrary.App;
 using System.Text;
 using MyLibrary.Scanning;
 using MyLibrary.Undo;
@@ -8,8 +10,8 @@ namespace MyLibrary.Data;
 public partial class Library
 {
     /// <summary>Undoes or redoes one recorded change. The file must look as it did after the change (size and stamp), so a
-    /// file changed since is left alone. Returns the file's version where it now is, or null for folders.</summary>
-    public FileVersion? Revert(UndoItem item,bool redo,Action<string> recycle)
+    /// file changed since is left alone. Returns the file's version where it now is, or a null version for folders.</summary>
+    public RevertResult Revert(UndoItem item,bool redo,Action<string> recycle)
     {
         string from=redo?item.OldPath:item.NewPath,to=redo?item.NewPath:item.OldPath;
         void Expect(string path)
@@ -21,14 +23,14 @@ public partial class Library
             case UndoItem.TagKind:
                 Expect(item.NewPath);
                 if(File.GetAttributes(item.NewPath).HasFlag(FileAttributes.ReadOnly))throw new IOException("Filen är skrivskyddad.");
-                return ReplaceTagFile(item.NewPath,item.Field,redo?item.Before:item.After,new(item.Stamp,item.Size),redo?item.After:item.Before).Version;
+                return new(ReplaceTagFile(item.NewPath,item.Field,redo?item.Before:item.After,new(item.Stamp,item.Size),redo?item.After:item.Before).Version);
             case UndoItem.MoveKind:
                 Expect(from);
-                return FileVersion.Read(MoveFile(from,to));
+                return new(FileVersion.Read(MoveFile(from,to)));
             case UndoItem.FolderKind:
                 if(!Directory.Exists(from))throw new DirectoryNotFoundException("Mappen finns inte längre: "+from);
                 Rename(from,Path.GetFileName(to),true);
-                return null;
+                return new(Version:null);
             case UndoItem.RecycleKind when redo:
             {
                 Expect(item.OldPath);
@@ -36,33 +38,41 @@ public partial class Library
                 using var tx=c.BeginTransaction();
                 Recycle(c,item.OldPath,recycle);
                 tx.Commit();
-                return new(DateTime.UtcNow.Ticks,item.Size);
+                return new(new FileVersion(DateTime.UtcNow.Ticks,item.Size));
             }
             case UndoItem.RecycleKind:
                 RecycleBinFile.Restore(item.OldPath,item.Size,item.Stamp);
                 using(var c=Open())if(ContainsFolder(c,Path.GetDirectoryName(item.OldPath)!))Scanner.IndexFile(c,new FileInfo(item.OldPath));
-                return FileVersion.Read(item.OldPath);
+                return new(FileVersion.Read(item.OldPath));
             case UndoItem.CopyKind when redo:
-                File.Copy(item.OldPath,item.NewPath,false);
-                return FileVersion.Read(item.NewPath);
+            {
+                if(item.CopyHash==null)throw new IOException("Kopian saknar kontrollsumma i äldre historik. Kopiera filen på nytt.");
+                var copy=new LibraryExport(this).CopyVerified(item.OldPath,Path.GetDirectoryName(item.NewPath)!,
+                    Path.GetFileName(item.NewPath),expectedHash:item.CopyHash);
+                return new(copy.Version,copy.Target,copy.Hash);
+            }
             case UndoItem.CopyKind:
             {
+                static string Digest(string path){
+                    using var file=File.OpenRead(path);
+                    return Convert.ToHexString(SHA256.HashData(file));
+                }
                 Expect(item.NewPath);
-                using var c=Open();
-                using var tx=c.BeginTransaction();
-                Recycle(c,item.NewPath,recycle);
-                tx.Commit();
-                return new(DateTime.UtcNow.Ticks,item.Size);
+                // Old entries predate checksums. Only adopt a digest if the original still matches.
+                string expected=item.CopyHash??Digest(item.OldPath);
+                if(Digest(item.NewPath)!=expected)throw new IOException("Kopians innehåll stämmer inte. Filen lämnas kvar.");
+                RecycleFile(item.NewPath,new(item.Stamp,item.Size),recycle);
+                return new(new FileVersion(item.Stamp,item.Size),CopyHash:expected);
             }
             case UndoItem.DirKind when redo:
                 Directory.CreateDirectory(item.NewPath);
-                return null;
+                return new(Version:null);
             case UndoItem.DirKind:
                 if(Directory.Exists(item.NewPath)){
                     if(Directory.EnumerateFileSystemEntries(item.NewPath).Any())throw new IOException("Mappen är inte tom.");
                     Directory.Delete(item.NewPath);
                 }
-                return null;
+                return new(Version:null);
             default: throw new ArgumentException("Okänd ändring: "+item.Kind);
         }
     }

@@ -1,4 +1,4 @@
-function New-MyLibraryRule {
+﻿function New-MyLibraryRule {
     <#
     .SYNOPSIS
     Skapar ett steg för avancerad sökning. Join kombinerar steget med föregående uttryck.
@@ -6,11 +6,11 @@ function New-MyLibraryRule {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory,Position=0)]
-        [ValidateSet('Alla vanliga','Filnamn','Artist','Titel','Album','Albumartist','Kommentar','År','Genre','Spårnummer','Kompositör','BPM','Key','Energi')]
+        [ValidateSet('Alla vanliga','Filnamn','Artist','Titel','Album','Albumartist','Kommentar','År','Genre','Spårnummer','Kompositör','BPM','Key','Energi','Sökväg','Storlek','Längd','Ändrad','Skapad','Läsfel')]
         [string]$Field,
         [Parameter(Mandatory,Position=1)][ValidateNotNullOrEmpty()][string]$Value,
-        [ValidateSet('Innehåller','Är exakt','Börjar med')][string]$Mode='Innehåller',
-        [ValidateSet('OCH','ELLER')][string]$Join='OCH'
+        [ValidateSet('Innehåller','Innehåller inte','Börjar med','Är exakt','Större än','Mindre än','Nyare än','Äldre än')][string]$Mode='Innehåller',
+        [ValidateSet('OCH','ELLER','INTE')][string]$Join='OCH'
     )
     # Match the canonical labels even for case-insensitive PowerShell input.
     $labels=$MyInvocation.MyCommand.Parameters
@@ -18,6 +18,9 @@ function New-MyLibraryRule {
     foreach($name in 'Field','Mode','Join'){
         $choices=($labels[$name].Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] }).ValidValues
         $canonical[$name]=$choices | Where-Object { $_ -eq (Get-Variable $name -ValueOnly) } | Select-Object -First 1
+    }
+    if(!$PSBoundParameters.ContainsKey('Mode') -and $canonical.Field -in 'Storlek','Längd','Ändrad','Skapad'){
+        $canonical.Mode='Är exakt'
     }
     [pscustomobject]@{Field=$canonical.Field;Value=$Value;Mode=$canonical.Mode;Join=$canonical.Join}
 }
@@ -43,6 +46,7 @@ function Invoke-LibrarySearch {
     $info.RedirectStandardOutput=$true
     $info.RedirectStandardError=$true
     $info.StandardOutputEncoding=[Text.UTF8Encoding]::new($false)
+    $info.StandardErrorEncoding=$info.StandardOutputEncoding
     $process=[Diagnostics.Process]::Start($info)
     try {
         $errors=$process.StandardError.ReadToEndAsync()

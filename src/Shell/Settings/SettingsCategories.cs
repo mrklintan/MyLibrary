@@ -276,5 +276,6 @@ internal static class SettingsWindowModule
         .AddTransient<SettingsCategory,ColumnSettings>()
         .AddTransient<SettingsCategory,ScanSettings>()
         .AddTransient<SettingsCategory,FileSettings>()
-        .AddTransient<SettingsCategory,UndoSettings>();
+        .AddTransient<SettingsCategory,UndoSettings>()
+        .AddTransient<SettingsCategory,ShortcutSettings>();
 }

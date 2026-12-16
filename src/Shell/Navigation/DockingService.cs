@@ -63,7 +63,7 @@ internal sealed class DockingService(ISettingsService settings,IThemeService the
         };
         Player=new LayoutAnchorable {
             ContentId=PlayerId,Title="Spelare",Content=player,CanClose=false,CanHide=false,
-            CanAutoHide=true,CanFloat=true,CanDockAsTabbedDocument=false,AutoHideHeight=PlayerHeight
+            CanAutoHide=true,CanFloat=true,AutoHideHeight=PlayerHeight
         };
         docking.Layout=new LayoutRoot {
             RootPanel=new LayoutPanel {Children={new LayoutAnchorablePane(Folder) {DockWidth=new SW.GridLength(DefaultWidth)},
@@ -79,6 +79,9 @@ internal sealed class DockingService(ISettingsService settings,IThemeService the
     void Attach()
     {
         var docking=manager!;
+        // AvalonDock also gates the tool-panel drop arrows around Musikbibliotek on this flag.
+        // Apply it after deserialization too, so older layouts work without a reset.
+        Player!.CanDockAsTabbedDocument=true;
         Folder!.PropertyChanged+=(_,_)=>Changed?.Invoke();
         docking.Layout.Updated+=(_,_)=>docking.Dispatcher.BeginInvoke(KeepPanesSeparate);
     }

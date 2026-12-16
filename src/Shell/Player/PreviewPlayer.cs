@@ -11,9 +11,9 @@ namespace MyLibrary.Shell.Player;
 internal sealed class PreviewPlayer : Controls.UserControl, IDisposable
 {
     internal static readonly TimeSpan SeekStep=TimeSpan.FromSeconds(15);
-    const string PlayTip="Spela (Mellanslag)",PauseTip="Pausa (Mellanslag)";
+    string shortcut="Mellanslag";
     readonly IPreviewAudio audio;
-    readonly Ui.Button toggle=RoundButton(PlayTip,Ui.SymbolRegular.Play24);
+    readonly Ui.Button toggle=RoundButton("Spela (Mellanslag)",Ui.SymbolRegular.Play24);
     readonly Ui.Button stop=RoundButton("Stoppa och ta bort låten",Ui.SymbolRegular.Stop24);
     readonly Waveform wave=new();
     readonly Controls.TextBlock placeholder=new(){Text="Ingen låt vald",HorizontalAlignment=SW.HorizontalAlignment.Center,
@@ -142,9 +142,14 @@ internal sealed class PreviewPlayer : Controls.UserControl, IDisposable
     {
         playing=value;clock.IsEnabled=value;
         ((Ui.SymbolIcon)toggle.Icon!).Symbol=value?Ui.SymbolRegular.Pause24:Ui.SymbolRegular.Play24;
-        toggle.ToolTip=value?PauseTip:PlayTip;
-        SW.Automation.AutomationProperties.SetName(toggle,(string)toggle.ToolTip);
+        SetPlaybackShortcut(shortcut);
         StateChanged?.Invoke();
+    }
+    internal void SetPlaybackShortcut(string gesture)
+    {
+        shortcut=gesture;
+        toggle.ToolTip=(playing?"Pausa":"Spela")+(gesture.Length==0?"":$" ({gesture})");
+        SW.Automation.AutomationProperties.SetName(toggle,(string)toggle.ToolTip);
     }
     // Stop unloads the track: the waveform empties, the stop button is disabled and the play icon returns.
     public void Stop()

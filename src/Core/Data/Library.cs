@@ -9,7 +9,8 @@ public partial class Library(string file) : ILibrary
     public SqliteConnection Open(bool readOnly = false)
     {
         var c = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file, Mode = readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWriteCreate, ForeignKeys=true, DefaultTimeout = 15 }.ToString());
-        c.Open(); c.CreateFunction<string,string,bool>("under_root",UnderRoot,true); c.CreateFunction<string, string>("norm", Engine.Normalize, true); c.CreateFunction<string, string>("words", Engine.Words, true); c.CreateFunction<string?,string,bool>("phrase",Engine.HasPhrase,true); return c;
+        c.Open(); c.CreateFunction<string,string>("fold",s=>s.ToLowerInvariant(),true);
+        c.CreateFunction<string,string,bool>("under_root",UnderRoot,true); c.CreateFunction<string, string>("norm", Engine.Normalize, true); c.CreateFunction<string, string>("words", Engine.Words, true); c.CreateFunction<string?,string,bool>("phrase",Engine.HasPhrase,true); return c;
     }
     public static SqliteCommand Command(SqliteConnection c, string sql, params object[] values)
     {

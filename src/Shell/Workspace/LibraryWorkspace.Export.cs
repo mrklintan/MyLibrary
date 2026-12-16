@@ -35,7 +35,7 @@ partial class LibraryWorkspace
         if(template!=null){state.CopyTemplate=template.Format();state.Save(settingsPath);}
         if(result==null)return;
         Record(UndoItem.CopyKind,$"Kopierade {FileCount(result.Copies.Count)} till '{destination}'",
-            [..result.Folders.Select(UndoItem.Dir),..result.Copies.Select(copy=>UndoItem.Copy(copy.Source,copy.Target,FileVersion.Read(copy.Target)))]);
+            [..result.Folders.Select(UndoItem.Dir),..result.Copies.Select(UndoItem.Copy)]);
         ShowExportResult(result,ExportFormat.Copy,destination);
     }
 
@@ -53,27 +53,28 @@ partial class LibraryWorkspace
         info.ArgumentList.Add(path);System.Diagnostics.Process.Start(info)?.Dispose();
     };
 
-    // Every skipped file is logged under the data folder; the user is offered to open the log. Without issues nothing is written.
+    // The same log lists skipped files and successful copies with a new name.
     bool ShowExportResult(LibraryExport.Result result,ExportFormat format,string destination)
     {
         string message=$"Exporterade {result.Exported:N0} {(result.Exported==1?"fil":"filer")} till {destination}.";
         SetStatus(message);
         string action=format switch{ExportFormat.M3u=>"M3U-export",ExportFormat.Csv=>"CSV-export",_=>"Kopiera till mapp"};
         string? log=null;
-        try{log=IssueLog.Write(DataFolder,action,destination,result.Exported,result.Issues);}
+        try{log=IssueLog.Write(DataFolder,action,destination,result.Exported,result.Issues,result.Conflicts);}
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){/* The export is done; the summary is shown without a log. */}
         string details=message;
         if(result.Skipped>0)details+=$"\n{result.Skipped:N0} överhoppade.";
+        if(result.Conflicts.Count>0)details+=$"\nKopierade med nytt namn vid namnkrock: {result.Conflicts.Count:N0}.\n{result.Conflicts[0].Target}";
         if(result.FirstIssue!=null)details+=$"\n\n{result.FirstIssue}";
         if(log!=null){
-            if(ShowMessage(details+$"\n\nAlla överhoppade filer finns i loggen:\n{log}\n\nVill du öppna loggen i Anteckningar?","Export",
+            if(ShowMessage(details+$"\n\nDetaljer finns i loggen:\n{log}\n\nVill du öppna loggen i Anteckningar?","Export",
                 System.Windows.MessageBoxButton.YesNo,System.Windows.MessageBoxImage.Information)==System.Windows.MessageBoxResult.Yes)OpenLog(log);
             details=message;
         }
         if(format==ExportFormat.M3u)
             return ShowMessage(details+"\n\nVill du öppna spellistan i QuickPlay?","M3U-export klar",
                 System.Windows.MessageBoxButton.YesNo,System.Windows.MessageBoxImage.Question)==System.Windows.MessageBoxResult.Yes;
-        if(log==null && result.FirstIssue!=null)ShowMessage(details,"Export",icon:System.Windows.MessageBoxImage.Information);
+        if(log==null && (result.FirstIssue!=null || result.Conflicts.Count>0))ShowMessage(details,"Export",icon:System.Windows.MessageBoxImage.Information);
         return false;
     }
 }

@@ -6,7 +6,7 @@ namespace MyLibrary.Undo;
 
 /// <summary>One file change in a step. Size and Stamp describe the file where it is now: at NewPath while the change
 /// stands and at OldPath once it is undone. A file in the Recycle Bin keeps its size and the time it was sent there.</summary>
-public sealed record UndoItem(long Id,string Kind,string OldPath,string NewPath,string Field,string Before,string After,long Size,long Stamp,bool Undone)
+public sealed record UndoItem(long Id,string Kind,string OldPath,string NewPath,string Field,string Before,string After,long Size,long Stamp,bool Undone,string? CopyHash=null)
 {
     public const string TagKind="tag",MoveKind="move",FolderKind="folder",RecycleKind="recycle",CopyKind="copy",DirKind="dir";
 
@@ -16,13 +16,15 @@ public sealed record UndoItem(long Id,string Kind,string OldPath,string NewPath,
         new(0,MoveKind,from,to,"Sökväg",from,to,version.Size,version.Stamp,false);
     public static UndoItem Folder(string from,string to)=>new(0,FolderKind,from,to,"Mapp",from,to,0,0,false);
     public static UndoItem Recycled(string path,long size)=>new(0,RecycleKind,path,path,"Fil",path,"",size,DateTime.UtcNow.Ticks,false);
-    public static UndoItem Copy(string source,string target,FileVersion version)=>
-        new(0,CopyKind,source,target,"Fil","",target,version.Size,version.Stamp,false);
+    public static UndoItem Copy(CopiedFile copy)=>
+        new(0,CopyKind,copy.Source,copy.Target,"Fil","",copy.Target,copy.Version.Size,copy.Version.Stamp,false,copy.Hash);
     public static UndoItem Dir(string path)=>new(0,DirKind,path,path,"Mapp","",path,0,0,false);
     /// <summary>A saved cell: a tag item, or a move item for Filnamn and Sökväg.</summary>
     public static UndoItem From(string source,CellChange change)=>change.Field is "Filnamn" or "Sökväg"
         ? Move(source,change.Path,change.Version) : Tag(change.Path,change.Field,change.Before,change.After,change.Version);
 }
+
+public sealed record RevertResult(FileVersion? Version,string? CopyTarget=null,string? CopyHash=null);
 
 public sealed record UndoStep(long Id,string Kind,string Title,DateTime Created,int Items,int UndoneCount)
 {
@@ -32,7 +34,7 @@ public sealed record UndoStep(long Id,string Kind,string Title,DateTime Created,
 /// <summary>Folders lists renamed folders and Files moved or renamed files as (from, to) so the caller can rebase settings, the tree and the view.</summary>
 /// <summary>Folders and Files are the moves made, From → To; Tags are the tag items reverted, so callers can show the restored value.</summary>
 public sealed record UndoResult(int Done,IReadOnlyList<FileIssue> Issues,IReadOnlyList<(string From,string To)> Folders,IReadOnlyList<(string From,string To)> Files,
-    IReadOnlyList<UndoItem> Tags);
+    IReadOnlyList<UndoItem> Tags,IReadOnlyList<CopyConflict> Conflicts);
 
 /// <summary>The undo history in its own SQLite file. Each step is one user action; undo and redo run per item and
 /// check the file first, so a file that changed since is skipped and reported.</summary>
@@ -54,6 +56,8 @@ public sealed class UndoHistory
             CREATE INDEX IF NOT EXISTS items_step ON items(step,id);
             CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
             """);
+        if(Scalar(c,"SELECT count(*) FROM pragma_table_info('items') WHERE name='copy_hash'")==0)
+            Exec(c,"ALTER TABLE items ADD COLUMN copy_hash TEXT");
     }
 
     SqliteConnection Open()
@@ -113,8 +117,8 @@ public sealed class UndoHistory
         using var c=Open();
         using var tx=c.BeginTransaction();
         foreach(var i in items)
-            Exec(c,"INSERT INTO items(step,kind,old_path,new_path,field,before,after,size,stamp) VALUES($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8)",
-                step,i.Kind,i.OldPath,i.NewPath,i.Field,i.Before,i.After,i.Size,i.Stamp);
+            Exec(c,"INSERT INTO items(step,kind,old_path,new_path,field,before,after,size,stamp,copy_hash) VALUES($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9)",
+                step,i.Kind,i.OldPath,i.NewPath,i.Field,i.Before,i.After,i.Size,i.Stamp,(object?)i.CopyHash??DBNull.Value);
         tx.Commit();
     }
 
@@ -205,11 +209,11 @@ public sealed class UndoHistory
     public List<UndoItem> Items(long step)
     {
         using var c=Open();
-        using var cmd=Library.Command(c,"SELECT id,kind,old_path,new_path,field,before,after,size,stamp,undone FROM items WHERE step=$p0 ORDER BY id",step);
+        using var cmd=Library.Command(c,"SELECT id,kind,old_path,new_path,field,before,after,size,stamp,undone,copy_hash FROM items WHERE step=$p0 ORDER BY id",step);
         using var r=cmd.ExecuteReader();
         var items=new List<UndoItem>();
         while(r.Read())items.Add(new(r.GetInt64(0),r.GetString(1),r.GetString(2),r.GetString(3),r.GetString(4),r.GetString(5),r.GetString(6),
-            r.GetInt64(7),r.GetInt64(8),r.GetInt64(9)!=0));
+            r.GetInt64(7),r.GetInt64(8),r.GetInt64(9)!=0,r.IsDBNull(10)?null:r.GetString(10)));
         return items;
     }
 
@@ -235,6 +239,7 @@ public sealed class UndoHistory
         var folders=new List<(string,string)>();
         var files=new List<(string,string)>();
         var tags=new List<UndoItem>();
+        var conflicts=new List<CopyConflict>();
         var neighbours=new Dictionary<long,FileVersion>();
         int done=0;
         using var c=Open();
@@ -242,16 +247,22 @@ public sealed class UndoHistory
             foreach(var loaded in items){
                 cancel.ThrowIfCancellationRequested();
                 var item=neighbours.TryGetValue(loaded.Id,out var expected)?loaded with{Size=expected.Size,Stamp=expected.Stamp}:loaded;
-                FileVersion? version;
+                RevertResult change;
                 // Only the file and its index row are per-file; a failure writing this history propagates, since later steps would be unsafe.
-                try{version=db.Revert(item,redo,recycle);}
+                try{change=db.Revert(item,redo,recycle);}
                 catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or ArgumentException
                     or TagLib.CorruptFileException or TagLib.UnsupportedFormatException or Microsoft.Data.Sqlite.SqliteException){
                     issues.Add(new(redo?item.OldPath:item.NewPath,ex.Message,redo?item.NewPath:item.OldPath));
                     progress?.Report(done+issues.Count);
                     continue;
                 }
-                Exec(c,"UPDATE items SET undone=$p0,size=$p1,stamp=$p2 WHERE id=$p3",redo?0:1,version?.Size ?? item.Size,version?.Stamp ?? item.Stamp,item.Id);
+                var version=change.Version;
+                if(item.Kind==UndoItem.CopyKind){
+                    string target=change.CopyTarget??item.NewPath;
+                    if(target!=item.NewPath)conflicts.Add(new(item.OldPath,target));
+                    Exec(c,"UPDATE items SET undone=$p0,size=$p1,stamp=$p2,new_path=$p3,after=$p3,copy_hash=$p4 WHERE id=$p5",
+                        redo?0:1,version!.Size,version.Stamp,target,change.CopyHash!,item.Id);
+                }else Exec(c,"UPDATE items SET undone=$p0,size=$p1,stamp=$p2 WHERE id=$p3",redo?0:1,version?.Size ?? item.Size,version?.Stamp ?? item.Stamp,item.Id);
                 // The file now looks as the neighbouring change on the same path expects, so that change gets the new version.
                 // That change may be later in this run, e.g. another field of the same file, so it is checked against the new version.
                 if(version!=null && item.Kind is UndoItem.TagKind or UndoItem.MoveKind && Scalar(c,redo
@@ -272,7 +283,7 @@ public sealed class UndoHistory
                 else Exec(c,"UPDATE steps SET redo=(SELECT max(redo) FROM steps)+1 WHERE id=$p0",step);
             }
         }
-        return new(done,issues,folders,files,tags);
+        return new(done,issues,folders,files,tags,conflicts);
     }
 
     /// <summary>Imports Genre Cleanup's former history once, one step per Verkställ. The old table is left untouched.</summary>

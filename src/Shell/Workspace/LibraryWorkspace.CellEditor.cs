@@ -48,7 +48,10 @@ partial class LibraryWorkspace
     void ToggleSelectedTrack()
     {
         if(list.CurrentRow is not {} row || !list.List.SelectedItems.Contains(row) || IsMissingLink(row)){player.Toggle();return;}
-        string path=FilePath(row);
+        ToggleTrack(FilePath(row));
+    }
+    void ToggleTrack(string path)
+    {
         if(string.Equals(player.Track,path,StringComparison.OrdinalIgnoreCase))player.Toggle();
         else {player.LoadTrack(path);player.StartAt(0);}
     }
@@ -57,20 +60,18 @@ partial class LibraryWorkspace
     {
         if(cellInput!=null || e.OriginalSource is WControls.TextBox)return;
         var key=e.Key==WInput.Key.System ? e.SystemKey : e.Key;
-        var modifiers=WInput.Keyboard.Modifiers;
-        var model=ListCommands;
-        if(modifiers==WInput.ModifierKeys.None && key==WInput.Key.Space){e.Handled=Tracks.LibraryListViewModel.Execute(model.TogglePlaybackCommand);return;}
-        if(modifiers==WInput.ModifierKeys.None && key==WInput.Key.F5){e.Handled=true;model.RefreshCommand.Execute(null);return;}
-        bool copy=modifiers==WInput.ModifierKeys.Control && key==WInput.Key.C;
-        bool delete=modifiers==WInput.ModifierKeys.None && key==WInput.Key.Delete;
-        if(!copy && !delete && (modifiers!=WInput.ModifierKeys.None || key is not (WInput.Key.Enter or WInput.Key.F2)))return;
+        var gesture=Tracks.ListShortcut.GestureFor(key,WInput.Keyboard.Modifiers);
+        if(Tracks.ListShortcut.Find(state,gesture) is not {} shortcut)return;
         e.Handled=true;
-        if(writing || renaming || list.CurrentRow is not {} row || list.CurrentField is not {} field)return;
-        model.Target=Target(row,field);
-        if(copy)Tracks.LibraryListViewModel.Execute(model.CopyCommand);
-        else if(delete)Tracks.LibraryListViewModel.Execute(model.DeleteCommand);
-        else if(key==WInput.Key.F2)Tracks.LibraryListViewModel.Execute(model.EditCommand);
-        else model.Activate();
+        if(e.IsRepeat)return;
+        var model=ListCommands;
+        if(shortcut==Tracks.ListShortcut.Listen)model.Target=null; // Use the live selection, never an old context menu.
+        else if(shortcut!=Tracks.ListShortcut.Refresh){
+            if(writing || renaming || list.CurrentRow is not {} row || list.CurrentField is not {} field)return;
+            model.Target=Target(row,field);
+        }
+        if(shortcut==Tracks.ListShortcut.Open)model.Activate();
+        else Tracks.LibraryListViewModel.Execute(shortcut.Command(model));
     }
     readonly Dictionary<string,DataRow> movedRows = new(StringComparer.OrdinalIgnoreCase);
     int folderGeneration;
@@ -124,6 +125,8 @@ partial class LibraryWorkspace
         };
         grid.AddHandler(WControls.ScrollViewer.ScrollChangedEvent,new WControls.ScrollChangedEventHandler((_,e)=>{
             if (e.VerticalChange==0 && e.HorizontalChange==0) return;
+            // A long path scrolls inside its own TextBox as the selection moves. Only list scrolling ends the edit.
+            if (e.OriginalSource is SW.DependencyObject source && cellInput?.IsAncestorOf(source)==true) return;
             StopHold(); CloseCellEditor();
         }));
         hold.Tick += (_, _) => {

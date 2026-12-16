@@ -37,6 +37,23 @@ Sätt dubbla citattecken runt en fras, exempelvis `"2 Unlimited"`. I snabbsökni
 
 Du kan välja **Alla vanliga** eller ett enskilt fält, exempelvis **Kommentar**, **Genre** eller **BPM**. **Börjar med** matchar början av fältet. Varje **OCH** eller **ELLER** kombinerar nästa steg med hela uttrycket hittills. En ifylld snabbsökning läggs till sist med **OCH**.
 
+**Uteslut träffar.** Välj **INTE** under **Villkor** för att ta bort alla träffar som matchar det nya steget. Efter två steg med **ELLER** gäller uteslutningen båda grupperna. Som första steg utgår **INTE** från hela mappurvalet. Exempelvis utesluter **INTE → Artist → Börjar med → DJ** alla artistnamn som börjar med DJ.
+
+För textfält kan du också välja **Innehåller inte** under **Jämförelse**, exempelvis **OCH → Titel → Innehåller inte → Remix**. Hela sökvärdet bedöms tillsammans, även om det består av flera ord eller en citerad fras. Välj ett av de två sätten att utesluta träffar. **INTE** och **Innehåller inte** i samma steg tar ut varandra.
+
+### Hitta filer efter plats, storlek eller datum
+
+Välj **Fält** först. Listan **Jämförelse** anpassas till fältet. Du kan kombinera exempelvis **Storlek → Större än → 10 MB** med **OCH → Ändrad → Nyare än → 2026-01-31**. Du får filer över 10 MB som ändrats från och med 1 februari. Använd två villkor med **OCH** för ett intervall.
+
+| Fält | Vad du kan skriva |
+|---|---|
+| Sökväg | Hela sökvägen inklusive filnamn eller en del, exempelvis `\DJ\House\`. Välj **Börjar med** för en viss mapp. Skiljetecken räknas och stora och små bokstäver behandlas lika. |
+| Storlek | Exempelvis 10,5 MB, 500 kB, 1 GB eller 4096 B. Utan enhet gäller MB. Enheterna följer listan med 1 024 byte per kB och 1 024 kB per MB. **Är exakt** jämför byte. Listan kan visa ett avrundat värde. |
+| Längd | Skriv 210 eller 3:30 för tre och en halv minut, eller 1:02:30 för en längre inspelning. Okänd längd räknas inte som noll. |
+| Skapad, Ändrad | Välj **Kalender** eller skriv datum som 2026-01-31. **Är exakt** tar med hela dagen i lokal tid. **Äldre än** och **Nyare än** utesluter den dagen. |
+| År, Spårnummer, BPM, Energi | Välj **Större än** eller **Mindre än** för tal. Tomma fält utelämnas vid dessa jämförelser. Befintliga textjämförelser finns kvar. |
+| Läsfel | Sök efter text i felmeddelandet. |
+
 ## Spara en sökning
 
 Välj **Avancerad sökning → Spara** för att spara de aktuella träffarna. Vald mapp, **Inkludera undermappar**, snabbsökningen och de tillagda sökstegen ingår. Resultatet öppnas under **Alla Bibliotek** som **Sök ÅÅÅÅ-MM-DD**. Flera sökningar samma dag får ett löpnummer.
@@ -79,6 +96,8 @@ Ett `\` i mallen skapar en undermapp under målmappen. Spellista\Nr - Artist - T
 Förhandsvisningen visar originalnamn, ny sökväg och en anmärkning för varje fil, även när **Döp om filer** är av. Saknas en tagg utelämnas fältet och dess avskiljare, och anmärkningen säger det. Blir namnet tomt används originalnamnet. Otillåtna tecken ersätts och för långa namn kortas. En fil hoppas över om en undermapp skulle bli tom, till exempel när Album saknas. En ogiltig mall eller målmapp förklaras under fältet och gör **Kopiera** inaktiv.
 
 En M3U-fil pekar på originalen. Välj **Kopiera till mapp…** om själva musiken ska följa med till exempelvis ett USB-minne. Kopierar du samma bibliotek till samma mål igen kan det bli ytterligare numrerade kopior. En ny eller tom målmapp ger en enda uppsättning.
+
+Vid namnkrock visar sammanfattningen hur många kopior som fått nya namn. Loggen visar källfil och faktiskt mål för varje sådan kopia. Samma sak gäller när du gör om en kopiering. Välj **Ja** för att öppna loggen i Anteckningar.
 
 Statusraden visar antalet exporterade filer. Om filer hoppas över vid spellistexport eller kopiering visas också antalet och den första berörda sökvägen. Alla överhoppade filer skrivs då med orsak till en loggfil i mappen `Loggar` bredvid `settings.json`, och du får frågan om loggen ska öppnas i Anteckningar.
 
@@ -150,7 +169,7 @@ Markera cellen och tryck **F2**, högerklicka och välj **Redigera**, eller hål
 | Key | Tonart i Initial Key (ID3v2 TKEY). Ange exempelvis `08A`, `Am` eller `C#`. Skrivsättet bevaras. |
 | Energi | Heltal 1–10 i ID3v2-fältet TXXX med beskrivningen `EnergyLevel`. Töm cellen för att ta bort värdet. |
 | Filnamn | Filen får det nya namnet i samma mapp. Behåll filändelsen. |
-| Sökväg | Redigeraren visar mappen. Ange den fullständiga sökvägen till en befintlig destinationsmapp. Filnamnet följer med. |
+| Sökväg | Redigeraren visar mappen. Du kan rulla i en lång sökväg utan att redigeraren stängs. Ange den fullständiga sökvägen till en befintlig destinationsmapp. Filnamnet följer med. |
 | Läsfel | Visar orsaken när en fil inte kunde läsas. |
 
 **Efter uppdateringen:** Kör **Bibliotek → Skanna nu** om bakgrundsskanning är av. Befintliga filer läses om en gång för de nya kolumnerna. Båda fälten finns i **Avancerad sökning**. Om Mixed In Key har lagt resultat enbart i kommentar eller gruppering visas de inte i de dedikerade kolumnerna. [Mixed In Keys tagginställningar](https://mixedinkey.com/workflows/add-key-and-bpm-tags/)
@@ -170,14 +189,21 @@ Båda körningarna ändrar riktiga filer på disken och kan ta en stund. Under k
 
 Ändringar av riktiga filer sparas som steg i en ångerhistorik som finns kvar efter omstart: taggändringar, namnbyten och flyttar i celler, namnbyten av mappar, **Radera**, **Kopiera till mapp**, **Döp om filer från taggar**, **Läs taggar från filnamn**, dubletter till papperskorgen och **Genre Cleanup**. **Ctrl+Z** i listan ångrar det senaste steget och **Ctrl+Y** gör om det. Knappen **Ångra** i titelraden gör samma sak; dess listpil visar **Gör om**. Statusraden visar vad som ångrades. Om en fil har ändrats efter steget, eller inte går att återställa, hoppas den över och listas i ett meddelande.
 
+När du gör om en kopiering kontrollerar MyLibrary att källfilens innehåll fortfarande stämmer med kopian. Om källan ändrats hoppas filen över och du får en logg. En ändrad kopia lämnas kvar när du ångrar. Har du redan ångrat en kopiering i en äldre version som saknar kontrollsumma behöver du kopiera filen på nytt.
+
 **Radera (till papperskorgen)** i högerklicksmenyn eller **Delete** i listan flyttar markerade filer till papperskorgen. Kommandot finns inte i egna bibliotek, där filerna är länkar. Med **Bekräfta radering** på frågar appen först.
 
 **Inställningar → Ångra → Visa historik…** öppnar **Ångerhistorik** med alla steg. Välj ett steg och klicka på **Ångra steget** eller **Gör om steget**. Under **Filer i steget** kan du filtrera på filnamn och markera **Välj** för att bara ångra eller göra om vissa filer. **Ta bort ur historiken** tar bort steget utan att ändra filerna.
 
 ## Kortkommandon och högerklick
 
+**Lyssna** ligger överst i båda menyerna och spelar eller pausar den högerklickade låten. Sist finns **Radera (till papperskorgen)** för filer eller **Ta bort fillänk från denna mapp** för länkar. Länkar saknar kortkommando från början.
+
+Välj **Visa → Inställningar → Kortkommandon**. Klicka på knappen bredvid ett kommando och tryck din tangent eller kombination. Du kan använda bokstäver, siffror, F1–F12, Mellanslag, Enter och Delete med eller utan Ctrl och Shift. Vid en krock visas vilket kommando som har tangenten. **Backsteg** tar bort genvägen och **Esc** avbryter. **Återställ kortkommandon** återställer alla genvägar i låtlistan. Valen sparas direkt och gäller bara listan i Musikbibliotek. Tabellen visar standardvalen.
+
 | Tangent | När listan har fokus | När en cell redigeras |
 |---|---|---|
+| Mellanslag | Spelar eller pausar den markerade låten | Skriver ett mellanslag |
 | Enter | Öppnar en markerad fil med Windows standardprogram | Sparar och avslutar |
 | Ctrl+C | Kopierar markerade filer så att de kan klistras in i Utforskaren | Kopierar markerad text |
 | F2 | Öppnar aktuell cell för redigering | Ingen åtgärd |
@@ -203,6 +229,8 @@ Under **Visa → Kolumner** kan du visa och dölja kolumner. Samma val finns vid
 Välj **Visa → Dölj automatiskt** eller använd nålen i mappanelens rubrik för att fälla in trädet till en kantflik. För pekaren över kantfliken, klicka på den eller välj **Visa → Biblioteksmappar** för att visa trädet ovanpå listan. **Visa → Nåla fast** eller panelens nål dockar panelen igen.
 
 Välj **Visa → Frigör mappar** för att lägga mappträdet i ett eget fönster och **Visa → Docka mappar** för att docka tillbaka det. Du kan också dra panelens rubrik och släppa den på AvalonDocks dockningsmarkeringar. Dra avdelaren mellan panelerna för att ändra bredd. Stänger du mappanelen döljs den; **Visa → Biblioteksmappar** visar den igen. Dockning, automatisk döljning och flytande fönster sparas i `settings.json`. Tidigare panelinställningar används när den nya layouten saknas.
+
+För att få tillbaka **Spelare** under låtlistan drar du det lösa fönstrets rubrik över **Musikbibliotek**. Välj den nedersta yttre pilen i markeringen mitt över listan. Släpp när förhandsvisningen ligger under listan och mappträdet fortfarande når ned till fönstrets nederkant.
 
 Panelen **Spelare** dockas, frigörs och fälls in på samma sätt med panelens rubrik, menypil och nål. Den kan inte stängas. Dess placering sparas med övrig layout. En layout från en tidigare version utan spelarpanel ersätts av standardlayouten med spelaren under listan.
 
