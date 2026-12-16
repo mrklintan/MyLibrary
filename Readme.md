@@ -4,14 +4,13 @@ MyLibrary är ett Windows-program för att söka och redigera ID3-taggar i en lo
 
 ## Funktioner
 
-- Sök efter taggar, sökväg, filstorlek, datum och tomma fält.
-- Kombinera sökvillkor med **OCH**, **ELLER** och **INTE**.
+- Sök efter taggar och sökväg.
+- Exportera sökresultat till M3U, CSV eller en mapp med musikfiler.
 - Redigera taggar och döp om filer med mallar.
-- Hitta och granska dubletter.
+- Hitta och granska dubbletter.
 - Lyssna på låtar i den inbyggda spelaren eller i Windows standardspelare.
 - Öppna hela musikmappar i **QuickPlay** direkt från biblioteket.
 - Skapa DJ-set, spellistor och virtuella bibliotek.
-- Exportera till M3U, CSV eller en mapp med musikfiler.
 - Sök och redigera taggar från PowerShell.
 
 ## Kom igång
