@@ -27,7 +27,7 @@ partial class LibraryWorkspace
             foreach(var item in children[id]){
                 var key=ViewKey(-item.Id);
                 var node=parent.Add(key,playlistIds.Contains(item.Id)?"♫  "+item.Name:item.Name,
-                    playlistIds.Contains(item.Id)?"DJ-spellista":item.ParentId==null?"Eget bibliotek":"Virtuell mapp");
+                    playlistIds.Contains(item.Id)?UiText.Current["DJPlaylist"]:item.ParentId==null?UiText.Current["CustomLibrary"]:UiText.Current["VirtualFolder"]);
                 map[key]=node;
                 Add(node,item.Id);
             }
@@ -36,7 +36,7 @@ partial class LibraryWorkspace
     }
     void CreateCollection(long? parent)
     {
-        RenameTreeLabel(parent==null?"Nytt bibliotek":"Ny mapp","",name=>{
+        RenameTreeLabel(parent==null?UiText.Current["NewLibraryText"]:UiText.Current["NewFolder"],"",name=>{
             state.Folder=ViewKey(-db.NewCollection(name,parent));
             ReloadFolderView();
         });
@@ -47,18 +47,18 @@ partial class LibraryWorkspace
         var item=collections[id];bool root=item.ParentId==null;
         bool playlist=playlistIds.Contains(id);
         return [
-            playlist ? Entry("Redigera spellista",Ui.SymbolRegular.Edit24,()=>ShowDjSet(new DjSet.DjSetWindow(db,"",Folders,"",state,createAudio,id,item.Name)))
-                : Entry("Ny mapp…",Ui.SymbolRegular.FolderAdd24,()=>CreateCollection(id)),
-            Entry(playlist?"Döp om spellista…":root?"Döp om bibliotek…":"Döp om mapp…",Ui.SymbolRegular.Rename24,
-                ()=>RenameTreeLabel("Döp om",item.Name,name=>db.RenameCollection(id,name))),
-            Entry("Reparera döda länkar…",Ui.SymbolRegular.LinkEdit24,()=>OpenLinkRepair(id)),
+            playlist ? Entry(UiText.Current["EditPlaylist"],Ui.SymbolRegular.Edit24,()=>ShowDjSet(new DjSet.DjSetWindow(db,"",Folders,"",state,createAudio,id,item.Name)))
+                : Entry(UiText.Current["NewFolderText"],Ui.SymbolRegular.FolderAdd24,()=>CreateCollection(id)),
+            Entry(playlist?UiText.Current["RenamePlaylist"]:root?UiText.Current["RenameLibrary"]:UiText.Current["RenameFolder"],Ui.SymbolRegular.Rename24,
+                ()=>RenameTreeLabel(UiText.Current["Rename"],item.Name,name=>db.RenameCollection(id,name))),
+            Entry(UiText.Current["RepairBrokenLinks"],Ui.SymbolRegular.LinkEdit24,()=>OpenLinkRepair(id)),
             ..SourceEntries(ViewKey(-id)),
             ExportMenu(id,item.Name,false),Separator,
-            Entry(playlist?"Ta bort spellista…":root?"Ta bort bibliotek…":"Ta bort mapp…",Ui.SymbolRegular.Delete24,()=>{
+            Entry(playlist?UiText.Current["DeletePlaylist"]:root?UiText.Current["RemoveLibrary"]:UiText.Current["RemoveFolder"],Ui.SymbolRegular.Delete24,()=>{
                 var current=db.Collections().Single(n=>n.Id==id);
-                string? warning=current.Children>0?$"Ta bort {current.Name} med ALLA undermappar och deras fillänkar?":
-                    current.Links>0?$"Ta bort {current.Name} och dess {current.Links} fillänkar?":null;
-                if(warning!=null && !Confirm(warning+" Musikfilerna ligger kvar på disken.","Bekräfta borttagning",SW.MessageBoxImage.Warning))return;
+                string? warning=current.Children>0?UiText.Format("ConfirmRemoveTree",current.Name):
+                    current.Links>0?UiText.Format("ConfirmRemoveFolder",current.Name,current.Links):null;
+                if(warning!=null && !Confirm(warning+UiText.Current["MusicFilesWillRemainOnDisk"],UiText.Current["ConfirmRemoval"],SW.MessageBoxImage.Warning))return;
                 db.RemoveCollection(id,current.Children>0 || current.Links>0,current.Children>0);
                 state.Folder=node.Parent?.Key ?? "";BuildTree();ReloadFolderView();
             })];
@@ -89,7 +89,7 @@ partial class LibraryWorkspace
                 BuildTree();RevealSelected();ReloadFolderView();
             }else if(parent is long dest){
                 db.CollectionFiles(dest,dragTracks,true);
-                SetStatus($"Länkade {dragTracks.Length} {(dragTracks.Length==1?"fil":"filer")} till {collections[dest].Name}.");
+                SetStatus(UiText.Format("LinkedFiles",FileCount(dragTracks.Length),collections[dest].Name));
                 if(CollectionId(selected)!=null)ScanCommitted(dragTracks,false);
             }
         });

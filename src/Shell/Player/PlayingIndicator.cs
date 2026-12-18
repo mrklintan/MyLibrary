@@ -62,7 +62,7 @@ internal sealed class PlayingIndicator : Controls.StackPanel
         if(GetValue(SourceProperty) is not Rows rows)return;
         bool loaded=rows.Player.Track is {} track && string.Equals(rows.Path(GetValue(ItemProperty)),track,StringComparison.OrdinalIgnoreCase);
         Visibility=loaded?SW.Visibility.Visible:SW.Visibility.Hidden;
-        SW.Automation.AutomationProperties.SetName(this,!loaded?"":rows.Player.IsPlaying?"Spelar":"Pausad");
+        SW.Automation.AutomationProperties.SetName(this,!loaded?"":rows.Player.IsPlaying?UiText.Current["Playing"]:UiText.Current["Paused"]);
         bool play=loaded && rows.Player.IsPlaying;
         if(play==Animating)return;
         Animating=play;

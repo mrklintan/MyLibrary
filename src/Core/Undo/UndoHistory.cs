@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.Sqlite;
+using Microsoft.Data.Sqlite;
 using MyLibrary.App;
 using MyLibrary.Data;
 
@@ -6,7 +6,7 @@ namespace MyLibrary.Undo;
 
 /// <summary>One file change in a step. Size and Stamp describe the file where it is now: at NewPath while the change
 /// stands and at OldPath once it is undone. A file in the Recycle Bin keeps its size and the time it was sent there.</summary>
-public sealed record UndoItem(long Id,string Kind,string OldPath,string NewPath,string Field,string Before,string After,long Size,long Stamp,bool Undone,string? CopyHash=null)
+public sealed record UndoItem(long Id,string Kind,string OldPath,string NewPath,string Field,string Before,string After,long Size,long Stamp,bool Undone,string? CopyHash=null,string? Memberships=null)
 {
     public const string TagKind="tag",MoveKind="move",FolderKind="folder",RecycleKind="recycle",CopyKind="copy",DirKind="dir";
 
@@ -15,7 +15,7 @@ public sealed record UndoItem(long Id,string Kind,string OldPath,string NewPath,
     public static UndoItem Move(string from,string to,FileVersion version)=>
         new(0,MoveKind,from,to,"Sökväg",from,to,version.Size,version.Stamp,false);
     public static UndoItem Folder(string from,string to)=>new(0,FolderKind,from,to,"Mapp",from,to,0,0,false);
-    public static UndoItem Recycled(string path,long size)=>new(0,RecycleKind,path,path,"Fil",path,"",size,DateTime.UtcNow.Ticks,false);
+    public static UndoItem Recycled(string path,long size,string? memberships=null)=>new(0,RecycleKind,path,path,"Fil",path,"",size,DateTime.UtcNow.Ticks,false,Memberships:memberships);
     public static UndoItem Copy(CopiedFile copy)=>
         new(0,CopyKind,copy.Source,copy.Target,"Fil","",copy.Target,copy.Version.Size,copy.Version.Stamp,false,copy.Hash);
     public static UndoItem Dir(string path)=>new(0,DirKind,path,path,"Mapp","",path,0,0,false);
@@ -24,7 +24,7 @@ public sealed record UndoItem(long Id,string Kind,string OldPath,string NewPath,
         ? Move(source,change.Path,change.Version) : Tag(change.Path,change.Field,change.Before,change.After,change.Version);
 }
 
-public sealed record RevertResult(FileVersion? Version,string? CopyTarget=null,string? CopyHash=null);
+public sealed record RevertResult(FileVersion? Version,string? CopyTarget=null,string? CopyHash=null,string? Memberships=null);
 
 public sealed record UndoStep(long Id,string Kind,string Title,DateTime Created,int Items,int UndoneCount)
 {
@@ -58,6 +58,8 @@ public sealed class UndoHistory
             """);
         if(Scalar(c,"SELECT count(*) FROM pragma_table_info('items') WHERE name='copy_hash'")==0)
             Exec(c,"ALTER TABLE items ADD COLUMN copy_hash TEXT");
+        if(Scalar(c,"SELECT count(*) FROM pragma_table_info('items') WHERE name='memberships'")==0)
+            Exec(c,"ALTER TABLE items ADD COLUMN memberships TEXT");
     }
 
     SqliteConnection Open()
@@ -111,14 +113,28 @@ public sealed class UndoHistory
         public void Dispose()=>Complete();
     }
 
+    // A batch item commits together with its index row. Start the step lazily so
+    // skipping every file leaves both undo and redo untouched.
+    internal static long InsertBatch(SqliteConnection c,long step,UndoItem item)
+    {
+        if(step==0){
+            Exec(c,"UPDATE journal.steps SET redo=0 WHERE redo<>0");
+            Exec(c,"INSERT INTO journal.steps(kind,title,created) VALUES('tag','Redigera taggar',$p0)",DateTime.UtcNow.Ticks);
+            step=Scalar(c,"SELECT last_insert_rowid()");
+        }
+        Exec(c,"INSERT INTO journal.items(step,kind,old_path,new_path,field,before,after,size,stamp,memberships) VALUES($p0,'tag',$p1,$p1,$p2,$p3,$p4,$p5,$p6,$p7)",
+            step,item.NewPath,item.Field,item.Before,item.After,item.Size,item.Stamp,item.Memberships!);
+        return step;
+    }
+
     void Insert(long step,IReadOnlyCollection<UndoItem> items)
     {
         if(items.Count==0)return;
         using var c=Open();
         using var tx=c.BeginTransaction();
         foreach(var i in items)
-            Exec(c,"INSERT INTO items(step,kind,old_path,new_path,field,before,after,size,stamp,copy_hash) VALUES($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9)",
-                step,i.Kind,i.OldPath,i.NewPath,i.Field,i.Before,i.After,i.Size,i.Stamp,(object?)i.CopyHash??DBNull.Value);
+            Exec(c,"INSERT INTO items(step,kind,old_path,new_path,field,before,after,size,stamp,copy_hash,memberships) VALUES($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7,$p8,$p9,$p10)",
+                step,i.Kind,i.OldPath,i.NewPath,i.Field,i.Before,i.After,i.Size,i.Stamp,(object?)i.CopyHash??DBNull.Value,(object?)i.Memberships??DBNull.Value);
         tx.Commit();
     }
 
@@ -209,11 +225,11 @@ public sealed class UndoHistory
     public List<UndoItem> Items(long step)
     {
         using var c=Open();
-        using var cmd=Library.Command(c,"SELECT id,kind,old_path,new_path,field,before,after,size,stamp,undone,copy_hash FROM items WHERE step=$p0 ORDER BY id",step);
+        using var cmd=Library.Command(c,"SELECT id,kind,old_path,new_path,field,before,after,size,stamp,undone,copy_hash,memberships FROM items WHERE step=$p0 ORDER BY id",step);
         using var r=cmd.ExecuteReader();
         var items=new List<UndoItem>();
         while(r.Read())items.Add(new(r.GetInt64(0),r.GetString(1),r.GetString(2),r.GetString(3),r.GetString(4),r.GetString(5),r.GetString(6),
-            r.GetInt64(7),r.GetInt64(8),r.GetInt64(9)!=0,r.IsDBNull(10)?null:r.GetString(10)));
+            r.GetInt64(7),r.GetInt64(8),r.GetInt64(9)!=0,r.IsDBNull(10)?null:r.GetString(10),r.IsDBNull(11)?null:r.GetString(11)));
         return items;
     }
 
@@ -257,6 +273,7 @@ public sealed class UndoHistory
                     continue;
                 }
                 var version=change.Version;
+                if(change.Memberships!=null)Exec(c,"UPDATE items SET memberships=$p0 WHERE id=$p1",change.Memberships,item.Id);
                 if(item.Kind==UndoItem.CopyKind){
                     string target=change.CopyTarget??item.NewPath;
                     if(target!=item.NewPath)conflicts.Add(new(item.OldPath,target));

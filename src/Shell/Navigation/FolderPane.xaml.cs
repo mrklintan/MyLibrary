@@ -15,6 +15,7 @@ public partial class FolderPane : Controls.UserControl
     internal FolderPane(ShellViewModel model,IWorkspace workspace)
     {
         InitializeComponent();
+        HorizontalWheel.Attach(Folders);
         this.workspace=workspace;
         DataContext=model;
     }

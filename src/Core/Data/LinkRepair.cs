@@ -6,7 +6,7 @@ namespace MyLibrary.Data;
 
 public partial class Library
 {
-    static readonly string[] SnapshotColumns = ["dir","name","stamp","size","artist","title","album","albumartist","comment","year","genre","track","composer","bpm","common","musical_key","energy","created","duration"];
+    static readonly string[] SnapshotColumns = ["dir","name","stamp","size","artist","title","album","albumartist","comment","year","genre","track","composer","bpm","common","musical_key","energy","created","duration","disc","track_count","disc_count"];
     public static IEnumerable<string> RepairFields => Engine.Fields.Keys.Where(label=>label!="Alla vanliga");
     const string Subtree = """
         WITH RECURSIVE nodes(id) AS (SELECT $p0 UNION ALL SELECT n.id FROM collection_nodes n JOIN nodes ON n.parent=nodes.id)
@@ -20,7 +20,8 @@ public partial class Library
             CREATE TABLE IF NOT EXISTS missing_tracks(path TEXT PRIMARY KEY COLLATE NOCASE, metadata TEXT NOT NULL);
             DROP TRIGGER IF EXISTS collection_delete;
             DROP TRIGGER IF EXISTS collection_rename;
-            CREATE TRIGGER IF NOT EXISTS remember_missing_track AFTER DELETE ON songs
+            DROP TRIGGER IF EXISTS remember_missing_track;
+            CREATE TRIGGER remember_missing_track AFTER DELETE ON songs
             WHEN EXISTS(SELECT 1 FROM collection_links WHERE path=old.path) BEGIN
               INSERT OR REPLACE INTO missing_tracks VALUES(old.path,json_object({snapshot}));
             END;

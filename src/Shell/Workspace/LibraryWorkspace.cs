@@ -35,15 +35,17 @@ internal sealed partial class LibraryWorkspace : IWorkspace, IDisposable
     readonly Func<IPreviewAudio> createAudio;
     readonly App.Settings state;
     readonly string settingsPath;
-    NavNode root=new("","Alla Bibliotek");
+    NavNode root=new("",UiText.Current["AllLibrariesText"]);
     NavNode? selected;
     bool built;
     readonly Tracks.LibraryList list = new();
     RuleInput ruleInput = new("OCH", Engine.Fields.Keys.First(), "Innehåller", "");
     readonly System.Windows.Threading.DispatcherTimer refresh = new() { Interval = TimeSpan.FromMilliseconds(240) };
     internal readonly ScanService Scan;
-    string statusText = "Klar", countText = "";
-    static string FileCount(int count) => count == 1 ? "1 fil" : $"{count:N0} filer";
+    string statusText = UiText.Current["Ready"];
+    int? rowCount;
+    static string HistoryFileCount(int count)=>count==1?"1 fil":$"{count:N0} filer";
+    static string FileCount(int count) => count == 1 ? UiText.Current["Text1File"] : UiText.Format("FileCountText",count);
     bool closing, disposed;
     int revision;
     string? pendingRootSelection;
@@ -65,7 +67,15 @@ internal sealed partial class LibraryWorkspace : IWorkspace, IDisposable
         }
         Scan=new ScanService(scanner,db,state,settingsPath,new ScanHooks(()=>writing || renaming,()=>fullReloadPending,
             ()=>pendingRootSelection ?? Scope(state.Folder).Dir,()=>built && root.Children.Count==0));
-        Scan.StatusChanged+=SetStatus;
+        Scan.ProgressChanged+=s=>SetStatus(s.Phase switch {
+            ScanPhase.Starting=>UiText.Current["ScanningLibrary"],
+            ScanPhase.Progress=>UiText.Format("ScanProgress",s.Detail),
+            ScanPhase.Empty=>UiText.Current["ChooseAddFolderToGetStarted"],
+            ScanPhase.Completed when s.Result is {} result=>UiText.Format("ScanSummary",DateTime.Now,result.Changed,result.Errors,result.LastError??""),
+            ScanPhase.Paused=>UiText.Current["ScanningPaused"],
+            ScanPhase.Cancelled=>UiText.Current["ScanCanceled"],
+            _=>UiText.Format("ScanError",UiLabels.Diagnostic(s.Detail))
+        });
         Scan.Committed+=ScanCommitted;
         Scan.Changed+=()=>CommandsChanged?.Invoke();
         // The shell hosts the player in its own dock panel.
@@ -83,7 +93,7 @@ internal sealed partial class LibraryWorkspace : IWorkspace, IDisposable
     internal PreviewPlayer Player=>player;
     internal void Start()
     {
-        BuildTree(); ChangedRules(); if(state.ScanPaused)SetStatus("Skanningen är pausad."); QueueSelectedFolder();
+        BuildTree(); ChangedRules(); if(state.ScanPaused)SetStatus(UiText.Current["ScanningPaused"]); QueueSelectedFolder();
         ShowHistoryNotice();
     }
     internal bool PrepareClose()
@@ -157,11 +167,11 @@ internal sealed partial class LibraryWorkspace : IWorkspace, IDisposable
             if (!playlist && state.Sort!="") list.Sort(state.Sort,state.Descending);
             RestoreEditedCell();
             if (keepSelection is {} keep) { keepSelection=null; list.Select(keep); } else list.SelectFirst();
-            countText = FileCount(rows.Rows.Count);
+            rowCount=rows.Rows.Count;
             CommandsChanged?.Invoke();
             Scan.Start(false);
         }
-        catch (Exception ex) { if (!closing) SetStatus(ex.Message); }
+        catch (Exception ex) { if (!closing) SetStatus(UiLabels.Diagnostic(ex.Message)); }
     }
     static int ToLogical(int width, double dpi) => (int)Math.Round(width * 96.0 / dpi);
     void MigrateColumnWidths()
@@ -184,10 +194,22 @@ internal sealed partial class LibraryWorkspace : IWorkspace, IDisposable
         if (gridShowsPlaylist) return;
         var sort = list.SortState; state.Sort = sort?.Name ?? ""; state.Descending = sort?.Descending == true;
     }
+    bool IsHidden(string key)=>state.HiddenLibraries.Contains(key,StringComparer.OrdinalIgnoreCase);
+    public IReadOnlyList<MenuEntry> HiddenLibraries { get; private set; }=[];
+
+    void SetHidden(string key,bool hide)
+    {
+        if(hide)state.HiddenLibraries.Add(key);
+        else state.HiddenLibraries.RemoveAll(k=>StringComparer.OrdinalIgnoreCase.Equals(k,key));
+        BuildTree();
+        state.Save(settingsPath);
+        ReloadFolderView();
+    }
+
     void BuildTree()
     {
         var expanded = built ? AllNodes().Where(n => n.Expanded).Select(n => n.Key).ToList() : state.Expanded;
-        root = new("", "Alla Bibliotek"); built = true;
+        root = new("", UiText.Current["AllLibrariesText"]); built = true;
         var map = new Dictionary<string, NavNode>(StringComparer.OrdinalIgnoreCase);
         var roots=db.Paths("roots");
         AddMusicTree(root,db.MusicDirectories(),roots,map);
@@ -198,6 +220,14 @@ internal sealed partial class LibraryWorkspace : IWorkspace, IDisposable
             var node=parent.Add(ViewKey(view.Id),view.Name);map[node.Key]=node;
             if(view.Duplicates)duplicateViews.Add(view.Id);
             AddMusicTree(node,view.Dirs,roots,map,view.Id);
+        }
+        var hidden=root.Children.Where(n=>IsHidden(n.Key)).ToArray();
+        var hiddenEntries=hidden.Select(n=>(n.Key,n.Text)).Concat(roots.Where(r=>IsHidden(r) && !map.ContainsKey(r))
+            .Select(r=>(Key:r,Text:state.RootNames.GetValueOrDefault(r,r))));
+        HiddenLibraries=hiddenEntries.Select(n=>Entry(n.Text,Wpf.Ui.Controls.SymbolRegular.Eye24,()=>SetHidden(n.Key,false))).ToArray();
+        foreach(var node in hidden){
+            root.Children.Remove(node);
+            foreach(var item in node.Descendants().Prepend(node))map.Remove(item.Key);
         }
         if(pendingRootSelection!=null && map.ContainsKey(pendingRootSelection)){state.Folder=pendingRootSelection;pendingRootSelection=null;}
         foreach (var p in expanded) if (map.TryGetValue(p, out var n)) n.Expanded=true;
@@ -214,9 +244,10 @@ internal sealed partial class LibraryWorkspace : IWorkspace, IDisposable
     }
     void AddRoot()
     {
-        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Välj en biblioteksmapp" };
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = UiText.Current["ChooseALibraryFolder"] };
         if (!ShowPicker(dialog)) return; var p = Path.TrimEndingDirectorySeparator(dialog.FolderName);
         db.AddRoot(p);
+        state.HiddenLibraries.RemoveAll(k=>StringComparer.OrdinalIgnoreCase.Equals(k,p));
         pendingRootSelection=p; BuildTree(); Schedule(); Scan.Start(true,true);
     }
 }

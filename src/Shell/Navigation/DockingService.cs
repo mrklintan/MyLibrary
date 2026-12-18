@@ -36,6 +36,7 @@ internal sealed class DockingService(ISettingsService settings,IThemeService the
     {
         manager=docking;
         theme.ApplyDocking(docking);
+        docking.Loaded+=(_,_)=>UpdateMenus(docking);
         if(!string.IsNullOrEmpty(settings.Current.DockLayout))
         {
             try { Restore(docking,folders,workspace,player); }
@@ -58,26 +59,60 @@ internal sealed class DockingService(ISettingsService settings,IThemeService the
     {
         var docking=manager!;
         Folder=new LayoutAnchorable {
-            ContentId=FolderId,Title="Bibliotek",Content=folders,CanClose=false,CanHide=true,
+            ContentId=FolderId,Title=UiText.Current["Library"],Content=folders,CanClose=false,CanHide=true,
             CanAutoHide=true,CanFloat=true,CanDockAsTabbedDocument=false,AutoHideWidth=DefaultWidth
         };
         Player=new LayoutAnchorable {
-            ContentId=PlayerId,Title="Spelare",Content=player,CanClose=false,CanHide=false,
+            ContentId=PlayerId,Title=UiText.Current["Player"],Content=player,CanClose=false,CanHide=false,
             CanAutoHide=true,CanFloat=true,AutoHideHeight=PlayerHeight
         };
         docking.Layout=new LayoutRoot {
             RootPanel=new LayoutPanel {Children={new LayoutAnchorablePane(Folder) {DockWidth=new SW.GridLength(DefaultWidth)},
                 new LayoutPanel {Orientation=SW.Controls.Orientation.Vertical,Children={
                     new LayoutDocumentPane(new LayoutDocument {
-                        ContentId=WorkspaceId,Title="Musikbibliotek",Content=workspace,CanClose=false,CanFloat=false
+                        ContentId=WorkspaceId,Title=UiText.Current["MusicLibrary"],Content=workspace,CanClose=false,CanFloat=false
                     }),
                     new LayoutAnchorablePane(Player) {DockHeight=new SW.GridLength(PlayerHeight)}}}}}
         };
         Attach();
     }
 
+    // AvalonDock caches the static headers in the theme. Keep its menu items and commands.
+    static readonly System.Resources.ResourceManager DockResources=new("AvalonDock.Properties.Resources",typeof(DockingManager).Assembly);
+    static void UpdateMenus(DockingManager docking)
+    {
+        Update(docking.AnchorableContextMenu,"Anchorable_");
+        Update(docking.DocumentContextMenu,"Document_");
+        static void Update(SW.Controls.ContextMenu? menu,string prefix)
+        {
+            if(menu==null)return;
+            foreach(var item in menu.Items.OfType<SW.Controls.MenuItem>())
+            {
+                var command=SW.Data.BindingOperations.GetBinding(item,SW.Controls.MenuItem.CommandProperty)?.Path.Path;
+                if(command?.EndsWith("Command",StringComparison.Ordinal)==true &&
+                    DockResources.GetString(prefix+command[..^7],UiText.DisplayCulture) is {} header)
+                    // Version 5.1 falls back to English for this command in both satellite assemblies.
+                    item.Header=command=="DetachToWindowCommand"?UiText.Current["DockWindow"]:header.Trim();
+            }
+        }
+    }
+
+    internal void UpdateTitles()
+    {
+        if(manager==null)return;
+        UpdateMenus(manager);
+        foreach(var item in manager.Layout.Descendents().OfType<LayoutContent>())
+            item.Title=item.ContentId switch {
+                FolderId=>UiText.Current["Library"],
+                WorkspaceId=>UiText.Current["MusicLibrary"],
+                PlayerId=>UiText.Current["Player"],
+                _=>item.Title
+            };
+    }
+
     void Attach()
     {
+        UpdateTitles();
         var docking=manager!;
         // AvalonDock also gates the tool-panel drop arrows around Musikbibliotek on this flag.
         // Apply it after deserialization too, so older layouts work without a reset.
@@ -116,18 +151,18 @@ internal sealed class DockingService(ISettingsService settings,IThemeService the
         var serializer=new XmlLayoutSerializer(docking);
         serializer.LayoutSerializationCallback+=(_,e)=>e.Content=e.Model.ContentId switch {
             FolderId=>folders,WorkspaceId=>workspace,PlayerId=>player,
-            _=>throw new InvalidDataException("Den sparade fönsterlayouten innehåller en okänd panel.")
+            _=>throw new InvalidDataException(UiText.Current["UnknownPanelInSavedWindowLayout"])
         };
         using var reader=new StringReader(settings.Current.DockLayout);
         serializer.Deserialize(reader);
         var documents=docking.Layout.Descendents().OfType<LayoutDocument>().ToArray();
         if(documents.Length!=1 || documents[0].ContentId!=WorkspaceId || documents[0].Content==null)
-            throw new InvalidDataException("Musikbiblioteket saknas i den sparade layouten.");
+            throw new InvalidDataException(UiText.Current["MusicLibraryIsMissingFromTheSavedLayout"]);
         LayoutAnchorable Pane(string id,string name)=>docking.Layout.Descendents().OfType<LayoutAnchorable>()
             .SingleOrDefault(item=>item.ContentId==id && item.Content!=null)
-            ??throw new InvalidDataException($"{name} saknas i den sparade layouten.");
-        Folder=Pane(FolderId,"Bibliotekspanelen");
-        Player=Pane(PlayerId,"Spelarpanelen");
+            ??throw new InvalidDataException(UiText.Format("MissingPanel",name));
+        Folder=Pane(FolderId,UiText.Current["LibraryPanel"]);
+        Player=Pane(PlayerId,UiText.Current["PlayerPanel"]);
     }
 
     internal void RestoreLegacy(SW.Window window)

@@ -10,7 +10,7 @@ internal static class DialogFrame
     internal static Ui.TitleBar Compose(Ui.FluentWindow window,SW.UIElement body,bool closable,params Ui.Button[] buttons)
     {
         var layout=new Controls.DockPanel();
-        var titleBar=new Ui.TitleBar{Title=window.Title,ShowMinimize=false,ShowMaximize=false,ShowClose=closable};
+        var titleBar=new Ui.TitleBar{Title=window.Title,ShowMinimize=false,ShowMaximize=true,ShowClose=closable};
         Controls.DockPanel.SetDock(titleBar,Controls.Dock.Top);
         layout.Children.Add(titleBar);
         if(buttons.Length>0){
@@ -26,6 +26,13 @@ internal static class DialogFrame
         if(body is SW.FrameworkElement element)element.Margin=new SW.Thickness(24,16,24,24);
         layout.Children.Add(body);
         window.Content=layout;
+        // Measure the initial height once. SizeToContent would also shrink a maximized window.
+        if(window.SizeToContent==SW.SizeToContent.Height){
+            window.Loaded+=(_,_)=>{
+                window.Height=window.ActualHeight;
+                window.SizeToContent=SW.SizeToContent.Manual;
+            };
+        }
         return titleBar;
     }
 
@@ -52,7 +59,7 @@ internal static class DialogFrame
     // The accent Stäng of windows that apply changes at once; it also closes a window shown without ShowDialog, where IsCancel does not.
     internal static Ui.Button CloseButton(SW.Window window)
     {
-        var close=Primary("Stäng");
+        var close=Primary(UiText.Current["Close"]);
         close.IsCancel=true;
         close.Click+=(_,_)=>window.Close();
         return close;

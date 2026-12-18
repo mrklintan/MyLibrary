@@ -54,15 +54,16 @@ internal partial class Checks
             Check(files.Column("Kommentar")!.Visibility==SW.Visibility.Collapsed,"Kolumnen döljs i dublettfönstret");
             var format=typeof(LibraryWorkspace).Assembly.GetType("MyLibrary.Shell.Tracks.MediaColumns")!.GetMethod("Format",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic)!;
             string Show(string field,long n)=>(string)format.Invoke(null,[field,n])!;
-            Check(Show("Längd",363)=="6:03" && Show("Längd",3782)=="1:03:02" && Show("Längd",9)=="09"
-                && Show("Storlek",1023)==$"{1023:N0} B" && Show("Storlek",1024)==$"{1:N1} kB" && Show("Storlek",1048576)==$"{1:N1} MB","Dynamisk visning av speltid och storlek");
+            Check(Show("Längd",363)=="6:03" && Show("Längd",3782)=="1:03:02" && Show("Längd",9)=="09","Dynamisk visning av speltid");
             var previousCulture=System.Globalization.CultureInfo.CurrentCulture;
-            try{
-                var custom=(System.Globalization.CultureInfo)previousCulture.Clone();
-                custom.NumberFormat.NumberDecimalSeparator=",";custom.NumberFormat.NumberGroupSeparator=" ";
-                custom.NumberFormat.NumberGroupSizes=[3];System.Globalization.CultureInfo.CurrentCulture=custom;
-                Check(Show("Storlek",1294467072)=="1 234,5 MB" && Show("Storlek",1536)=="1,5 kB","Windows talformat och en decimal");
-            }finally{System.Globalization.CultureInfo.CurrentCulture=previousCulture;}
+            foreach(var (code,name) in new[]{("en","en-US"),("es","es-ES"),("sv","sv-SE")}){
+                MyLibrary.Shell.UiText.Current.Apply(code);
+                var culture=System.Globalization.CultureInfo.GetCultureInfo(name);
+                Check(Show("Storlek",1023)==1023.ToString("N0",culture)+" B" && Show("Storlek",1024)==1.ToString("N1",culture)+" kB" &&
+                    Show("Storlek",1048576)==1.ToString("N1",culture)+" MB" && Show("Storlek",1294467072)==1234.5m.ToString("N1",culture)+" MB" &&
+                    Show("Storlek",1536)==1.5m.ToString("N1",culture)+" kB" && System.Globalization.CultureInfo.CurrentCulture==previousCulture,
+                    $"Filstorlek följer {code} med en decimal för kB och MB och oförändrad datakultur");
+            }
             foreach(var name in new[]{"Storlek","Längd"}){
                 var column=files.Column(name)!;
                 typeof(Controls.DataGrid).GetMethod("OnSorting",Private)!.Invoke(grid,[new Controls.DataGridSortingEventArgs(column)]);

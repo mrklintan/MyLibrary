@@ -29,11 +29,11 @@ internal sealed class SettingsWindow : Ui.FluentWindow
 
     internal SettingsWindow(IReadOnlyList<SettingsCategory> categories)
     {
-        Title="Inställningar";
+        SetBinding(TitleProperty,UiText.Bind("Settings"));
         Width=760;Height=560;MinWidth=560;MinHeight=420;
         Categories=DialogFrame.List();
         Categories.ItemContainerStyle.Setters.Add(new SW.Setter(SW.Automation.AutomationProperties.NameProperty,new SW.Data.Binding(nameof(SettingsCategory.Name))));
-        SW.Automation.AutomationProperties.SetName(Categories,"Kategorier");
+        Categories.SetBinding(SW.Automation.AutomationProperties.NameProperty,UiText.Bind("Categories"));
         Categories.Width=200;Categories.Margin=new SW.Thickness(0,0,16,0);
         Categories.ItemTemplate=CategoryTemplate();
         Categories.ItemsSource=categories;
@@ -44,12 +44,26 @@ internal sealed class SettingsWindow : Ui.FluentWindow
             if(!views.TryGetValue(category,out var view))views[category]=view=Page(category);
             page.Content=view;
         };
+        void RefreshLanguage(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if(e.PropertyName!=nameof(UiText.CultureName))return;
+            foreach(var item in categories)item.RefreshName();
+            views.Clear();
+            if(Categories.SelectedItem is SettingsCategory selected)
+                page.Content=views[selected]=Page(selected);
+        }
+        UiText.Current.PropertyChanged+=RefreshLanguage;
+        Closed+=(_,_)=>UiText.Current.PropertyChanged-=RefreshLanguage;
         Categories.SelectedIndex=0;
         var body=new Controls.DockPanel();
         Controls.DockPanel.SetDock(Categories,Controls.Dock.Left);
         body.Children.Add(Categories);
         body.Children.Add(page);
-        DialogFrame.Compose(this,body,true,DialogFrame.CloseButton(this));
+        var close=DialogFrame.CloseButton(this);
+        ((Controls.TextBlock)close.Content).SetBinding(Controls.TextBlock.TextProperty,UiText.Bind("Close"));
+        close.SetBinding(SW.Automation.AutomationProperties.NameProperty,UiText.Bind("Close"));
+        var title=DialogFrame.Compose(this,body,true,close);
+        title.SetBinding(Ui.TitleBar.TitleProperty,UiText.Bind("Settings"));
         Loaded+=(_,_)=>(Categories.ItemContainerGenerator.ContainerFromIndex(0) as SW.UIElement)?.Focus();
     }
 
@@ -69,7 +83,8 @@ internal sealed class SettingsWindow : Ui.FluentWindow
     // The category's heading, its view and a line for a setting that could not be saved.
     static SW.FrameworkElement Page(SettingsCategory category)
     {
-        var heading=new Controls.TextBlock{Text=category.Name,FontSize=20,FontWeight=SW.FontWeights.SemiBold,Margin=new SW.Thickness(0,0,0,8)};
+        var heading=new Controls.TextBlock{FontSize=20,FontWeight=SW.FontWeights.SemiBold,Margin=new SW.Thickness(0,0,0,8)};
+        heading.SetBinding(Controls.TextBlock.TextProperty,nameof(SettingsCategory.Name));
         SW.Automation.AutomationProperties.SetHeadingLevel(heading,SW.Automation.AutomationHeadingLevel.Level1);
         var error=DialogFrame.ErrorLine(nameof(SettingsCategory.Error));
         error.Margin=new SW.Thickness(0,12,0,0);

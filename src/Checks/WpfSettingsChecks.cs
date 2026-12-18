@@ -10,15 +10,59 @@ using SW = System.Windows;
 
 internal partial class Checks
 {
+    static void CheckLanguageResources()
+    {
+        // Avoid cached fallback results from normal UI lookups.
+        var resources=new System.Resources.ResourceManager(UiText.Resources.BaseName,typeof(UiText).Assembly);
+        Dictionary<string,string> Read(string code)
+        {
+            var culture=System.Globalization.CultureInfo.GetCultureInfo(code);
+            var set=resources.GetResourceSet(culture,true,false)??throw new InvalidDataException($"Resurs saknas: {code}");
+            return set.Cast<System.Collections.DictionaryEntry>().ToDictionary(e=>(string)e.Key,e=>(string)e.Value!);
+        }
+        static string[] Slots(string value)
+        {
+            System.Text.CompositeFormat.Parse(value);
+            return System.Text.RegularExpressions.Regex.Matches(value,@"(?<!\{)\{(\d+)").Select(m=>m.Groups[1].Value).Order().ToArray();
+        }
+        var english=Read("");
+        Check(english.Count>0 && english.Values.All(s=>!string.IsNullOrWhiteSpace(s)),"Engelska grundresurser har text");
+        foreach(var choice in UiText.Languages){
+            var translated=choice.Code=="en"?english:Read(choice.Code);
+            Check(translated.Keys.ToHashSet().SetEquals(english.Keys),$"{choice.Name} har samma nycklar som engelska");
+            foreach(var (key,value) in translated)
+                Check(!string.IsNullOrWhiteSpace(value) && Slots(value).SequenceEqual(Slots(english[key])),
+                    $"{choice.Name} har text och rätt formatplatser för {key}");
+        }
+        Check(resources.GetString("Settings",System.Globalization.CultureInfo.GetCultureInfo("it"))=="Settings",
+            "Saknad språkresurs använder engelska");
+    }
+
     // settings.json: migration from the old Dark flag, round trip of the new settings, log cleanup and the QuickPlay path.
     static void CheckSettingsFile(string temp)
     {
+        CheckLanguageResources();
         string file=Path.Combine(temp,"old-settings.json");
+        Check(Settings.Read(file).UiLanguage=="en","Ny installation startar på engelska");
+        foreach(var code in new[]{"en","es","sv","xx",null}){
+            File.WriteAllText(file,System.Text.Json.JsonSerializer.Serialize(new{UiLanguage=code,Text="Kvar"}));
+            var selected=Settings.Read(file);
+            selected.Save(file);
+            var restored=Settings.Read(file);
+            Check(restored.UiLanguage==(code is "es" or "sv"?code:"en") && restored.Text=="Kvar",
+                $"Språkval '{code}' läses och sparas med engelska som reserv");
+        }
+        File.WriteAllText(file,"""{"Columns":[{"Name":"Titel","Width":160,"Position":0}],"Sort":"Titel","Rules":[{"Field":"Titel","Mode":"Innehåller","Value":"OCH","Join":"ELLER"}]}""");
+        Settings.Read(file).Save(file);
+        var legacy=Settings.Read(file);
+        Check(legacy.Columns is [{Name:"Titel",Width:160}] && legacy.Sort=="Titel" &&
+            legacy.Rules is [{Field:"Titel",Mode:"Innehåller",Value:"OCH",Join:"ELLER"}],
+            "Äldre kolumnval, sortering, sökord och regelnycklar bevaras vid omsparning");
         foreach(var dark in new[]{true,false}){
             File.WriteAllText(file,$$"""{"Dark":{{(dark?"true":"false")}},"Text":"Kvar","FutureSetting":"behåll"}""");
             var old=Settings.Load(file);
             Check(old.Theme==(dark?ThemeMode.Dark:ThemeMode.Light) && old.Dark==dark && old.SchemaVersion>=1 && old.Text=="Kvar" &&
-                old.Accent=="" && old.LogRetentionDays==30 && old.QuickPlayPath=="",
+                old.UiLanguage=="en" && old.Accent=="" && old.LogRetentionDays==30 && old.QuickPlayPath=="",
                 $"En äldre fil med Dark={dark} blir temat {(dark?"Mörkt":"Ljust")} med standardvärden för nya inställningar");
             old.Save(file);
             Check(System.Text.Json.JsonDocument.Parse(File.ReadAllText(file)).RootElement.GetProperty("FutureSetting").GetString()=="behåll","Okända fält i en äldre fil bevaras vid sparning");
@@ -43,6 +87,26 @@ internal partial class Checks
         Check(LibraryWorkspace.QuickPlayExe("")==Path.Combine(AppContext.BaseDirectory,"QuickPlay","QuickPlay.WinUI.exe") &&
             LibraryWorkspace.QuickPlayExe(@" D:\QuickPlay\Spela.exe ")==@"D:\QuickPlay\Spela.exe",
             "QuickPlay använder programmet bredvid MyLibrary när fältet är tomt och annars den angivna sökvägen");
+    }
+
+    static void CheckHistoryButtons(SW.Window window,ShellViewModel model)
+    {
+        var button=(Wpf.Ui.Controls.Button)window.FindName("UndoButton");
+        var arrow=(Wpf.Ui.Controls.Button)window.FindName("HistoryArrow");
+        Check(!model.HasHistory && !button.IsEnabled && !arrow.IsEnabled && button.Opacity<1 && arrow.Opacity<1,
+            "Utan historik är båda delarna dimmade");
+        // Exercise the state where both directions are available without changing any files.
+        model.CanUndo=model.CanRedo=true;
+        try{
+            arrow.RaiseEvent(new SW.RoutedEventArgs(SW.Controls.Primitives.ButtonBase.ClickEvent));
+            PumpShell(()=>arrow.ContextMenu.IsLoaded);
+            Check(button.IsEnabled && arrow.IsEnabled && arrow.ContextMenu.Items.OfType<SW.Controls.MenuItem>().All(i=>i.IsEnabled),
+                "Båda historikkommandona kan vara aktiva samtidigt");
+        }
+        finally{
+            CloseMenu(arrow.ContextMenu);
+            model.CanUndo=model.CanRedo=false;
+        }
     }
 
     // Följ Windows follows the system setting, and a fixed accent reaches WPF-UI's accent resources.
@@ -76,39 +140,58 @@ internal partial class Checks
         var row=list.Rows.First();
         string file=(string)row["Sökväg"];
         list.SetCurrent(row,"Titel",true);
+        var button=(Wpf.Ui.Controls.Button)window.FindName("UndoButton");
+        var arrow=(Wpf.Ui.Controls.Button)window.FindName("HistoryArrow");
+        var undoMenu=arrow.ContextMenu!;
+        var undo=(SW.Controls.MenuItem)undoMenu.Items[0];
+        var redo=(SW.Controls.MenuItem)undoMenu.Items[1];
+        void OpenMenu(){
+            arrow.RaiseEvent(new SW.RoutedEventArgs(SW.Controls.Primitives.ButtonBase.ClickEvent));
+            PumpShell(()=>undoMenu.IsOpen && undoMenu.IsLoaded);
+        }
         var confirm=Answer("Radera",6);
         WpfKey(list.List,SW.Input.Key.Delete);
         PumpShell(()=>!File.Exists(file) && model.CanUndo);
         Check(confirm.IsCompleted && !File.Exists(file) && workspace.History.Next(false)?.Kind==UndoItem.RecycleKind,
             "Delete i listan frågar och flyttar filen till papperskorgen som ett steg i historiken");
-        var button=(Wpf.Ui.Controls.SplitButton)window.FindName("UndoButton");
+
         Check(SW.Automation.AutomationProperties.GetName(button)=="Ångra" && button.IsEnabled &&
             Equals(button.ToolTip,model.UndoLabel) && model.UndoLabel.StartsWith("Ångra: ") && model.UndoLabel.EndsWith("(Ctrl+Z)"),
             "Ångra-knappen i titelraden har skärmläsarnamn och visar nästa steg i verktygstipset");
         System.Windows.Input.ICommand Binding(SW.Input.Key key)=>window.InputBindings.OfType<SW.Input.KeyBinding>()
             .Single(b=>b.Key==key && b.Modifiers==SW.Input.ModifierKeys.Control).Command;
+        OpenMenu();
+        Check(undoMenu.Items.Count==2 && undo.IsEnabled && !redo.IsEnabled && redo.Opacity<1 &&
+            Equals(undo.Header,model.UndoLabel) && ReferenceEquals(button.Command,undo.Command) &&
+            ReferenceEquals(undo.Command,Binding(SW.Input.Key.Z)) && ReferenceEquals(redo.Command,Binding(SW.Input.Key.Y)),
+            "Meny, huvudknapp och genvägar använder samma historikkommandon");
+        CloseMenu(undoMenu);
         Binding(SW.Input.Key.Z).Execute(null);
+        PumpShell(()=>File.Exists(file) && !button.IsEnabled && arrow.IsEnabled);
+        Check(File.Exists(file) && model.CanRedo && !model.CanUndo && button.Opacity<1 && arrow.Opacity==1 &&
+            model.RedoLabel.StartsWith("Gör om: "),"Ctrl+Z återställer filen och lämnar bara pilen aktiv");
+        OpenMenu();
+        Check(!undo.IsEnabled && undo.Opacity<1 && redo.IsEnabled && redo.Opacity==1 && Equals(redo.Header,model.RedoLabel),
+            "Menyn visar nästa Gör om och dimmar Ångra");
+        CloseMenu(undoMenu);
+        redo.Command.Execute(null);
+        PumpShell(()=>!File.Exists(file) && button.IsEnabled);
+        Check(!File.Exists(file) && model.CanUndo && button.Opacity==1,"Gör om från menyn aktiverar Ångra");
+        ((SW.Automation.Provider.IInvokeProvider)new SW.Automation.Peers.ButtonAutomationPeer(button)).Invoke();
         PumpShell(()=>File.Exists(file));
-        Check(File.Exists(file) && model.CanRedo && !model.CanUndo && button.IsEnabled && model.RedoLabel.StartsWith("Gör om: "),
-            "Ctrl+Z återställer filen och knappen är kvar för Gör om");
-        var redo=((SW.Controls.ContextMenu)button.Flyout!).Items.OfType<SW.Controls.MenuItem>().Single();
-        string? Path(SW.DependencyProperty property)=>SW.Data.BindingOperations.GetBinding(redo,property)?.Path.Path;
-        Check(Path(SW.Controls.MenuItem.CommandProperty)=="RedoCommand" && Path(SW.Controls.HeaderedItemsControl.HeaderProperty)=="RedoLabel" &&
-            ReferenceEquals(Binding(SW.Input.Key.Y),model.RedoCommand),"Knappens meny och Ctrl+Y gör om samma steg");
+        Check(File.Exists(file),"Ett klick på Ångra-knappen ångrar");
         Binding(SW.Input.Key.Y).Execute(null);
         PumpShell(()=>!File.Exists(file));
         Check(!File.Exists(file) && model.CanUndo,"Ctrl+Y gör om raderingen");
-        button.RaiseEvent(new SW.RoutedEventArgs(SW.Controls.Primitives.ButtonBase.ClickEvent));
+        OpenMenu();
+        Check(undoMenu.IsOpen && !File.Exists(file),"Pilen öppnar menyn utan att ångra");
+        CloseMenu(undoMenu);
+        undo.Command.Execute(null);
         PumpShell(()=>File.Exists(file));
-        Check(File.Exists(file),"Ett klick på Ångra-knappen ångrar");
-        var arrow=(SW.Controls.Primitives.ToggleButton)button.Template.FindName("PART_ToggleButton",button)!;
-        var undoMenu=(SW.Controls.ContextMenu)button.Flyout;
-        arrow.RaiseEvent(new SW.RoutedEventArgs(SW.Controls.Primitives.ButtonBase.ClickEvent,arrow));
-        PumpShell(()=>undoMenu.IsOpen);
-        Check(undoMenu.IsOpen && File.Exists(file) && model.CanRedo,"Pilen på Ångra-knappen öppnar menyn utan att ångra");
-        undoMenu.IsOpen=false;
 
         // Menus show the library tree's accent line on the highlighted item only.
+        PumpShell(()=>list.Rows.Any(r=>Equals(r["Sökväg"],file)));
+        Invoke(workspace,"AddFileItems",list.Rows.First(r=>Equals(r["Sökväg"],file)),"Titel");
         var menu=list.List.ContextMenu!;
         menu.PlacementTarget=list.List;menu.IsOpen=true;
         PumpShell(()=>menu.IsLoaded);
@@ -221,10 +304,13 @@ internal partial class Checks
         bool Warns()=>Logical(dialog).OfType<SW.Controls.TextBlock>().Any(t=>t.Text=="Filen finns inte." && t.IsVisible);
         files.QuickPlayPath=Path.Combine(paths.Directory,"saknas","QuickPlay.exe");
         PumpShell(Warns);
-        bool warned=Warns() && Settings.Load(paths.Settings).QuickPlayPath==files.QuickPlayPath;
+        bool ShowsDefault()=>Logical(dialog).OfType<SW.Controls.TextBlock>().Any(t=>t.Text==files.DefaultQuickPlay &&
+            t.TextWrapping==SW.TextWrapping.Wrap && t.IsVisible);
+        bool warned=Warns() && !ShowsDefault() && Settings.Load(paths.Settings).QuickPlayPath==files.QuickPlayPath;
         CaptureDialog(dialog,$"settings-quickplay-{(theme.IsDark?"dark":"light")}");
         files.QuickPlayPath="";
-        PumpShell(()=>!Warns());
+        PumpShell(()=>!Warns() && ShowsDefault());
+        Check(ShowsDefault(),"Ett tomt QuickPlay-fält visar hela standardsökvägen med radbrytning");
         Check(warned && !Warns(),"En QuickPlay-sökväg som saknas sparas men visar Filen finns inte, och ett tomt fält visar ingen varning");
 
         list.SelectedIndex=4;PumpShell(()=>Shows("Ångra"));
@@ -250,6 +336,53 @@ internal partial class Checks
         Check(Settings.Load(paths.Settings).ListShortcuts.Count==0 && Equals(listen.Content,"Mellanslag"),"Återställ tar tillbaka Mellanslag");
 
         list.SelectedIndex=0;PumpShell(()=>Shows("Utseende"));
+        var language=WpfControl<SW.Controls.ComboBox>(dialog,"Språk");
+        var ribbon=(Fluent.Ribbon)SW.Application.Current.MainWindow.FindName("Commands");
+        var dataCulture=System.Globalization.CultureInfo.CurrentCulture;
+        Check(language.Items.Cast<LanguageChoice>().Select(item=>item.Name).SequenceEqual(["English","Español","Svenska"]) &&
+            Equals(language.SelectedValue,"sv"),"Språklistan visar egna språknamn och startvärdet");
+        foreach(var (code,title,heading,label,tab) in new[]{
+            ("en","Settings","Appearance","Language","View"),
+            ("es","Configuración","Apariencia","Idioma","Ver"),
+            ("sv","Inställningar","Utseende","Språk","Visa")}){
+            language.SelectedValue=code;
+            PumpShell(()=>window.Title==title && Shows(heading) && Equals(ribbon.Tabs[2].Header,tab));
+            var preview=MyLibrary.Search.Engine.Preview([new("Titel","Innehåller","OCH","OCH"),new("Titel","Innehåller","x","INTE")],UiLabels.Label);
+            Check(preview.Contains(code switch {"en"=>"'OCH' And Not ([Title] Contains","es"=>"'OCH' Y No ([Título] Contiene",_=>"'OCH' Och Inte ([Titel] Innehåller"}) &&
+                UiLabels.Label("ELLER")== (code switch {"en"=>"Or","es"=>"O",_=>"Eller"}),"Sökoperatorer översätts utan att ändra söktexten");
+
+            language=WpfControl<SW.Controls.ComboBox>(dialog,label);
+            dialog.UpdateLayout();
+            var panel=(SW.Controls.StackPanel)language.Parent;
+            var caption=panel.Children.OfType<SW.Controls.TextBlock>().Single(t=>t.Text==label);
+            var reset=WpfControl<Wpf.Ui.Controls.Button>(dialog,UiText.Current["ResetWindowLayout"]);
+            foreach(var element in new SW.FrameworkElement[]{caption,language,reset}){
+                var origin=element.TranslatePoint(new SW.Point(),panel);
+                element.Measure(new SW.Size(double.PositiveInfinity,double.PositiveInfinity));
+                Check(element.IsVisible && element.ActualHeight>0 && origin.X>=-1 && origin.X+element.ActualWidth<=panel.ActualWidth+1 &&
+                    element.DesiredSize.Width-element.Margin.Left-element.Margin.Right<=element.ActualWidth+1 &&
+                    element.DesiredSize.Height-element.Margin.Top-element.Margin.Bottom<=element.ActualHeight+1,
+                    $"Inställningar på {code} rymmer {element}");
+            }
+            Check(UiLabels.Diagnostic("Ogiltigt värde för Titel.")==(code switch {
+                    "en"=>"Invalid value for Title.","es"=>"Valor no válido para Título.",_=>"Ogiltigt värde för Titel."}) &&
+                UiLabels.Diagnostic("No track is loaded.")==UiText.Current["NoTrackIsLoaded"] &&
+                UiLabels.Diagnostic("Filen finns inte längre.")==UiText.Current["TheFileNoLongerExists"] &&
+                UiLabels.TemplateMessage("Namnet fanns redan och fick tillägget (17).")==UiText.Format("IssueSuffix",17) &&
+                UiLabels.TemplateMessage("Titel, År saknas för undermappen.")==UiText.Format("IssueMissingFolderFields",UiLabels.Label("Titel")+", "+UiLabels.Label("År")) &&
+                UiLabels.Diagnostic(@"Filen finns inte i indexet: C:\Titel\År.mp3")==UiText.Format("IssueMissingTrack",@"C:\Titel\År.mp3") &&
+                UiLabels.Diagnostic("ID3: Titel")=="ID3: Titel",$"Core- och mallfel på {code} bevarar sökvägar, nummer och tekniska fel");
+            var moment=new DateTime(2026,12,10,16,29,0,DateTimeKind.Local);
+            var expected=System.Globalization.CultureInfo.GetCultureInfo(code switch {"sv"=>"sv-SE","es"=>"es-ES",_=>"en-US"});
+            Check(MyLibrary.Shell.Tracks.MediaColumns.Format("Ändrad",moment.ToUniversalTime().Ticks)==moment.ToString("g",expected),
+                $"Lokalt datum visas på {code} utan dubbel tidsomvandling");
+            Check(Equals(workspace.List.Column("Titel")?.Header,code switch {"en"=>"Title","es"=>"Título",_=>"Titel"}) &&
+                Equals(language.SelectedValue,code),"Kolumnrubrik och språklista följer språket med oförändrad kolumnnyckel");
+            Check(SW.Automation.AutomationProperties.GetName(language)==label &&
+                Settings.Read(paths.Settings).UiLanguage==code && System.Globalization.CultureInfo.CurrentCulture.Equals(dataCulture) &&
+                WpfControl<Wpf.Ui.Controls.TitleBar>(dialog).Title==title && ((SettingsCategory)list.Items[0]).Name==heading,
+                $"Språkbyte till {code} uppdaterar öppna vyer och sparas utan ändrat dataformat");
+        }
         docking.Folder!.ToggleAutoHide();
         PumpShell(()=>docking.Folder!.IsAutoHidden);
         WpfClick(dialog,"Återställ fönsterlayout");

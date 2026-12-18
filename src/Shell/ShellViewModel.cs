@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using MyLibrary.Search;
@@ -36,36 +36,46 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
     [ObservableProperty,NotifyCanExecuteChangedFor(nameof(ExecuteWorkspaceCommand))] string ruleValue="";
     [ObservableProperty,NotifyPropertyChangedFor(nameof(RuleWarning))] int tab;
     [ObservableProperty] bool ribbonMinimized;
-    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(UndoCommand)),NotifyPropertyChangedFor(nameof(HasHistory),nameof(UndoOpacity))] bool canUndo;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(UndoCommand)),NotifyPropertyChangedFor(nameof(HasHistory))] bool canUndo;
     [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RedoCommand)),NotifyPropertyChangedFor(nameof(HasHistory))] bool canRedo;
     public bool HasHistory=>CanUndo || CanRedo;
-    // Only Gör om left: the arrow is dimmed like a disabled button while the drop-down still opens.
-    public double UndoOpacity=>CanUndo?1:0.4;
     [ObservableProperty] string undoLabel="";
     [ObservableProperty] string redoLabel="";
+    // Fluent also uses ToString for the collapsed selection and keyboard search.
+    public sealed class RuleChoice(string key) : ObservableObject
+    {
+        public string Key=>key;
+        public string Label=>UiLabels.Label(key);
+        public void Refresh()=>OnPropertyChanged(nameof(Label));
+        public override string ToString()=>Label;
+    }
+    static RuleChoice[] Choices(IEnumerable<string> keys)=>keys.Select(key=>new RuleChoice(key)).ToArray();
+    public RuleChoice[] JoinChoices { get; }=Choices(Engine.Joins);
+    public RuleChoice[] FieldChoices { get; }=Choices(Engine.SearchFields.Keys);
+    public RuleChoice[] ModeChoices { get; private set; }=Choices(Engine.Modes("Alla vanliga"));
     public IReadOnlyList<string> RuleJoins=>Engine.Joins;
     public IReadOnlyList<string> RuleFields { get; }=Engine.SearchFields.Keys.ToArray();
     public IReadOnlyList<string> RuleModes=>Engine.Modes(RuleField);
     public bool DateRule=>RuleField is "Skapad" or "Ändrad";
     public string ValueLabel=>RuleField switch {
-        "Storlek"=>"Värde (MB)", "Längd"=>"Tid (m:ss)", "Ändrad" or "Skapad"=>"ÅÅÅÅ-MM-DD", _=>"Värde"
+        "Storlek"=>UiText.Current["ValueMB"], "Längd"=>UiText.Current["TimeMSs"], "Ändrad" or "Skapad"=>UiText.Current["YYYYMMDD"], _=>UiText.Current["Value"]
     };
     public string RuleHint=>RuleField switch {
-        "Storlek"=>"Skriv t.ex. 10,5 MB, 500 kB eller 1 GB. Utan enhet används MB.",
-        "Längd"=>"Skriv sekunder, minuter och sekunder (3:30) eller timmar (1:02:30).",
-        "Ändrad" or "Skapad"=>"Välj i kalendern eller skriv ÅÅÅÅ-MM-DD. Jämförelsen gäller hela dagen.",
-        "Sökväg"=>"Ange hela sökvägen eller en del av den, inklusive eventuella mappavgränsare.",
-        _=>RuleMode is "Större än" or "Mindre än" ? "Ange ett heltal från noll och uppåt." : "Skriv sökvärdet och tryck Enter."
+        "Storlek"=>UiText.Current["SizeHint"],
+        "Längd"=>UiText.Current["DurationHint"],
+        "Ändrad" or "Skapad"=>UiText.Current["DateHint"],
+        "Sökväg"=>UiText.Current["PathHint"],
+        _=>RuleMode is "Större än" or "Mindre än" ? UiText.Current["NumberHint"] : UiText.Current["SearchHint"]
     };
     public string RuleHintWithEmpty=>Engine.SupportsEmpty(RuleField,RuleMode)
-        ? RuleHint+"\nSkriv TOM för att söka efter tomma värden. Med Innehåller inte hittar du ifyllda värden."
+        ? RuleHint+"\n"+UiText.Current["EmptyHint"]
         : RuleHint;
     public string RuleWarning=>Tab==1 && !string.IsNullOrWhiteSpace(RuleValue) && !CanAddRule ? RuleHint : "";
     bool CanAddRule=>Engine.ValidValue(RuleField,RuleMode,RuleValue);
     public bool AutoHide=>docking.AutoHide;
     public bool Floating=>docking.Floating;
-    public string PanelModeLabel=>AutoHide?"Nåla fast":"Dölj automatiskt";
-    public string DockLabel=>Floating?"Docka mappar":"Frigör mappar";
+    public string PanelModeLabel=>AutoHide?UiText.Current["Pin"]:UiText.Current["AutoHide"];
+    public string DockLabel=>Floating?UiText.Current["DockFolders"]:UiText.Current["FloatFolders"];
 
     public ShellViewModel(IWorkspace workspace,ISettingsService settings,ISettingsDialog settingsDialog,IDockingService docking,ILogger<ShellViewModel> logger)
     {
@@ -74,21 +84,45 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
         ribbonMinimized=settings.Current.RibbonMinimized;
         workspace.NavigationChanged+=RefreshFolders;
         workspace.CommandsChanged+=RefreshCommands;
+        UiText.Current.PropertyChanged+=LanguageChanged;
         docking.Changed+=DockingChanged;
         RefreshFolders();
         RefreshCommands();
     }
+
+    void LanguageChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName!=nameof(UiText.CultureName))return;
+        foreach(var choice in JoinChoices.Concat(FieldChoices).Concat(ModeChoices))choice.Refresh();
+        foreach(var option in Columns)option.RefreshLabel();
+        RefreshFolders();
+        ScanLabel=workspace.ScanLabel;
+        Count=workspace.Count;
+        UndoLabel=workspace.UndoLabel;
+        RedoLabel=workspace.RedoLabel;
+        RulePreview=workspace.RulePreview;
+        OnPropertyChanged(nameof(ValueLabel));
+        OnPropertyChanged(nameof(RuleHintWithEmpty));
+        OnPropertyChanged(nameof(RuleWarning));
+        DockingChanged();
+    }
+
+    public IReadOnlyList<MenuEntry> HiddenLibraries=>workspace.HiddenLibraries;
+    public bool HasHiddenLibraries=>HiddenLibraries.Count>0;
+    [RelayCommand] void ShowLibrary(MenuEntry entry)=>entry.Run?.Invoke();
 
     void RefreshFolders()
     {
         refreshingFolders=true;
         try
         {
+            OnPropertyChanged(nameof(HiddenLibraries));
+            OnPropertyChanged(nameof(HasHiddenLibraries));
             var entries=workspace.Folders;
             bool Same(IReadOnlyList<FolderNode> nodes,IReadOnlyList<FolderEntry> items)=>
                 nodes.Count==items.Count && nodes.Zip(items).All(pair=>
                     pair.First.Key==pair.Second.Key && pair.First.Name==pair.Second.Name &&
-                    pair.First.Hint==pair.Second.Hint && Same(pair.First.Children,pair.Second.Children));
+                    pair.First.Icon==pair.Second.Icon && pair.First.Hint==pair.Second.Hint && Same(pair.First.Children,pair.Second.Children));
             void Update(IEnumerable<FolderNode> nodes)
             {
                 foreach(var node in nodes){node.IsSelected=node.Key==workspace.SelectedFolder;Update(node.Children);}
@@ -132,6 +166,8 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
     {
         var mode=RuleModes.Contains(RuleMode)?RuleMode:RuleModes[0];
         OnPropertyChanged(nameof(RuleModes));
+        ModeChoices=Choices(RuleModes);
+        OnPropertyChanged(nameof(ModeChoices));
         RuleMode=mode;
         // A new ItemsSource can clear the selection even when the old mode still applies.
         OnPropertyChanged(nameof(RuleMode));
@@ -158,7 +194,7 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
             System.Data.Common.DbException or ArgumentException)
         {
             logger.LogError(ex,"Kommandot i skalet misslyckades");
-            Error=ex.Message;
+            Error=UiLabels.Diagnostic(ex.Message);
         }
     }
     [RelayCommand] void SelectFolder(FolderNode? folder)
@@ -174,7 +210,7 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
     [RelayCommand] void ToggleDock()=>Run(docking.ToggleFloat);
     bool CanExecuteWorkspace(WorkspaceCommand command)=>command switch {
         WorkspaceCommand.AddRule=>CanAddRule,WorkspaceCommand.Scan=>ScanEnabled,
-        WorkspaceCommand.RenameFromTag or WorkspaceCommand.ImportFromName=>CanChangeFiles,_=>true
+        WorkspaceCommand.BatchEdit or WorkspaceCommand.RenameFromTag or WorkspaceCommand.ImportFromName=>CanChangeFiles,_=>true
     };
     [RelayCommand(CanExecute=nameof(CanExecuteWorkspace))]
     void ExecuteWorkspace(WorkspaceCommand command)=>Run(()=>
@@ -186,12 +222,13 @@ internal sealed partial class ShellViewModel : ObservableObject,IDisposable
     public void ReportError(Exception exception)
     {
         logger.LogError(exception,"Skalets fönster kunde inte uppdateras");
-        Error=exception.Message;
+        Error=UiLabels.Diagnostic(exception.Message);
     }
     public void Dispose()
     {
         workspace.NavigationChanged-=RefreshFolders;
         workspace.CommandsChanged-=RefreshCommands;
+        UiText.Current.PropertyChanged-=LanguageChanged;
         docking.Changed-=DockingChanged;
     }
 }

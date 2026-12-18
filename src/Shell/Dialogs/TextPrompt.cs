@@ -13,12 +13,12 @@ internal sealed class TextPrompt : Ui.FluentWindow
     TextPrompt(string title,string text,string accept,int selection)
     {
         Title=title;
-        Width=480;MinHeight=0;SizeToContent=SW.SizeToContent.Height;ResizeMode=SW.ResizeMode.NoResize;
-        input=new Ui.TextBox{Text=text};
+        Width=480;MinHeight=180;SizeToContent=SW.SizeToContent.Height;
+        input=new Ui.TextBox{Text=text,VerticalAlignment=SW.VerticalAlignment.Top};
         SW.Automation.AutomationProperties.SetName(input,title);
         var ok=DialogFrame.Primary(accept);
         ok.Click+=(_,_)=>DialogResult=true;
-        DialogFrame.Compose(this,input,true,ok,DialogFrame.Secondary("Avbryt",true));
+        DialogFrame.Compose(this,input,true,ok,DialogFrame.Secondary(UiText.Current["Cancel"],true));
         Loaded+=(_,_)=>{input.Focus();input.Select(0,selection);};
     }
 

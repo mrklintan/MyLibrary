@@ -52,7 +52,17 @@ internal partial class Checks
         }
         try
         {
-            list.Bind(table);list.Sort("Key",false);
+            list.Bind(table);
+            foreach(string field in new[]{"Spårnummer","Disknummer"}){
+                table.Rows[0][field]="10";table.Rows[1][field]="01";table.Rows[2][field]="2";
+                for(int i=3;i<table.Rows.Count;i++)table.Rows[i][field]="";
+                string[] Numbers()=>list.Rows.Select(row=>row[field].ToString()!).Where(v=>v.Length>0).ToArray();
+                list.Sort(field,false);
+                Check(Numbers().SequenceEqual(["01","2","10"]) && list.SortState==(field,false),field+" numeriskt stigande");
+                list.Sort(field,true);
+                Check(Numbers().SequenceEqual(["10","2","01"]),field+" numeriskt fallande");
+            }
+            list.Sort("Key",false);
             var sorted=list.Rows.Select(row=>row["Key"].ToString()).ToArray();
             Check(sorted.SequenceEqual(["","1a","1B","2A","9B","10A","12B","Am"]) && list.SortState==("Key",false) && list.Column(MyLibrary.Shell.Tracks.LibraryList.KeyOrder)==null,
                 $"Key sorteras 1A, 1B, 2A … 12B och sparas som Key ({string.Join(", ",sorted)})");
@@ -129,8 +139,8 @@ internal partial class Checks
             menu.PlacementTarget=grid;menu.IsOpen=true;
             PumpShell(()=>SW.PresentationSource.FromVisual(menu) is {RootVisual:SW.FrameworkElement {ActualWidth:>0}});
             var items=menu.Items.OfType<SW.Controls.MenuItem>().ToArray();
-            Check(items.Any(item=>!item.IsEnabled) && items.Any(item=>item.IsEnabled) && menu.Items.OfType<SW.Controls.Separator>().Any(),
-                "Listans snabbmeny visar aktiva och inaktiva kommandon");
+            Check(items.Single(item=>Equals(item.Header,"Redigera…")).IsEnabled && !model.EditCommand.CanExecute(null) && menu.Items.OfType<SW.Controls.Separator>().Any(),
+                "Batch kan öppnas även från en skrivskyddad cell");
             CapturePopup(menu,$"menu-{theme}");
             var highlighted=typeof(SW.Controls.MenuItem).GetProperty("IsHighlighted")!;
             var hover=items.First(item=>item.IsEnabled);

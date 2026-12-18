@@ -39,40 +39,45 @@ internal partial class Checks
         docking.Visibility=SW.Visibility.Collapsed;
         try
         {
-            foreach(double scale in new[]{1,1.25,1.5,2})
+            foreach(var language in UiText.Languages)
             {
-                var dpi=new SW.DpiScale(scale,scale);
-                foreach(double width in new[]{820,1100})
-                foreach(int selected in new[]{0,1,2})
+                UiText.Current.Apply(language.Code);
+                foreach(double scale in new[]{1,1.25,1.5,2})
                 {
-                    window.Width=width;
-                    model.Tab=selected;
-                    PumpShell(()=>ribbon.SelectedTabIndex==selected &&
-                        WpfVisuals<Fluent.Button>(ribbon).Any(item=>item.IsVisible));
-                    SettleWpfRender();
-                    SW.Media.VisualTreeHelper.SetRootDpi(window,dpi);
-                    ribbon.Measure(new SW.Size(width,double.PositiveInfinity));
-                    ribbon.Arrange(new SW.Rect(0,0,width,ribbon.DesiredSize.Height));
-                    ribbon.UpdateLayout();
-                    CheckRibbonText(ribbon);
-                    Check(SW.Media.VisualTreeHelper.GetDpi(ribbon).DpiScaleX==scale,
-                        $"Ribbon-layout vid {scale*100}% och {width} DIP");
-                    var directory=Environment.GetEnvironmentVariable("MYLIBRARY_CAPTURE_DIRECTORY");
-                    if(width==1100 && selected==2 && !string.IsNullOrEmpty(directory))
+                    var dpi=new SW.DpiScale(scale,scale);
+                    foreach(double width in new[]{820,1100})
+                    foreach(int selected in new[]{0,1,2})
                     {
-                        SavePng(RenderWpf(ribbon,ribbon.ActualWidth,ribbon.ActualHeight,dpi),Path.Combine(directory,$"ribbon-dpi-{scale*100:0}.png"));
+                        window.Width=width;
+                        model.Tab=selected;
+                        PumpShell(()=>ribbon.SelectedTabIndex==selected &&
+                            WpfVisuals<Fluent.Button>(ribbon).Any(item=>item.IsVisible));
+                        SettleWpfRender();
+                        SW.Media.VisualTreeHelper.SetRootDpi(window,dpi);
+                        ribbon.Measure(new SW.Size(width,double.PositiveInfinity));
+                        ribbon.Arrange(new SW.Rect(0,0,width,ribbon.DesiredSize.Height));
+                        ribbon.UpdateLayout();
+                        CheckRibbonText(ribbon);
+                        Check(SW.Media.VisualTreeHelper.GetDpi(ribbon).DpiScaleX==scale,
+                            $"Ribbon-layout vid {scale*100}% och {width} DIP");
+                        var directory=Environment.GetEnvironmentVariable("MYLIBRARY_CAPTURE_DIRECTORY");
+                        if(width==1100 && selected==2 && !string.IsNullOrEmpty(directory))
+                        {
+                            SavePng(RenderWpf(ribbon,ribbon.ActualWidth,ribbon.ActualHeight,dpi),Path.Combine(directory,$"ribbon{LanguageSuffix}-dpi-{scale*100:0}.png"));
+                        }
                     }
+                    CheckSearchBars(window,model,dpi,scale);
+                    var area=new SW.Size(1920/scale,1040/scale);
+                    var fitted=WindowLayout.Fit(new SW.Rect(-500,900,1120,720),new SW.Size(820,520),area);
+                    Check(fitted.Left>=0 && fitted.Top>=0 && fitted.Right<=area.Width && fitted.Bottom<=area.Height &&
+                        fitted.Width==Math.Min(1120,area.Width) && fitted.Height==Math.Min(720,area.Height),
+                        $"DIP-placering ryms i arbetsytan vid {scale*100}%");
                 }
-                CheckSearchBars(window,model,dpi,scale);
-                var area=new SW.Size(1920/scale,1040/scale);
-                var fitted=WindowLayout.Fit(new SW.Rect(-500,900,1120,720),new SW.Size(820,520),area);
-                Check(fitted.Left>=0 && fitted.Top>=0 && fitted.Right<=area.Width && fitted.Bottom<=area.Height &&
-                    fitted.Width==Math.Min(1120,area.Width) && fitted.Height==Math.Min(720,area.Height),
-                    $"DIP-placering ryms i arbetsytan vid {scale*100}%");
             }
         }
         finally
         {
+            UiText.Current.Apply("sv");
             SW.Media.VisualTreeHelper.SetRootDpi(window,original);
             window.Width=originalWidth;
             docking.Visibility=visibility;
@@ -80,6 +85,8 @@ internal partial class Checks
             window.UpdateLayout();
         }
     }
+
+    static string LanguageSuffix=>UiText.Current.CultureName=="sv-SE"?"":"-"+UiText.Current.CultureName;
 
     static void CheckSearchBars(SW.Window window,ShellViewModel model,SW.DpiScale dpi,double scale)
     {
@@ -102,8 +109,8 @@ internal partial class Checks
             }
             Check(statusBar.ActualHeight>0 && searchRow.ActualHeight>0 &&
                 WpfVisuals<SW.Controls.ProgressBar>(statusBar).Any(item=>item.IsVisible),$"Sökrad och statusrad med förlopp visas vid {scale*100}%");
-            SaveCapture(searchRow,$"search-dpi-{scale*100:0}",dpi);
-            ShowProgressIndicator(statusBar,dpi,()=>SaveCapture(statusBar,$"status-dpi-{scale*100:0}",dpi));
+            SaveCapture(searchRow,$"search{LanguageSuffix}-dpi-{scale*100:0}",dpi);
+            ShowProgressIndicator(statusBar,dpi,()=>SaveCapture(statusBar,$"status{LanguageSuffix}-dpi-{scale*100:0}",dpi));
         });
     }
     // The library list is laid out at each DPI; header and cell text must fit their height and the capture shows the result.
@@ -112,8 +119,10 @@ internal partial class Checks
         var original=SW.Media.VisualTreeHelper.GetDpi(window);
         try
         {
-            foreach(double scale in new[]{1,1.5,2})
+            foreach(var language in UiText.Languages)
+            foreach(double scale in new[]{1,1.25,1.5,2})
             {
+                UiText.Current.Apply(language.Code);
                 var dpi=new SW.DpiScale(scale,scale);
                 SettleWpfRender();
                 SW.Media.VisualTreeHelper.SetRootDpi(window,dpi);
@@ -126,11 +135,12 @@ internal partial class Checks
                         $"Bibliotekslistans text ryms i höjd vid {scale*100}%: {text.Text}");
                 }
                 Check(texts.Length>0 && list.List.Items.Count>0,$"Bibliotekslistan visar rubriker och rader vid {scale*100}%");
-                SaveCapture(list,$"list-dpi-{scale*100:0}",dpi);
+                SaveCapture(list,$"list{LanguageSuffix}-dpi-{scale*100:0}",dpi);
             }
         }
         finally
         {
+            UiText.Current.Apply("sv");
             SW.Media.VisualTreeHelper.SetRootDpi(window,original);
             window.UpdateLayout();
         }
@@ -138,7 +148,7 @@ internal partial class Checks
     static void WithBusyStatus(ShellViewModel model,Action action)
     {
         var (status,saving,scanning)=(model.Status,model.Saving,model.Scanning);
-        model.Status="Skannar C:\\Musik\\En mycket lång mappsökväg\\Med många nivåer\\Och ännu fler undermappar\\Album (Deluxe Edition) … 1 234 av 5 678 filer";
+        model.Status=UiText.Format("ScanProgress",@"C:\Musik\En mycket lång mappsökväg\Med många nivåer\Och ännu fler undermappar\Album (Deluxe Edition) … 1 234 / 5 678");
         model.Saving=model.Scanning=true;
         try { action(); }
         finally { (model.Status,model.Saving,model.Scanning)=(status,saving,scanning); }

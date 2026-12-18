@@ -2,11 +2,14 @@
 
 MyLibrary är ett Windows-program för att söka och redigera ID3-taggar i en lokal samling av `.mp3`- och `.aif`-filer. WAV-filer indexeras också, med filnamnet utan filändelse som titel. Ett SQLite-index gör biblioteket sökbart direkt vid nästa start. När du sparar en tagg ändras både musikfilen och indexet.
 
+Appen startar på engelska. Välj **View → Settings… → Appearance → Language** för att byta till **Svenska** eller **Español**. PowerShell-modulen följer språkvalet för visningstexter.
+
 ## Funktioner
 
 - Sök efter taggar och sökväg.
 - Exportera sökresultat till M3U, CSV eller en mapp med musikfiler.
-- Redigera taggar och döp om filer med mallar.
+- Redigera taggar för en eller flera låtar samtidigt och ångra hela ändringen i ett steg.
+- Döp om filer med mallar och läs taggar från filnamn med mallar eller reguljära uttryck.
 - Hitta och granska dubbletter.
 - Lyssna på låtar i den inbyggda spelaren eller i Windows standardspelare.
 - Öppna hela musikmappar i **QuickPlay** direkt från biblioteket.
@@ -14,6 +17,12 @@ MyLibrary är ett Windows-program för att söka och redigera ID3-taggar i en lo
 - Sök och redigera taggar från PowerShell.
 
 ## Kom igång
+
+Ladda ner zip-filen för Windows x64 från [senaste releasen](https://github.com/mrklintan/MyLibrary/releases/latest). Packa upp hela filen och starta `MyLibrary.exe`. Behåll de tre HTML-handböckerna och mappen `PowerShell` bredvid programmet. QuickPlay är ett valfritt tillägg som distribueras separat.
+
+Markera låtar och tryck **Ctrl+Shift+E** för att redigera flera taggar. **F2** redigerar en enskild cell.
+
+### Installera verktyg och bygg en release
 
 1. Klona repot:
    ```powershell
@@ -54,7 +63,7 @@ Om en musikfil har försvunnit från ett eget virtuellt bibliotek, dubbelklicka 
 
 | Jag vill … | Börja här |
 |---|---|
-| Komma igång med appen och DJ-set | [Användarhandbok (HTML)](Doc/Handbok.html) |
+| Komma igång med appen och DJ-set | [English](Doc/handbook_en.html) · [Español](Doc/Manual_es.html) · [Svenska](Doc/Handbok_sv.html) |
 | Detaljer om kortkommandon, kolumner eller felsökning | [Utförlig handbok](Doc/Anvandarhandbok.md) |
 | Söka i biblioteket från ett skript | [PowerShell-referens och exempel](src/MyLibrary_psd1.md) |
 | Förstå hur koden hänger ihop och hitta en funktion | [Kodkarta med dataflöden och filregister](Doc/Kodkarta.md) |

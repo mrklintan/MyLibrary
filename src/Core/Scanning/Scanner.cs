@@ -40,7 +40,7 @@ public class Scanner(Library db) : IScanner
                 if (!Library.ContainsFolder(c,dir)) continue;
 
                 var cached = new Dictionary<string, (long Stamp, long Size, bool Error)>(StringComparer.OrdinalIgnoreCase);
-                using (var cmd = Library.Command(c, "SELECT path,stamp,size,(error<>'' OR musical_key IS NULL OR energy IS NULL OR created IS NULL OR duration IS NULL) FROM songs WHERE dir=$p0", dir))
+                using (var cmd = Library.Command(c, "SELECT path,stamp,size,(error<>'' OR musical_key IS NULL OR energy IS NULL OR created IS NULL OR duration IS NULL OR disc IS NULL OR track_count IS NULL OR disc_count IS NULL) FROM songs WHERE dir=$p0", dir))
                 using (var reader = cmd.ExecuteReader()) while (reader.Read()) cached[reader.GetString(0)] = (reader.GetInt64(1), reader.GetInt64(2), reader.GetBoolean(3));
                 bool hadSongs=cached.Count>0;
                 var paths = new List<string>();
@@ -111,6 +111,7 @@ public class Scanner(Library db) : IScanner
     static object[] ReadFile(FileInfo f,out string error)
     {
         string[] tags = new string[TagFields.Length]; error = ""; long seconds=-1;
+        long tracks=0,discs=0;
         try
         {
             TagLib.File ReadAudio(){
@@ -121,6 +122,7 @@ public class Scanner(Library db) : IScanner
             if(audio.Properties?.Duration is {} duration && duration>TimeSpan.Zero)seconds=(long)duration.TotalSeconds;
             if(!IsWave(f.Name)){
                 var t = audio.GetTag(TagLib.TagTypes.Id3v2, false) ?? audio.GetTag(TagLib.TagTypes.Id3v1, false);
+                tracks=t?.TrackCount??0;discs=t?.DiscCount??0;
                 tags = Array.ConvertAll(TagFields, field => Library.ReadCell(t,field));
             }
         }
@@ -128,12 +130,13 @@ public class Scanner(Library db) : IScanner
         if(IsWave(f.Name))tags[1]=Path.GetFileNameWithoutExtension(f.Name);
         var values = new List<object> { f.FullName, f.DirectoryName!, f.Name, f.LastWriteTimeUtc.Ticks, f.Length };
         values.AddRange(tags.Select(s => s ?? "")); values.Add(Engine.Normalize(string.Join(" ", new[] { f.Name }.Concat(tags.Take(3))))); values.Add(error); values.Add(f.CreationTimeUtc.Ticks); values.Add(seconds);
+        values.Add(tracks);values.Add(discs);
         return values.ToArray();
     }
 
     static SqliteCommand CreateUpsert(SqliteConnection c)
     {
-        string[] columns=["path","dir","name","stamp","size","artist","title","album","albumartist","comment","year","genre","track","composer","bpm","musical_key","energy","common","error","created","duration"];
+        string[] columns=["path","dir","name","stamp","size","artist","title","album","albumartist","comment","year","genre","track","composer","bpm","musical_key","energy","disc","common","error","created","duration","track_count","disc_count"];
         var placeholders=string.Join(",",Enumerable.Range(0,columns.Length).Select(i=>"$p"+i));
         var updates=string.Join(",",columns.Skip(1).Select(col=>col+"=excluded."+col));
         var cmd=c.CreateCommand();
@@ -148,7 +151,7 @@ public class Scanner(Library db) : IScanner
         cmd.ExecuteNonQuery();
     }
     private static bool Same(string a, string b) => StringComparer.OrdinalIgnoreCase.Equals(a, b);
-    private static readonly string[] TagFields = ["Artist","Titel","Album","Albumartist","Kommentar","År","Genre","Spårnummer","Kompositör","BPM","Key","Energi"];
+    private static readonly string[] TagFields = ["Artist","Titel","Album","Albumartist","Kommentar","År","Genre","Spårnummer","Kompositör","BPM","Key","Energi","Disknummer"];
 }
 
 

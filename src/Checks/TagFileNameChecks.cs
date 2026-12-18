@@ -12,8 +12,136 @@ internal partial class Checks
     static TagFilePlan PlanOne(string template,string path,Dictionary<string,string?> tags,int count=1,string? playlist=null)=>
         TagToFile.Plan(FileNameTemplate.Parse(template),[new TagFileSource(path,1,tags)],count,playlist,(_,_)=>false)[0];
 
+    static void CheckTemplateLayouts(string temp,string sample)
+    {
+        var path=Path.Combine(temp,"201 - Toto - Africa.mp3");
+        File.Copy(sample,path);
+        var table=new DataTable();
+        foreach(string name in new[]{"Sökväg","Läsfel","Artist","Titel","Disknummer","Spårnummer"})table.Columns.Add(name);
+        var row=table.Rows.Add(path,"","","","2","1");
+        var ui=MyLibrary.Shell.UiText.Current;
+        try{
+            foreach(string language in new[]{"en","es","sv"})
+            foreach(bool dark in new[]{true,false}){
+                ui.Apply(language);
+                string Label(BatchKey key)=>MyLibrary.Shell.Dialogs.BatchEditWindow.Label(key);
+                string grouping=language switch{"sv"=>"Gruppering","es"=>"Agrupación",_=>"Grouping"};
+                Check(Label(new("TIT1","TIT1"))==grouping+" · TIT1" && Label(new("Key","GEOB"))=="Key · GEOB"
+                    && Label(new("Energy","GEOB",1))=="Energy · GEOB (2)" && Label(new("","GEOB")).EndsWith(" · GEOB")
+                    && Label(new("XBAT","XBAT"))=="XBAT" && Label(new("TPUB","TPUB")).EndsWith(" · TPUB"),
+                    "ID3-namn, beskrivningar och okänd ram på "+language);
+                var settings=new Settings();
+                foreach(string mode in new[]{"ReadTagsFromFileNamesText","RenameFilesFromTagsText","CopyToFolderText"}){
+                    bool read=mode=="ReadTagsFromFileNamesText",copy=mode=="CopyToFolderText";
+                    var check=OnWpfDialog(ui[mode],window=>{
+                        Templated(window,dark);
+                        if(copy)WpfCheck(window,ui["RenameFiles"],true);
+                        if(read){
+                            WpfClick(window,ui["FromSimple"]);
+                            var editor=WpfControl<SW.Controls.TextBox>(window,ui["RegexMode"]);
+                            Check(editor.Text.Contains("disknummer") && editor.Focus(),"Regex kan redigeras med tangentbordet");
+                            editor.Text=@"^(\d)(\d{2}) - (.+?) - (.+)$";
+                            var regex=WpfControl<MyLibrary.Shell.Dialogs.RegexEditor>(window);
+                            var boxes=Logical(regex).OfType<SW.Controls.ComboBox>().Skip(1).ToArray();
+                            string[] ids=["disknummer","spårnummer","artist","titel"];
+                            for(int i=0;i<ids.Length;i++)boxes[i].SelectedValue=ids[i];
+                            PumpDispatcher();
+                            Check(regex.Template.MatchError==null && regex.Template.Regex!.Fields["2"]=="spårnummer","Valfria regexgrupper");
+                            var example=WpfControl<SW.Controls.TextBox>(window,ui["File"]);
+                            foreach(var (start,length,id) in new[]{(0,1,"disknummer"),(1,2,"spårnummer"),(6,4,"artist"),(13,6,"titel")}){
+                                example.Select(start,length);regex.Capture(id);
+                            }
+                            var plan=TagFileTargets.PlanImport([row],regex.Template).Single();
+                            Check(plan.Changes && Read(plan,"disknummer")=="2" && Read(plan,"spårnummer")=="1"
+                                && Read(plan,"artist")=="Toto" && Read(plan,"titel")=="Africa","Byggaren läser alla markerade delar av exempelnamnet");
+                            Check(!plan.Fields.Single(f=>f.Id=="spårnummer").Changes,"01 och 1 ger ingen ändring");
+                            var invalid=TagFileTargets.PlanImport([row],FileNameTemplate.Parse("%ignorera% - %artist% - %år%")).Single();
+                            Check(!invalid.Changes && invalid.Error!=null,"Ingen delskrivning vid ogiltigt år");
+                            if(language=="sv" && dark){
+                                void ActionOnTemplate(string label,string? newName=null){
+                                    string action=ui["TemplateList"]+" ▾";
+                                    WpfClick(window,action);
+                                    var menu=WpfControl<SW.Controls.Button>(window,action).ContextMenu;
+                                    var item=menu.Items.OfType<SW.Controls.MenuItem>().Single(i=>Equals(i.Header,label));
+                                    menu.IsOpen=false;
+                                    Action? prompt=newName==null?null:OnWpfDialog(label,w=>{
+                                        WpfControl<SW.Controls.TextBox>(w).Text=newName;
+                                        WpfClick(w,ui["Save"]);
+                                    });
+                                    item.RaiseEvent(new SW.RoutedEventArgs(SW.Controls.MenuItem.ClickEvent));
+                                    prompt?.Invoke();
+                                }
+                                WpfCheck(window,ui["ReplaceUnderscores"],true);
+                                string before=regex.Template.Format();
+                                ActionOnTemplate(ui["TemplateNew"],"Exempel");
+                                ActionOnTemplate(ui["TemplateRename"],"Skiva");
+                                WpfCheck(window,ui["ReplaceUnderscores"],false);
+                                editor.Text="(";
+                                ActionOnTemplate("Skiva");
+                                Check(WpfControl<SW.Controls.CheckBox>(window,ui["ReplaceUnderscores"]).IsChecked==true && regex.Template.Format()==before && !settings.NamedTemplates.ContainsKey("read:Exempel"),
+                                    "Spara, döp om och läs tillbaka regex med gruppkopplingar");
+                                var filter=WpfControl<SW.Controls.ComboBox>(window,ui["PreviewTags"]);
+                                var preview=WpfControl<SW.Controls.DataGrid>(window,ui["PreviewTags"]);
+                                PumpShell(()=>preview.Items.Count==1);
+                                filter.SelectedIndex=3;
+                                Check(preview.Items.Count==0,"Ingen träff filtrerar bort matchningar");
+                                filter.SelectedIndex=1;
+                                Check(preview.Items.Count==1,"Ändrade visar matchningen igen");
+                            }
+                        }
+                        foreach(var (width,scale) in new[]{(680,1.0),(1080,1.5)}){
+                            window.Width=width;window.Height=640;
+                            ((SW.FrameworkElement)window.Content).LayoutTransform=new SW.Media.ScaleTransform(scale,scale);
+                            window.UpdateLayout();PumpDispatcher();
+                            var grid=WpfControl<SW.Controls.DataGrid>(window);
+                            Check(grid.ActualHeight>=65 && grid.ActualWidth>300 &&
+                                Logical(window).OfType<SW.Controls.Button>().Where(b=>b.IsVisible).All(b=>b.ActualWidth>0 && b.ActualWidth<=grid.ActualWidth+1),
+                                $"{window.Title} {language} dark={dark} {width} {scale}: knappar och förhandsgranskning ryms");
+                        }
+                        window.Close();
+                    });
+                    if(copy)MyLibrary.Shell.Dialogs.CopyToFolderWindow.Run(0,dark,table,null,FileNameTemplate.Default,settings,()=>{});
+                    else MyLibrary.Shell.Dialogs.TagFileNameWindow.Run(0,dark,[row],null,read?"%disknummer:#%%spårnummer:?#% - %artist% - %titel%":FileNameTemplate.Default,read,settings,()=>{});
+                    check();
+                }
+                var batch=OnWpfDialog(ui["BatchTitle"],window=>{
+                    Templated(window,dark);
+                    PumpShell(()=>((MyLibrary.Shell.Dialogs.BatchEditWindow)window).LoadedFiles==1);
+                    var field=WpfControl<SW.Controls.TextBox>(window,ui["Artist"]);
+                    var container=Logical(window).OfType<SW.Controls.ScrollViewer>().First();
+                    double disabled=field.Opacity;
+                    container.IsEnabled=false;
+                    Check(disabled<1 && container.Opacity<1 && field.Opacity==1,"Inaktiva underkontroller dimmas bara en gång");
+                    container.IsEnabled=true;
+                    Check(field.Opacity==disabled,"Underkontroll dimmas igen när föräldern aktiveras");
+                    var action=WpfControl<SW.Controls.ComboBox>(window,ui["Artist"]+" · "+ui["BatchAction"]);
+                    Check(!action.IsEnabled && action.Opacity is >0 and <1,$"Dimmad åtgärd {language} dark={dark}");
+                    WpfCheck(window,ui["Artist"],true);
+                    Check(action.IsEnabled && action.Opacity==1,$"Aktiv åtgärd {language} dark={dark}");
+                    Check(field.SelectionLength==field.Text.Length && field.Text.Length>0,"Batch P11: gemensamt värde markeras");
+                    foreach(var (width,height,scale) in new[]{(620,420,1d),(1080,720,1d),(990,680,1.5),(1240,880,2d)}){
+                        window.Width=width;window.Height=height;
+                        ((SW.FrameworkElement)window.Content).LayoutTransform=new SW.Media.ScaleTransform(scale,scale);
+                        window.UpdateLayout();PumpDispatcher();
+                        var scroll=Logical(window).OfType<SW.Controls.ScrollViewer>().First();
+                        var controls=Logical(window).OfType<SW.Controls.Button>().Where(b=>b.IsVisible);
+                        Check(scroll.ViewportHeight>48 && controls.Count()>=4 && controls.All(b=>{
+                            var top=b.TranslatePoint(new SW.Point(),window);
+                            return top.X>=0 && top.X+b.ActualWidth*scale<=window.ActualWidth+2 && top.Y+b.ActualHeight*scale<=window.ActualHeight+2;
+                        }),$"Batch P11: {language} dark={dark} {width} {scale} rullning och knappar");
+                    }
+                    window.Close();
+                });
+                settings.Dark=dark;
+                MyLibrary.Shell.Dialogs.BatchEditWindow.Run(0,settings,Path.Combine(temp,"batchlayout.json"),[path]);
+                batch();
+            }
+        }finally{ui.Apply("sv");}
+    }
+
     static void CheckTagFileNames(string temp,string sample)
     {
+        CheckTemplateLayouts(temp,sample);
         // Engine: template, naming rules and folders.
         const string stored="%spellista%\\%nr% - 100%% %artist%";
         Check(FileNameTemplate.Parse(stored).Format()==stored && FileNameTemplate.Parse(stored).Parts.Count(p=>p.Kind==PartKind.Folder)==1,
@@ -24,6 +152,9 @@ internal partial class Checks
         var tags=new Dictionary<string,string?>{["artist"]="Artist",["titel"]="Titel"};
         Check(PlanOne(FileNameTemplate.Default,@"C:\a\x.mp3",tags,19).RelativePath=="01 - Artist - Titel.mp3"
             && PlanOne(FileNameTemplate.Default,@"C:\a\x.mp3",tags,120).RelativePath=="001 - Artist - Titel.mp3","Nr fylls ut efter antal rader");
+        var numbered=new Dictionary<string,string?>{["disknummer"]="2",["spårnummer"]="1"};
+        Check(PlanOne("%disknummer%%spårnummer%",@"C:\a\x.mp3",numbered).RelativePath=="201.mp3"
+            && PlanOne("%disknummer:2%-%spårnummer:3%",@"C:\a\x.mp3",numbered).RelativePath=="02-001.mp3","Nummerformat och angränsande fält");
         var missing=PlanOne(FileNameTemplate.Default,@"C:\a\x.mp3",new(){["titel"]="Intro"},19);
         Check(missing.RelativePath=="01 - Intro.mp3" && missing.Notes.Any(n=>n.Contains("Artist")),"Saknad tagg lämnar inget hängande skiljetecken och ger en varning");
         var fallback=PlanOne("%artist%",@"C:\a\Original.aif",new());
@@ -89,7 +220,7 @@ internal partial class Checks
         foreach(var (path,artist,title,albumName) in new[]{(a,"A","T1","Z"),(b,"B","T2","X/Y"),(dead,"C","T3","Z")}){
             File.Copy(sample,path);
             using var audio=TagLib.File.Create(path);
-            audio.Tag.Performers=[artist];audio.Tag.Title=title;audio.Tag.Album=albumName;audio.Save();
+            audio.Tag.Performers=[artist];audio.Tag.Title=title;audio.Tag.Album=albumName;audio.Tag.Track=path==a?120u:1u;audio.Tag.TrackCount=0;audio.Save();
         }
         db.AddRoot(source);new Scanner(db).Run(source,default);
         long playlist=db.SaveDjPlaylist("Slut",[b,a,dead]);
@@ -100,6 +231,23 @@ internal partial class Checks
         var hashes=new[]{a,b}.ToDictionary(p=>p,Hash);
         string Base(string name)=>Directory.CreateDirectory(Path.Combine(temp,"tagfile-"+name)).FullName;
 
+        db.PrepareTrackWidths(rows,playlist);
+        var trackTemplate=FileNameTemplate.Parse("%spårnummer% - %titel%");
+        string trackDir=Base("numbers");
+        Check(TagFileTargets.PlanRename([rows.Rows[0]],"Slut",trackTemplate)[0].RelativePath=="001 - T2.mp3",
+            "En vald rad använder hela spellistans största spårnummer");
+        exporter.CopyNamed(rows,"Slut",trackTemplate,trackDir);
+        Check(File.Exists(Path.Combine(trackDir,"001 - T2.mp3")) && File.Exists(Path.Combine(trackDir,"120 - T1.mp3")),
+            "Kopiorna får samma bredd som i förhandsvisningen");
+        db.PrepareTrackWidths(rows,null);
+        Check(TagFileTargets.PlanRename([rows.Rows[0]],null,trackTemplate)[0].RelativePath=="01 - T2.mp3",
+            "Annat album påverkar inte bredden");
+        foreach(var (total,width) in new[]{(99,"01"),(100,"001"),(12,"01")}){
+            using(var c=db.Open())Library.Exec(c,"UPDATE songs SET track_count=$p0 WHERE path=$p1",total,b);
+            db.PrepareTrackWidths(rows,playlist);
+            Check(TagFileTargets.PlanRename([rows.Rows[0]],"Slut",trackTemplate)[0].RelativePath==width+" - T2.mp3"
+                && TagFileTargets.PlanCopy(rows,"Slut",trackTemplate,Base("width"))[0].RelativePath==width+" - T2.mp3","Totalantal "+total+" styr båda namnmallarna");
+        }
         string plain=Base("plain");
         var result=exporter.Run(playlist,false,ExportFormat.Copy,plain);
         Check(result.Exported==2 && result.Skipped==1 && Directory.GetFiles(plain).Select(Path.GetFileName).Order().SequenceEqual(["a.mp3","b.mp3"]),
@@ -207,6 +355,45 @@ internal partial class Checks
     // Läs taggar från filnamn and Döp om filer från taggar on the list's selection, each run one undo step.
     static void CheckTagFileRuns(string temp,string sample)
     {
+        foreach(string id in new[]{"spårnummer","disknummer"}){
+            string[] names=["1","01","12","101","201","215"];
+            foreach(var (pattern,expected) in new (string,string?[])[]{
+                ("*#",["1","1","12","101","201","215"]),("?#",[null,"1","12",null,null,null]),
+                ("1?#",[null,null,null,"1",null,null]),("2?#",[null,null,null,null,"1","15"]),
+                ("??#",[null,null,null,"101","201","215"])})
+                Check(names.Select(n=>Read(ReadOne($"%{id}:{pattern}% - %titel%",$@"C:\m\{n} - Låt.mp3"),id)).SequenceEqual(expected),id+" "+pattern);
+        }
+        var expression=new RegexTemplate(@"^(\d)(\d{2}) - (.+?) - (.+)$",new(){["1"]="disknummer",["2"]="spårnummer",["3"]="artist",["4"]="titel"});
+        string namedSettings=Path.Combine(temp,"named-templates.json");
+        var presets=new Settings{NamedTemplates=new(){["read:Test"]=new FileNameTemplate(expression).Format(),["write:Test"]="%disknummer:2%"}};
+        presets.Save(namedSettings);
+        var loaded=Settings.Load(namedSettings);
+        Check(loaded.NamedTemplates["read:Test"]==presets.NamedTemplates["read:Test"] && loaded.NamedTemplates["write:Test"]=="%disknummer:2%","Mallarna överlever omstart");
+        var regexRead=ReadOne(new FileNameTemplate(expression).Format(),@"C:\m\201 - Toto - Africa.mp3");
+        Check(Read(regexRead,"disknummer")=="2" && Read(regexRead,"spårnummer")=="1" && Read(regexRead,"titel")=="Africa","Regex grupper med sparad koppling");
+        var optional=new RegexTemplate(@"(?:(?<disc>[0-9])-)?(?<track>[0-9]+)",new(){["disc"]="disknummer",["track"]="spårnummer"});
+        var same=ReadOne(new FileNameTemplate(optional).Format(),@"C:\m\01.mp3",new(){["disknummer"]="3",["spårnummer"]="1"});
+        Check(!same.Changes && same.Fields.Count==1,"Valfri grupp och normaliserat nummer lämnas orörda");
+        var slow=new RegexTemplate("^(a+)+$",new(){["1"]="titel"});
+        Check(ReadOne(new FileNameTemplate(slow).Format(),new string('a',90)+"!.mp3").Error==RegexTemplate.Timeout,"Regex har en tidsgräns");
+        var converted=RegexTemplate.From(FileNameTemplate.Parse(@"CD%disknummer:#%\%spårnummer:?#% - [%titel%]"));
+        Check(Read(ReadOne(new FileNameTemplate(converted).Format(),@"C:\m\CD2\01 - [Låt].mp3"),"titel")=="Låt","Regex från enkel mappmall");
+        Check((expression with{Pattern="("}).Error!=null && (expression with{Fields=new(){["1"]="titel",["2"]="titel"}}).Error!=null,"Ogiltig regex och dubbla mål");
+        var split=ReadOne("%disknummer:#%%spårnummer:?#% - %titel%",@"C:\m\201 - Låt.mp3");
+        Check(Read(split,"disknummer")=="2" && Read(split,"spårnummer")=="1","Angränsande disk och spår");
+        Check(ReadOne("%disknummer:*#%%spårnummer:*#%",@"C:\m\123.mp3").Error==FileToTag.Ambiguous,"Tvetydig nummerdelning");
+        const string example=@"C:\m\Alok_Alan_Fitzpatrick_-_Friday,_I_m_In_Luv_Extended_Mix_.mp3";
+        var underscore=FileNameTemplate.Parse("%artist%_-_%titel%");
+        foreach(var mode in new[]{underscore,new FileNameTemplate(RegexTemplate.From(underscore))}){
+            Check(Read(ReadOne(mode.Format(),example),"artist")=="Alok_Alan_Fitzpatrick","Understreck bevaras som standard");
+            mode.ReplaceUnderscores=true;
+            var clean=ReadOne(mode.Format(),example);
+            Check(Read(clean,"artist")=="Alok Alan Fitzpatrick" && Read(clean,"titel")=="Friday, I m In Luv Extended Mix","Understreck rensas först efter matchning");
+            var existing=ReadOne(mode.Format(),example,new(){["artist"]="Alok & Alan Fitzpatrick",["titel"]="Friday, I'm In Luv (Extended Mix)"});
+            Check(!existing.Changes && existing.Error==null,"Befintlig interpunktion bevaras när filnamnet förenklats");
+            var blank=ReadOne(mode.Format(),@"C:\m\A__B_-___.mp3",new(){["titel"]="Behåll"});
+            Check(Read(blank,"artist")=="A B" && !blank.Fields.Single(f=>f.Id=="titel").Changes,"Tom titel rensas inte");
+        }
         var read=ReadOne("%artist% - %titel%",@"C:\m\AC_DC - Thunderstruck.mp3");
         Check(read.Error==null && Read(read,"artist")=="AC_DC" && Read(read,"titel")=="Thunderstruck","Fälten läses ur filnamnet utan filändelse");
         Check(ReadOne("%artist% - %titel%",@"C:\m\AC - DC - Thunderstruck.mp3").Error==FileToTag.Ambiguous,"Flera möjliga delningar ger Tvetydig");
@@ -254,11 +441,101 @@ internal partial class Checks
         Check(ws.CanChangeFiles && changes>0,"Markering aktiverar kommandona och meddelar menyfliken");
 
         Invoke(ws,"AddFileItems",list.Rows.First(),"Titel");
+        var entries=Field<SW.Controls.ContextMenu>(ws,"listMenu").Items.OfType<SW.Controls.MenuItem>().ToList();
+        var edit=entries.Single(i=>(string)i.Header=="Redigera…");
+        Check(entries.All(i=>(string)i.Header!="Redigera") && entries[entries.IndexOf(edit)-1].Header.ToString()=="Kopiera" &&
+            edit.InputGestureText=="Ctrl+Shift+E" && edit.Command.CanExecute(null),"Batch P07: menyplats och genväg");
+        foreach(bool restore in new[]{false,true}){
+            var inspect=OnWpfDialog("Redigera taggar",window=>{
+                Templated(window);
+                var editor=(MyLibrary.Shell.Dialogs.BatchEditWindow)window;
+                PumpUntil(()=>editor.LoadedFiles==100,"Batch P07: alla markerade filer");
+                if(restore)Check(window.WindowState==SW.WindowState.Maximized,"Batch P07: återställ maximering");
+                window.WindowState=restore?SW.WindowState.Normal:SW.WindowState.Maximized;
+                window.Close();
+            });
+            edit.Command.Execute(null);
+            inspect();
+        }
+        var checkFields=OnWpfDialog("Redigera taggar",window=>{
+            Templated(window);
+            var editor=(MyLibrary.Shell.Dialogs.BatchEditWindow)window;
+            PumpUntil(()=>editor.LoadedFiles==100,"Batch P08: fält inlästa");
+            var artist=WpfControl<SW.Controls.TextBox>(window,"Artist");
+            var actions=WpfControl<SW.Controls.ComboBox>(window,"Artist · Åtgärd");
+            Check(!artist.IsEnabled && !actions.IsEnabled && artist.Text=="" &&
+                Logical(window).OfType<SW.Controls.TextBlock>().Any(t=>t.Text=="<olika värden>" && t.Visibility==SW.Visibility.Visible),
+                "Batch P08: olika värden visas separat");
+            WpfCheck(window,"Artist",true);
+            Check(artist.IsEnabled && artist.IsKeyboardFocused && actions.Items.Count==4,"Batch P08: fokus och fyra åtgärder");
+            artist.Text="Ny artist";
+            actions.SelectedIndex=3;
+            Check(!artist.IsEnabled && artist.Text=="" && WpfControl<SW.Controls.ComboBox>(window,"BPM · Åtgärd").Items.Count==2,
+                "Batch P08: inaktivt vid rensning och två talåtgärder");
+            actions.SelectedIndex=0;
+            Check(artist.Text=="Ny artist","Batch P08: utkast bevaras vid byte av åtgärd");
+            WpfCheck(window,"Artist",false);
+            Check(!artist.IsEnabled && !actions.IsEnabled && actions.Opacity<1,"Batch P08: avmarkering dimmar åtgärden igen");
+            var search=WpfControl<SW.Controls.TextBox>(window,"Sök tagg…");
+            WpfCheck(window,"Energi",true);
+            WpfControl<SW.Controls.TextBox>(window,"Energi").Text="11";
+            var searchTime=System.Diagnostics.Stopwatch.StartNew();
+            search.Text="Genre";
+            window.UpdateLayout();
+            Console.WriteLine($"Batch P11: sökning i 100-filsurval på {searchTime.Elapsed.TotalMilliseconds:F2} ms");
+            Check(Logical(window).OfType<SW.Controls.TextBlock>().Any(t=>t.Text.Contains("Dolda val 1")) &&
+                !WpfControl<SW.Controls.Button>(window,"Skriv taggar").IsEnabled,"Batch P09: dolt ogiltigt val blockerar");
+            var add=OnWpfDialog("Ny tagg",prompt=>{
+                var name=WpfControl<SW.Controls.TextBox>(prompt,"Taggnamn");
+                var value=WpfControl<SW.Controls.TextBox>(prompt,"Värde");
+                WpfClick(prompt,"Lägg till");
+                name.Text="EnergyLevel";value.Text="Val";
+                WpfClick(prompt,"Lägg till");
+                Check(prompt.IsVisible,"Batch P09: tomt och reserverat namn");
+                name.Text="DJ Test";WpfClick(prompt,"Lägg till");
+            });
+            WpfClick(window,"+ Lägg till tagg");add();
+            Check(search.Text=="" && WpfControl<SW.Controls.TextBox>(window,"DJ Test · TXXX").IsEnabled,
+                "Batch P09: ny rad ikryssad");
+            search.Text="BPM";
+            WpfClick(window,"Återställ");
+            Check(!Logical(window).OfType<SW.Controls.CheckBox>().Any(c=>c.IsChecked==true) &&
+                !Logical(window).OfType<SW.Controls.TextBlock>().Any(t=>t.IsVisible && t.Text.Contains("DJ Test")),"Batch P09: återställ även dolda val");
+            window.Close();
+        });
+        var hashes=files.Select(Hash).ToArray();
+        edit.Command.Execute(null);
+        checkFields();
+        Check(files.Select(Hash).SequenceEqual(hashes),"Batch P09: Avbryt lämnar filer oförändrade");
         var menu=Field<SW.Controls.ContextMenu>(ws,"listMenu").Items.OfType<SW.Controls.MenuItem>().Single(item=>(string)item.Header=="Taggar och filnamn");
         var sub=menu.Items.OfType<SW.Controls.MenuItem>().ToList();
         Check(sub.Select(item=>(string)item.Header).SequenceEqual(["Döp om filer från taggar…","Läs taggar från filnamn…"]) && sub.All(item=>item.Command.CanExecute(null)),
             "Listans meny har undermenyn Taggar och filnamn med båda kommandona");
 
+        var writeTags=OnWpfDialog("Redigera taggar",window=>{
+            Templated(window);
+            PumpUntil(()=>((MyLibrary.Shell.Dialogs.BatchEditWindow)window).LoadedFiles==100,"Batch P10: 100 filer");
+            Check(!WpfControl<SW.Controls.Button>(window,"Skriv taggar").IsEnabled,"Batch P10: inget att skriva");
+            WpfCheck(window,"Genre",true);
+            WpfControl<SW.Controls.TextBox>(window,"Genre").Text="House";
+            WpfCheck(window,"LibraryNote · TXXX",true);
+            WpfControl<SW.Controls.ComboBox>(window,"LibraryNote · TXXX · Åtgärd").SelectedIndex=2;
+            WpfControl<SW.Controls.TextBox>(window,"LibraryNote · TXXX").Text=" Mix";
+            WpfControl<SW.Controls.TextBox>(window,"Sök tagg…").Text="Genre";
+            Check(Logical(window).OfType<SW.Controls.TextBlock>().Any(t=>t.Text.Contains("Ändras 100") && t.Text.Contains("Dolda val 1")),
+                "Batch P10: dolda val räknas");
+            WpfClick(window,"Skriv taggar");
+        });
+        ws.Execute(MyLibrary.Shell.Workspace.WorkspaceCommand.BatchEdit);
+        writeTags();Settle();
+        PumpUntil(()=>list.Rows.All(row=>(string)row["Genre"]=="House"),"Batch P10: publicerat index");
+        Check(list.SelectedRows.Length==100 && ws.History.Items(ws.History.Next(false)!.Id).Count==100 &&
+            files.All(p=>BatchTags.ReadOne(p).Values[new("LibraryNote","TXXX")].Text=="behåll Mix") &&
+            db.Query(Library.BuildQuery(dir,true,[],media:true)).Select("Genre='House'").Length==100,
+            "Batch P10: urval, egen tagg, sökning och gemensamt steg");
+        ws.Undo();Settle();
+        Check(files.All(p=>BatchTags.ReadOne(p).Values[new("LibraryNote","TXXX")].Text=="behåll"),"Batch P10: Ångra");
+        grid.SelectAll();
         string skiva=Path.Combine(dir,"Skiva");
         // Nr follows the visible order, so the expected names come from the rows as the list shows them.
         var renamed=list.Rows.Select((row,i)=>Path.Combine(skiva,$"{i+1:000} - {row["Artist"]} - {row["Titel"]}.mp3")).ToArray();
@@ -289,8 +566,8 @@ internal partial class Checks
             var preview=WpfControl<SW.Controls.DataGrid>(window,"Förhandsvisning av taggar");
             PumpUntil(()=>preview.Items.Count==100,"Förhandsvisningen har en rad per fil");
             var first=(System.Data.DataRowView)preview.Items[0]!;
-            Check(preview.Columns.Select(c=>(string)c.Header).SequenceEqual(["Fil","Spårnummer","Artist","Titel","Anmärkning"])
-                && (string)first["artist"]=="Artist 1 → Namn 1" && (string)first["spårnummer"]=="1","Förhandsvisningen visar en kolumn per fält och gammalt → nytt");
+            Check(preview.Columns.Select(c=>(string)c.Header).SequenceEqual(["Fil","Spårnummer","Artist","Titel","Status"])
+                && (string)first["Resultat"]=="Uppdateras" && (string)first["artist"]=="Artist 1 → Namn 1" && (string)first["spårnummer"]=="1","Förhandsvisningen visar en kolumn per fält och gammalt → nytt");
             var run=WpfControl<SW.Controls.Primitives.ButtonBase>(window,"Skriv taggar");
             var gap=WpfControl<SW.Controls.TextBox>(window,"Text efter Spårnummer");
             gap.Text="";
@@ -298,6 +575,8 @@ internal partial class Checks
                 "Mallfel inaktiverar Skriv taggar och visas vid redigeraren");
             gap.Text=" - ";
             PumpUntil(()=>run.IsEnabled,"Rättad mall aktiverar Skriv taggar");
+            WpfClick(window,"Konvertera mall");
+            PumpUntil(()=>run.IsEnabled && preview.Items.Count==100,"Regex från enkel mall kan användas direkt");
             WpfClick(window,"Skriv taggar");
         });
         clock.Restart();
@@ -309,6 +588,22 @@ internal partial class Checks
         PumpUntil(()=>list.Rows.Single(row=>(string)row["Sökväg"]==files[0])["Artist"].Equals("Namn 1"),"Listan visar de inlästa värdena");
         Check(files.Select((path,i)=>Tags(path)==($"Namn {i+1}",$"Rubrik {i+1}",(uint)(i+1))).All(ok=>ok) && files.Select(Audio).SequenceEqual(audioBefore) && list.SelectedRows.Length==100 && ws.Status=="Skrev taggar från filnamn i 100 filer. Ctrl+Z ångrar.",
             "Läs taggar från filnamn skriver tre fält i alla filer och lämnar Album och ljudet orörda");
+        var stamps=files.Select(File.GetLastWriteTimeUtc).ToArray();
+        foreach(bool mixed in new[]{false,true}){
+            dialog=OnWpfDialog("Läs taggar från filnamn",window=>{
+                var preview=WpfControl<SW.Controls.DataGrid>(window,"Förhandsvisning av taggar");
+                var run=WpfControl<SW.Controls.Primitives.ButtonBase>(window,"Skriv taggar");
+                if(mixed)WpfControl<SW.Controls.TextBox>(window,"Reguljärt uttryck").Text=@"^(?<spårnummer>0*1) - (?<artist>.+?) - (?<titel>.+)$";
+                PumpUntil(()=>run.IsEnabled && preview.Items.Count==100,"Skriv taggar är aktiv utan ändringar");
+                var status=preview.Items.Cast<DataRowView>().Select(r=>(string)r["Resultat"]).ToArray();
+                Check(status.Count(s=>s=="Taggarna stämmer")== (mixed?1:100)
+                    && status.Count(s=>s=="Hoppas över – ingen träff")== (mixed?99:0),"Status för oförändrade och omatchade filer");
+                WpfClick(window,"Skriv taggar");
+            });
+            ws.Execute(MyLibrary.Shell.Workspace.WorkspaceCommand.ImportFromName);
+            dialog();
+            Check(ws.Status=="Inga taggar ändrades." && stamps.SequenceEqual(files.Select(File.GetLastWriteTimeUtc)),"Ingen fil skrivs när taggarna stämmer");
+        }
         ws.Undo();
         Settle();
         Check(files.Select((path,i)=>Tags(path)==($"Artist {i+1}",$"Titel {i+1}",0u)).All(ok=>ok) && files.Select(Audio).SequenceEqual(audioBefore),"Ångra skriver tillbaka de gamla taggarna i alla filer, övriga taggar och ljudet är oförändrade");

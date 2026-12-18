@@ -1,0 +1,490 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Configuration>
+  <!-- Only display labels and known rule keys. Values, paths and SQL are always data. -->
+  <ViewDefinitions>
+    <View>
+      <Name>MyLibrary.Root.en.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Root.en</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Name</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Path</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Path</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Folder.en.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Folder.en</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>ID</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Parent ID</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Name</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Links</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Subfolders</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Id</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>ParentId</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Links</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Children</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Rule.en.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Rule.en</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Field</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Value</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Comparison</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Operator</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><ScriptBlock>switch ($_.Field) {
+              'Alla vanliga' { 'Common fields' }
+              'Filnamn' { 'File name' }
+              'Titel' { 'Title' }
+              'Albumartist' { 'Album artist' }
+              'Kommentar' { 'Comment' }
+              'År' { 'Year' }
+              'Spårnummer' { 'Track number' }
+              'Disknummer' { 'Disc number' }
+              'Kompositör' { 'Composer' }
+              'Energi' { 'Energy' }
+              'Sökväg' { 'Path' }
+              'Storlek' { 'Size' }
+              'Längd' { 'Duration' }
+              'Ändrad' { 'Modified' }
+              'Skapad' { 'Created' }
+              'Läsfel' { 'Read error' }
+              default { $_ }
+            }</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>Value</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>switch ($_.Mode) {
+              'Innehåller' { 'Contains' }
+              'Innehåller inte' { 'Does not contain' }
+              'Börjar med' { 'Starts with' }
+              'Är exakt' { 'Is exactly' }
+              'Större än' { 'Greater than' }
+              'Mindre än' { 'Less than' }
+              'Nyare än' { 'Newer than' }
+              'Äldre än' { 'Older than' }
+              default { $_ }
+            }</ScriptBlock></TableColumnItem>
+          <TableColumnItem><ScriptBlock>switch ($_.Join) {
+              'OCH' { 'And' }
+              'ELLER' { 'Or' }
+              'INTE' { 'Not' }
+              default { $_ }
+            }</ScriptBlock></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Query.en.List</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Query.en</TypeName></ViewSelectedBy>
+      <ListControl>
+        <ListEntries><ListEntry><ListItems>
+          <ListItem><Label>SQL</Label><PropertyName>Sql</PropertyName></ListItem>
+          <ListItem><Label>Parameters</Label><PropertyName>Parameters</PropertyName></ListItem>
+        </ListItems></ListEntry></ListEntries>
+      </ListControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Track.en.List</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Track.en</TypeName></ViewSelectedBy>
+      <ListControl>
+        <ListEntries><ListEntry><ListItems>
+          <ListItem><Label>File name</Label><PropertyName>Filnamn</PropertyName></ListItem>
+          <ListItem><Label>Artist</Label><PropertyName>Artist</PropertyName></ListItem>
+          <ListItem><Label>Title</Label><PropertyName>Titel</PropertyName></ListItem>
+          <ListItem><Label>Album</Label><PropertyName>Album</PropertyName></ListItem>
+          <ListItem><Label>Year</Label><PropertyName>År</PropertyName></ListItem>
+          <ListItem><Label>Genre</Label><PropertyName>Genre</PropertyName></ListItem>
+          <ListItem><Label>Comment</Label><PropertyName>Kommentar</PropertyName></ListItem>
+          <ListItem><Label>Album artist</Label><PropertyName>Albumartist</PropertyName></ListItem>
+          <ListItem><Label>Track number</Label><PropertyName>Spårnummer</PropertyName></ListItem>
+          <ListItem><Label>Disc number</Label><PropertyName>Disknummer</PropertyName></ListItem>
+          <ListItem><Label>Composer</Label><PropertyName>Kompositör</PropertyName></ListItem>
+          <ListItem><Label>BPM</Label><PropertyName>BPM</PropertyName></ListItem>
+          <ListItem><Label>Path</Label><PropertyName>Sökväg</PropertyName></ListItem>
+          <ListItem><Label>Read error</Label><PropertyName>Läsfel</PropertyName></ListItem>
+          <ListItem><Label>Key</Label><PropertyName>Key</PropertyName></ListItem>
+          <ListItem><Label>Energy</Label><PropertyName>Energi</PropertyName></ListItem>
+          <ListItem><Label>Size</Label><PropertyName>Storlek</PropertyName></ListItem>
+          <ListItem><Label>Duration</Label><PropertyName>Längd</PropertyName></ListItem>
+          <ListItem><Label>Created</Label><PropertyName>Skapad</PropertyName></ListItem>
+          <ListItem><Label>Modified</Label><PropertyName>Ändrad</PropertyName></ListItem>
+        </ListItems></ListEntry></ListEntries>
+      </ListControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Track.en.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Track.en</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Artist</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Title</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Album</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Year</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Genre</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Artist</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Titel</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Album</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>År</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Genre</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Tag.en.List</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Tag.en</TypeName></ViewSelectedBy>
+      <ListControl>
+        <ListEntries><ListEntry><ListItems>
+          <ListItem><Label>Path</Label><PropertyName>Path</PropertyName></ListItem>
+          <ListItem><Label>Field</Label><ScriptBlock>switch ($_.Field) {
+              'Alla vanliga' { 'Common fields' }
+              'Filnamn' { 'File name' }
+              'Titel' { 'Title' }
+              'Albumartist' { 'Album artist' }
+              'Kommentar' { 'Comment' }
+              'År' { 'Year' }
+              'Spårnummer' { 'Track number' }
+              'Disknummer' { 'Disc number' }
+              'Kompositör' { 'Composer' }
+              'Energi' { 'Energy' }
+              'Sökväg' { 'Path' }
+              'Storlek' { 'Size' }
+              'Längd' { 'Duration' }
+              'Ändrad' { 'Modified' }
+              'Skapad' { 'Created' }
+              'Läsfel' { 'Read error' }
+              default { $_ }
+            }</ScriptBlock></ListItem>
+          <ListItem><Label>Before</Label><PropertyName>Before</PropertyName></ListItem>
+          <ListItem><Label>After</Label><PropertyName>After</PropertyName></ListItem>
+          <ListItem><Label>Version</Label><PropertyName>Version</PropertyName></ListItem>
+        </ListItems></ListEntry></ListEntries>
+      </ListControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Root.es.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Root.es</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Nombre</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Ruta</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Path</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Folder.es.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Folder.es</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>ID</Label></TableColumnHeader>
+          <TableColumnHeader><Label>ID superior</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Nombre</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Enlaces</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Subcarpetas</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Id</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>ParentId</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Links</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Children</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Rule.es.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Rule.es</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Campo</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Valor</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Comparación</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Operador</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><ScriptBlock>switch ($_.Field) {
+              'Alla vanliga' { 'Campos habituales' }
+              'Filnamn' { 'Nombre de archivo' }
+              'Artist' { 'Artista' }
+              'Titel' { 'Título' }
+              'Album' { 'Álbum' }
+              'Albumartist' { 'Artista del álbum' }
+              'Kommentar' { 'Comentario' }
+              'År' { 'Año' }
+              'Genre' { 'Género' }
+              'Spårnummer' { 'Número de pista' }
+              'Disknummer' { 'Número de disco' }
+              'Kompositör' { 'Compositor' }
+              'Key' { 'Tonalidad' }
+              'Energi' { 'Energía' }
+              'Sökväg' { 'Ruta' }
+              'Storlek' { 'Tamaño' }
+              'Längd' { 'Duración' }
+              'Ändrad' { 'Modificado' }
+              'Skapad' { 'Creado' }
+              'Läsfel' { 'Error de lectura' }
+              default { $_ }
+            }</ScriptBlock></TableColumnItem>
+          <TableColumnItem><PropertyName>Value</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>switch ($_.Mode) {
+              'Innehåller' { 'Contiene' }
+              'Innehåller inte' { 'No contiene' }
+              'Börjar med' { 'Empieza por' }
+              'Är exakt' { 'Es exactamente' }
+              'Större än' { 'Mayor que' }
+              'Mindre än' { 'Menor que' }
+              'Nyare än' { 'Posterior a' }
+              'Äldre än' { 'Anterior a' }
+              default { $_ }
+            }</ScriptBlock></TableColumnItem>
+          <TableColumnItem><ScriptBlock>switch ($_.Join) {
+              'OCH' { 'Y' }
+              'ELLER' { 'O' }
+              'INTE' { 'No' }
+              default { $_ }
+            }</ScriptBlock></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Query.es.List</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Query.es</TypeName></ViewSelectedBy>
+      <ListControl>
+        <ListEntries><ListEntry><ListItems>
+          <ListItem><Label>SQL</Label><PropertyName>Sql</PropertyName></ListItem>
+          <ListItem><Label>Parámetros</Label><PropertyName>Parameters</PropertyName></ListItem>
+        </ListItems></ListEntry></ListEntries>
+      </ListControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Track.es.List</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Track.es</TypeName></ViewSelectedBy>
+      <ListControl>
+        <ListEntries><ListEntry><ListItems>
+          <ListItem><Label>Nombre de archivo</Label><PropertyName>Filnamn</PropertyName></ListItem>
+          <ListItem><Label>Artista</Label><PropertyName>Artist</PropertyName></ListItem>
+          <ListItem><Label>Título</Label><PropertyName>Titel</PropertyName></ListItem>
+          <ListItem><Label>Álbum</Label><PropertyName>Album</PropertyName></ListItem>
+          <ListItem><Label>Año</Label><PropertyName>År</PropertyName></ListItem>
+          <ListItem><Label>Género</Label><PropertyName>Genre</PropertyName></ListItem>
+          <ListItem><Label>Comentario</Label><PropertyName>Kommentar</PropertyName></ListItem>
+          <ListItem><Label>Artista del álbum</Label><PropertyName>Albumartist</PropertyName></ListItem>
+          <ListItem><Label>Número de pista</Label><PropertyName>Spårnummer</PropertyName></ListItem>
+          <ListItem><Label>Número de disco</Label><PropertyName>Disknummer</PropertyName></ListItem>
+          <ListItem><Label>Compositor</Label><PropertyName>Kompositör</PropertyName></ListItem>
+          <ListItem><Label>BPM</Label><PropertyName>BPM</PropertyName></ListItem>
+          <ListItem><Label>Ruta</Label><PropertyName>Sökväg</PropertyName></ListItem>
+          <ListItem><Label>Error de lectura</Label><PropertyName>Läsfel</PropertyName></ListItem>
+          <ListItem><Label>Tonalidad</Label><PropertyName>Key</PropertyName></ListItem>
+          <ListItem><Label>Energía</Label><PropertyName>Energi</PropertyName></ListItem>
+          <ListItem><Label>Tamaño</Label><PropertyName>Storlek</PropertyName></ListItem>
+          <ListItem><Label>Duración</Label><PropertyName>Längd</PropertyName></ListItem>
+          <ListItem><Label>Creado</Label><PropertyName>Skapad</PropertyName></ListItem>
+          <ListItem><Label>Modificado</Label><PropertyName>Ändrad</PropertyName></ListItem>
+        </ListItems></ListEntry></ListEntries>
+      </ListControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Track.es.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Track.es</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Artista</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Título</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Álbum</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Año</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Género</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Artist</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Titel</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Album</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>År</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Genre</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Tag.es.List</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Tag.es</TypeName></ViewSelectedBy>
+      <ListControl>
+        <ListEntries><ListEntry><ListItems>
+          <ListItem><Label>Ruta</Label><PropertyName>Path</PropertyName></ListItem>
+          <ListItem><Label>Campo</Label><ScriptBlock>switch ($_.Field) {
+              'Alla vanliga' { 'Campos habituales' }
+              'Filnamn' { 'Nombre de archivo' }
+              'Artist' { 'Artista' }
+              'Titel' { 'Título' }
+              'Album' { 'Álbum' }
+              'Albumartist' { 'Artista del álbum' }
+              'Kommentar' { 'Comentario' }
+              'År' { 'Año' }
+              'Genre' { 'Género' }
+              'Spårnummer' { 'Número de pista' }
+              'Disknummer' { 'Número de disco' }
+              'Kompositör' { 'Compositor' }
+              'Key' { 'Tonalidad' }
+              'Energi' { 'Energía' }
+              'Sökväg' { 'Ruta' }
+              'Storlek' { 'Tamaño' }
+              'Längd' { 'Duración' }
+              'Ändrad' { 'Modificado' }
+              'Skapad' { 'Creado' }
+              'Läsfel' { 'Error de lectura' }
+              default { $_ }
+            }</ScriptBlock></ListItem>
+          <ListItem><Label>Antes</Label><PropertyName>Before</PropertyName></ListItem>
+          <ListItem><Label>Después</Label><PropertyName>After</PropertyName></ListItem>
+          <ListItem><Label>Versión</Label><PropertyName>Version</PropertyName></ListItem>
+        </ListItems></ListEntry></ListEntries>
+      </ListControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Root.sv.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Root.sv</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Namn</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Sökväg</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Path</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Folder.sv.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Folder.sv</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>ID</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Överordnat ID</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Namn</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Länkar</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Undermappar</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Id</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>ParentId</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Name</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Links</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Children</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Rule.sv.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Rule.sv</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Fält</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Värde</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Jämförelse</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Villkor</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Field</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Value</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Mode</PropertyName></TableColumnItem>
+          <TableColumnItem><ScriptBlock>switch ($_.Join) {
+              'OCH' { 'Och' }
+              'ELLER' { 'Eller' }
+              'INTE' { 'Inte' }
+              default { $_ }
+            }</ScriptBlock></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Query.sv.List</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Query.sv</TypeName></ViewSelectedBy>
+      <ListControl>
+        <ListEntries><ListEntry><ListItems>
+          <ListItem><Label>SQL</Label><PropertyName>Sql</PropertyName></ListItem>
+          <ListItem><Label>Parametrar</Label><PropertyName>Parameters</PropertyName></ListItem>
+        </ListItems></ListEntry></ListEntries>
+      </ListControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Track.sv.List</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Track.sv</TypeName></ViewSelectedBy>
+      <ListControl>
+        <ListEntries><ListEntry><ListItems>
+          <ListItem><Label>Filnamn</Label><PropertyName>Filnamn</PropertyName></ListItem>
+          <ListItem><Label>Artist</Label><PropertyName>Artist</PropertyName></ListItem>
+          <ListItem><Label>Titel</Label><PropertyName>Titel</PropertyName></ListItem>
+          <ListItem><Label>Album</Label><PropertyName>Album</PropertyName></ListItem>
+          <ListItem><Label>År</Label><PropertyName>År</PropertyName></ListItem>
+          <ListItem><Label>Genre</Label><PropertyName>Genre</PropertyName></ListItem>
+          <ListItem><Label>Kommentar</Label><PropertyName>Kommentar</PropertyName></ListItem>
+          <ListItem><Label>Albumartist</Label><PropertyName>Albumartist</PropertyName></ListItem>
+          <ListItem><Label>Spårnummer</Label><PropertyName>Spårnummer</PropertyName></ListItem>
+          <ListItem><Label>Disknummer</Label><PropertyName>Disknummer</PropertyName></ListItem>
+          <ListItem><Label>Kompositör</Label><PropertyName>Kompositör</PropertyName></ListItem>
+          <ListItem><Label>BPM</Label><PropertyName>BPM</PropertyName></ListItem>
+          <ListItem><Label>Sökväg</Label><PropertyName>Sökväg</PropertyName></ListItem>
+          <ListItem><Label>Läsfel</Label><PropertyName>Läsfel</PropertyName></ListItem>
+          <ListItem><Label>Key</Label><PropertyName>Key</PropertyName></ListItem>
+          <ListItem><Label>Energi</Label><PropertyName>Energi</PropertyName></ListItem>
+          <ListItem><Label>Storlek</Label><PropertyName>Storlek</PropertyName></ListItem>
+          <ListItem><Label>Längd</Label><PropertyName>Längd</PropertyName></ListItem>
+          <ListItem><Label>Skapad</Label><PropertyName>Skapad</PropertyName></ListItem>
+          <ListItem><Label>Ändrad</Label><PropertyName>Ändrad</PropertyName></ListItem>
+        </ListItems></ListEntry></ListEntries>
+      </ListControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Track.sv.Table</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Track.sv</TypeName></ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Label>Artist</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Titel</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Album</Label></TableColumnHeader>
+          <TableColumnHeader><Label>År</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Genre</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries><TableRowEntry><TableColumnItems>
+          <TableColumnItem><PropertyName>Artist</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Titel</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Album</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>År</PropertyName></TableColumnItem>
+          <TableColumnItem><PropertyName>Genre</PropertyName></TableColumnItem>
+        </TableColumnItems></TableRowEntry></TableRowEntries>
+      </TableControl>
+    </View>
+    <View>
+      <Name>MyLibrary.Tag.sv.List</Name>
+      <ViewSelectedBy><TypeName>MyLibrary.Tag.sv</TypeName></ViewSelectedBy>
+      <ListControl>
+        <ListEntries><ListEntry><ListItems>
+          <ListItem><Label>Sökväg</Label><PropertyName>Path</PropertyName></ListItem>
+          <ListItem><Label>Fält</Label><PropertyName>Field</PropertyName></ListItem>
+          <ListItem><Label>Före</Label><PropertyName>Before</PropertyName></ListItem>
+          <ListItem><Label>Efter</Label><PropertyName>After</PropertyName></ListItem>
+          <ListItem><Label>Version</Label><PropertyName>Version</PropertyName></ListItem>
+        </ListItems></ListEntry></ListEntries>
+      </ListControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>

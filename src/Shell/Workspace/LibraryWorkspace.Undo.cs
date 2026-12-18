@@ -22,20 +22,20 @@ partial class LibraryWorkspace
         if(state.UndoDirectory.Length>0){
             if(Directory.Exists(state.UndoDirectory))folder=state.UndoDirectory;
             else{
-                historyNotice=$"Mappen för ångerhistoriken finns inte:\n{state.UndoDirectory}\n\nHistoriken sparas i stället i datamappen.";
+                historyNotice=UiText.Format("HistoryFolderMissing",state.UndoDirectory);
                 state.UndoDirectory="";
             }
         }
         history=new UndoHistory(Path.Combine(folder,UndoHistory.FileName)){Days=state.UndoDays,Megabytes=state.UndoMegabytes};
         try{history.ImportGenres(db);history.Prune();}
-        catch(Exception ex) when(ex is IOException or SqliteException){historyNotice=(historyNotice==null?"":historyNotice+"\n\n")+ex.Message;}
+        catch(Exception ex) when(ex is IOException or SqliteException){historyNotice=(historyNotice==null?"":historyNotice+"\n\n")+UiLabels.Diagnostic(ex.Message);}
         ReadUndo();
     }
 
     void ShowHistoryNotice()
     {
         if(historyNotice==null)return;
-        ShowMessage(historyNotice,"Ångerhistorik",icon:System.Windows.MessageBoxImage.Information);
+        ShowMessage(historyNotice,UiText.Current["UndoHistory"],icon:System.Windows.MessageBoxImage.Information);
         historyNotice=null;
     }
 
@@ -44,7 +44,7 @@ partial class LibraryWorkspace
     {
         if(items.Count==0)return;
         try{history.Record(kind,title,items);}
-        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or SqliteException){SetStatus("Ångerhistoriken kunde inte sparas. "+ex.Message);}
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or SqliteException){SetStatus(UiText.Current["CouldNotSaveUndoHistory"]+UiLabels.Diagnostic(ex.Message));}
         RefreshUndo();
     }
 
@@ -58,8 +58,24 @@ partial class LibraryWorkspace
 
     public bool CanUndo=>undoNext!=null && !writing && !renaming;
     public bool CanRedo=>redoNext!=null && !writing && !renaming;
-    public string UndoLabel=>undoNext is {} step ? $"Ångra: {step.Title} (Ctrl+Z)" : "Inget att ångra";
-    public string RedoLabel=>redoNext is {} step ? $"Gör om: {step.Title} (Ctrl+Y)" : "Inget att göra om";
+    // Persisted step titles are part of the existing history and must not be rewritten.
+    internal static string HistoryTitle(UndoStep step)
+    {
+        if(UiText.Current.CultureName=="sv-SE")return step.Title;
+        var action=step.Kind switch {
+            UndoItem.TagKind=>UiText.Current["HistoryTags"],
+            UndoItem.MoveKind=>UiText.Current[step.Title.StartsWith("Döpte om",StringComparison.Ordinal)?"HistoryRename":"HistoryMove"],
+            UndoItem.FolderKind=>UiText.Current["HistoryFolder"],
+            UndoItem.CopyKind=>UiText.Current["HistoryCopies"],
+            UndoItem.RecycleKind=>UiText.Current["HistoryRecycle"],
+            "genre"=>UiText.Current["HistoryGenres"],
+            _=>step.Title
+        };
+        return action+" · "+step.Created.ToString("g",UiText.DisplayCulture);
+    }
+
+    public string UndoLabel=>undoNext is {} step ? UiText.Format("UndoAction",HistoryTitle(step)) : UiText.Current["NothingToUndo"];
+    public string RedoLabel=>redoNext is {} step ? UiText.Format("RedoAction",HistoryTitle(step)) : UiText.Current["NothingToRedo"];
     public void Undo()=>RunStep(undoNext,null,false);
     public void Redo()=>RunStep(redoNext,null,true);
 
@@ -76,31 +92,41 @@ partial class LibraryWorkspace
     {
         if(step==null || writing || renaming || closing)return;
         CloseCellEditor();
-        string verb=redo?"Gör om":"Ångra";
+        string verb=redo?UiText.Current["Redo"]:UiText.Current["Undo"];
         UndoResult? result=null;
         writing=true;
         try{
             nint ownerHandle=OwnerHandle;
-            Dialogs.BusyDialog.Run(ownerHandle,state.Dark,$"{verb}: {step.Title}",async ()=>{
+            Dialogs.BusyDialog.Run(ownerHandle,state.Dark,$"{verb}: {HistoryTitle(step)}",async ()=>{
                 await Scan.Interrupt(true);
                 result=await RunSta(()=>history.Run(db,step.Id,only,redo,path=>RecycleBin.Send(path,ownerHandle)));
             });
         }
-        catch(Exception ex){ShowMessage($"{verb} avbröts. Ångerhistoriken kan visa fel läge för filer som hann ändras.\n\n{ex.Message}",verb);}
+        catch(Exception ex){ShowMessage(UiText.Format("HistoryInterrupted",verb,UiLabels.Diagnostic(ex.Message)),verb);}
         finally{writing=false;}
         if(result!=null){
             foreach(var (from,to) in result.Folders)RebaseFolder(from,to);
             foreach(var (from,to) in result.Files)RebaseMovedRow(from,to);
             foreach(var tag in result.Tags)
-                if(movedRows.TryGetValue(tag.NewPath,out var kept))kept[tag.Field]=redo?tag.After:tag.Before;
-            if(result.Folders.Count>0)BuildTree();
-            string message=$"{(redo?"Gjorde om":"Ångrade")}: {step.Title}";
-            SetStatus(result.Issues.Count==0 ? message : $"{message}. {result.Issues.Count:N0} filer kunde inte {(redo?"göras om":"ångras")}.");
-            if(result.Issues.Count>0 || result.Conflicts.Count>0)ShowIssues(verb,step.Title,result.Done,result.Issues,result.Conflicts);
+                if(tag.Memberships!=null)RefreshBatchRow(tag.NewPath);
+                else if(movedRows.TryGetValue(tag.NewPath,out var kept))kept[tag.Field]=redo?tag.After:tag.Before;
+            if(result.Folders.Count>0 || step.Kind==UndoItem.RecycleKind)BuildTree();
+            string message=$"{(redo?UiText.Current["Redid"]:UiText.Current["Undid"])}: {HistoryTitle(step)}";
+            SetStatus(result.Issues.Count==0 ? message : UiText.Format(redo?"RedoFailures":"UndoFailures",message,result.Issues.Count));
+            if(result.Issues.Count>0 || result.Conflicts.Count>0)ShowIssues(redo?"Gör om":"Ångra",step.Title,result.Done,result.Issues,result.Conflicts);
         }
         RefreshUndo();
         Schedule();
         if(!closing)Scan.Start(false);
+    }
+
+    void RefreshBatchRow(string path)
+    {
+        if(!movedRows.TryGetValue(path,out var kept))return;
+        var file=BatchTags.ReadOne(path);
+        if(file.Skip!=BatchSkip.None)return;
+        foreach(var (_,name) in MyLibrary.TagFileNames.TagFields.Tags)
+            if(kept.Table.Columns.Contains(name))kept[name]=file.Values.GetValueOrDefault(new(name))?.Text??"";
     }
 
     // Recycle Bin operations need a single-threaded apartment.
@@ -119,26 +145,31 @@ partial class LibraryWorkspace
         string? log=null;
         try{log=IssueLog.Write(DataFolder,action,destination,done,issues,conflicts);}
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){/* The summary is shown without a log. */}
-        string text=issues.Count>0?$"{issues.Count:N0} {(issues.Count==1?"fil":"filer")} kunde inte ändras.\n\n{issues[0].Source}\n{issues[0].Reason}":"";
+        string text=issues.Count switch {
+            0=>"",
+            1=>UiText.Format("ChangeFailure",issues[0].Source,UiLabels.TemplateMessage(issues[0].Reason)),
+            _=>UiText.Format("ChangeFailures",issues.Count,issues[0].Source,UiLabels.TemplateMessage(issues[0].Reason))
+        };
         if(conflicts is {Count:>0}){
             if(text.Length>0)text+="\n\n";
-            text+=$"Kopierade med nytt namn vid namnkrock: {conflicts.Count:N0}.\n{conflicts[0].Target}";
+            text+=UiText.Format("CopyConflicts",conflicts.Count,conflicts[0].Target).TrimStart();
         }
+        action=UiLabels.Label(action);
         if(log==null){ShowMessage(text,action);return;}
-        if(ShowMessage(text+$"\n\nDetaljer finns i loggen:\n{log}\n\nVill du öppna loggen i Anteckningar?",action,
+        if(ShowMessage(text+UiText.Format("LogPrompt",log),action,
             System.Windows.MessageBoxButton.YesNo,System.Windows.MessageBoxImage.Information)==System.Windows.MessageBoxResult.Yes)OpenLog(log);
     }
 
     internal void ClearHistory()
     {
-        if(!Confirm("Ta bort hela ångerhistoriken? Filerna ändras inte.","Töm historik"))return;
+        if(!Confirm(UiText.Current["ClearAllUndoHistoryFilesWillStayUnchange"],UiText.Current["ClearHistory"]))return;
         history.Clear();
         RefreshUndo();
     }
 
     internal void RemoveStep(UndoStep step)
     {
-        if(!Confirm($"Ta bort '{step.Title}' ur historiken? Filerna ändras inte.","Ta bort ur historiken"))return;
+        if(!Confirm(UiText.Format("RemoveHistoryStep",HistoryTitle(step)),UiText.Current["RemoveFromHistory"]))return;
         history.Remove(step.Id);
         RefreshUndo();
     }
@@ -167,20 +198,21 @@ partial class LibraryWorkspace
     async void RecycleFiles(string[] files)
     {
         if(files.Length==0 || writing || renaming || closing)return;
-        string question=files.Length==1 ? $"Flytta filen till papperskorgen?\n\n{files[0]}" : $"Flytta {files.Length:N0} filer till papperskorgen?";
-        if(state.ConfirmDelete && !Confirm(question,"Radera"))return;
+        string question=files.Length==1 ? UiText.Format("AskDeleteFile",files[0]) : UiText.Format("AskDeleteFiles",files.Length);
+        if(state.ConfirmDelete && !Confirm(question,UiText.Current["Delete"]))return;
         writing=true;
         try{
             var versions=files.Select(FileVersion.Read).ToArray();
+            var memberships=new string[files.Length];
             await Scan.Interrupt(true);
             var progress=Dialogs.RecycleProgress.Run(OwnerHandle,state.Dark,files,(index,ownerHandle)=>
-                db.RecycleFile(files[index],versions[index],path=>RecycleBin.Send(path,ownerHandle)));
+                memberships[index]=db.RecycleFile(files[index],versions[index],path=>RecycleBin.Send(path,ownerHandle)));
             var done=files.Take(progress.Completed).ToArray();
-            Record(UndoItem.RecycleKind,RecycleTitle(done),done.Select((path,index)=>UndoItem.Recycled(path,versions[index].Size)).ToArray());
-            if(done.Length>0)SetStatus($"Raderade {FileCount(done.Length)}. Ctrl+Z ångrar.");
-            if(progress.Error is {} error)ShowMessage($"{progress.Completed:N0} av {files.Length:N0} filer flyttades.\n{error.Message}","Radera");
+            Record(UndoItem.RecycleKind,RecycleTitle(done),done.Select((path,index)=>UndoItem.Recycled(path,versions[index].Size,memberships[index])).ToArray());
+            if(done.Length>0)SetStatus(UiText.Format("DeletedCount",FileCount(done.Length)));
+            if(progress.Error is {} error)ShowMessage(UiText.Format("MoveFailure",progress.Completed,files.Length,UiLabels.Diagnostic(error.Message)),UiText.Current["Delete"]);
         }
-        catch(Exception ex){ShowMessage(ex.Message,"Radera");}
+        catch(Exception ex){ShowMessage(UiLabels.Diagnostic(ex.Message),UiText.Current["Delete"]);}
         finally{
             writing=false;
             Schedule();

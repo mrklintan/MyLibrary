@@ -1,4 +1,4 @@
-﻿using SW = System.Windows;
+using SW = System.Windows;
 using MyLibrary.Data;
 using MyLibrary.Scanning;
 using MyLibrary.Search;
@@ -125,6 +125,9 @@ internal partial class Checks
     [STAThread]
     static int Main(string[] args)
     {
+        MyLibrary.Shell.Theme.DisabledControls.Register();
+        if(args is ["--wpf-dock",var directory,var language])
+            return CheckDockStartup(directory,language);
         if(args is ["--wpf-shell",var fixture,var sample])
         {
             try { CheckWpfShell(fixture,sample);return 0; }
@@ -141,6 +144,7 @@ internal partial class Checks
             return 2;
         }
         bool Run(string group) => all || args.Contains(group);
+        MyLibrary.Shell.UiText.Current.Apply("sv");
         // Checks pumps multiple independent windows with the WPF dispatcher instead of a long-lived Application.Run loop.
         SynchronizationContext.SetSynchronizationContext(new SW.Threading.DispatcherSynchronizationContext());
         var temp = Directory.CreateTempSubdirectory("MyLibrary-check-").FullName;
@@ -172,10 +176,12 @@ internal partial class Checks
             File.WriteAllBytes(aif,pcm);
             foreach (var p in new[] { mp3, aif }) { using var f = TagLib.File.Create(p); var t = f.GetTag(TagLib.TagTypes.Id3v2, true); t.Performers = ["Alice feat. Bob"]; t.Title = "Sommarnatt"; t.Album = "Skiva"; t.Year = 2026; t.Comment = "Kväll";
                 var id3=(TagLib.Id3v2.Tag)t;
+                id3.Track=2;id3.TrackCount=12;id3.Disc=2;id3.DiscCount=3;
                 id3.SetTextFrame("TKEY","08A");
                 TagLib.Id3v2.UserTextInformationFrame.Get(id3,"ENERGYLEVEL",true).Text=["6"];
                 TagLib.Id3v2.UserTextInformationFrame.Get(id3,"LibraryNote",true).Text=["behåll"];
                 f.Save(); }
+            if (Run("tags")) CheckBatchTags(temp,mp3,aif);
             if (Run("main")) CheckSettingsFile(temp);
             if (Run("main") || Run("navigation")) RunWpfShellChecks(temp,mp3);
             if (Run("djset")) CheckDjSet(temp,mp3);
@@ -196,11 +202,21 @@ internal partial class Checks
                     && Equals(media.Select("Filnamn='Bravo.aif'")[0]["Längd"],2L)
                     && Equals(media.Select("Filnamn='Alpha.mp3'")[0]["Storlek"],new FileInfo(mp3).Length),"Avläst speltid och byte som numeriska värden");
                 // Recreate the schema of a previously indexed library without touching file timestamps.
-                using(var c=db.Open())Library.Exec(c,"DROP TRIGGER remember_missing_track; ALTER TABLE songs DROP COLUMN musical_key; ALTER TABLE songs DROP COLUMN energy; ALTER TABLE songs DROP COLUMN duration;");
+                using(var c=db.Open())Library.Exec(c,"DROP TRIGGER remember_missing_track; ALTER TABLE songs DROP COLUMN musical_key; ALTER TABLE songs DROP COLUMN energy; ALTER TABLE songs DROP COLUMN duration; ALTER TABLE songs DROP COLUMN disc; ALTER TABLE songs DROP COLUMN track_count; ALTER TABLE songs DROP COLUMN disc_count;");
                 Check(db.Query(root,true,[]).Rows.Count==2,"Äldre index kan sökas före migrering");
                 db.Init();db.Init();
                 Check(scanner.Run(root,default).Changed==2 && scanner.Run(root,default).Changed==0,"Befintliga filer indexeras om en gång för DJ-taggar");
                 Check(db.Query(root,true,[new("Key","Är exakt","08A","OCH"),new("Energi","Är exakt","6","OCH")]).Rows.Count==2,"Båda filformatens DJ-taggar är sökbara");
+            }
+            if(Run("tags")){
+                Check(db.Query(root,true,[new("Disknummer","Större än","1","OCH")]).Rows.Count==2,"Disknummer sökbart");
+                foreach(var path in new[]{mp3,aif}){
+                    db.SetIndexedTags(path,[("Spårnummer","01","2"),("Disknummer","1","2")]);
+                    db.SetIndexedTag(path,"Disknummer","2");
+                    using var audio=TagLib.File.Create(path);
+                    var tag=audio.GetTag(TagLib.TagTypes.Id3v2,false);
+                    Check(tag.Track==1 && tag.TrackCount==12 && tag.Disc==2 && tag.DiscCount==3,"Spår och disk bevarar totalantal i "+path);
+                }
             }
             if (Run("views")) {
                 Check(!Library.CanFindDuplicates([]) && !Library.CanFindDuplicates(["Artist"]) && !Library.CanFindDuplicates(["Artist","Artist"])
@@ -214,7 +230,7 @@ internal partial class Checks
                 var views=new Library(Path.Combine(temp,"test.sqlite")).Views();
                 Check(views.Single(v=>v.Id==scoped) is { Name:"Mitt urval" } saved && saved.Dirs.SequenceEqual([child])
                     && views.Single(v=>v.Id==second).Name.EndsWith("(2)") && db.Query(Library.BuildQuery("",true,[],viewId:second)).Rows.Count==0,"Sparat mappurval, tom träfflista, unika namn och beständigt namnbyte");
-                foreach(var dateField in new[]{"Skapandedatum","Ändringsdatum"})db.SaveDuplicates([dateField]);
+                foreach(var dateField in new[]{"Skapandedatum","Ändringsdatum","Längd","Mappsökväg","Läsfel"})db.SaveDuplicates([dateField]);
             }
             if (Run("pause")) {
                 using(var cancel=new CancellationTokenSource()){
@@ -346,6 +362,9 @@ internal partial class Checks
                 Check(rootsDb.DuplicateGroup(allGroups,1).Count==4 && rootsDb.DuplicateGroup(rootGroups,1).Count==2
                     && rootsDb.DuplicateGroup(rootsDb.SaveDuplicates(["Filstorlek"],inner),1).Count==0,
                     "Biblioteksval före gruppering med överlappande rötter");
+                var visibleRoots=rootsDb.Query(Library.BuildQuery("",true,[],hiddenRoots:[root]));
+                Check(visibleRoots.Rows.Count==2 && rootsDb.Query(Library.BuildQuery("",true,[],viewId:allGroups,hiddenRoots:[root])).Rows.Count==4,
+                    "Dold rot lämnar överlappande bibliotek och virtuella resultat orörda");
                 var extra=new[]{"one.mp3","two.mp3"}.Select(n=>Path.Combine(similar,n)).ToArray();
                 foreach(string file in extra){File.Copy(renamed,file);using var stream=new FileStream(file,FileMode.Append);stream.WriteByte(0);}
                 new Scanner(rootsDb).Run(similar,default);
@@ -356,9 +375,25 @@ internal partial class Checks
                 try{rootsDb.RecycleDuplicate(rootGroups,1,candidate,_=>throw new OperationCanceledException());}catch(OperationCanceledException){}
                 Check(rootsDb.DuplicateGroup(rootGroups,1).Count==2 && File.Exists(innerFile),"Avbruten städning återställer indexet");
                 var recycleMethod=typeof(LibraryWorkspace).Assembly.GetType("MyLibrary.App.RecycleBin")!.GetMethod("Send",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic)!;
-                rootsDb.RecycleDuplicate(rootGroups,1,candidate,p=>recycleMethod.Invoke(null,[p,(nint)0]));
+                rootsDb.SaveReviewMarks(rootGroups,[candidate.Path]);
+                var memberships=rootsDb.RecycleDuplicate(rootGroups,1,candidate,p=>recycleMethod.Invoke(null,[p,(nint)0]));
                 Check(!File.Exists(candidate.Path) && File.Exists(innerFile) && File.Exists(renamed) && rootsDb.DuplicateGroup(rootGroups,1).Count==0
                     && rootsDb.DuplicateGroup(allGroups,1).Count==3,"Windows tar emot testkopian och bara den färdigstädade gruppen försvinner");
+                var deleted=MyLibrary.Undo.UndoItem.Recycled(candidate.Path,candidate.Size,memberships);
+                var undoPath=Path.Combine(temp,"duplicate-undo.sqlite");
+                new UndoHistory(undoPath).Record(UndoItem.RecycleKind,"Radera",[deleted]);
+                void RevertDeletion(bool redo){
+                    var log=new UndoHistory(undoPath);
+                    Check(log.Run(rootsDb,log.Next(redo)!.Id,null,redo,p=>recycleMethod.Invoke(null,[p,(nint)0])).Done==1,
+                        redo?"Gör om radering av dublett":"Ångra radering från sparad historik");
+                }
+                RevertDeletion(false);
+                Check(rootsDb.ReviewMarks(rootGroups).Contains(candidate.Path) && rootsDb.DuplicateGroup(rootGroups,1).Count==2 && rootsDb.DuplicateGroup(allGroups,1).Count==4,
+                    "Ångra återställer länkar i båda dublettresultaten");
+                var newer=rootsDb.SaveDuplicates(["Filstorlek"]);
+                RevertDeletion(true);
+                RevertDeletion(false);
+                Check(rootsDb.DuplicateGroup(newer,1).Count==4,"Upprepad ångring återställer även nya dublettresultat");
                 rootsDb.RemoveView(rootGroups);
                 Check(rootsDb.Views().All(v=>v.Id!=rootGroups) && File.Exists(renamed),"Ta bort en virtuell mapp");
                 new Scanner(rootsDb).Run(root,default);
@@ -369,7 +404,8 @@ internal partial class Checks
                     && rootsDb.Query(root,false,[]).Rows.Count==0 && rootsDb.Query(inner,false,[]).Rows.Count==1
                     && rootsDb.Query(similar,false,[]).Rows.Count==1,"Överlappande rot och snarlik grannmapp bevaras");
                 Check(File.Exists(renamed) && File.Exists(innerFile) && File.Exists(siblingFile),"Alla originalfiler ligger kvar");
-                // Keep the existing UI fixture's folder scope independent of the overlap check.
+                // Keep the existing UI fixture's folder scope independent of the overlap and undo checks.
+                File.Delete(candidate.Path);
                 File.Delete(innerFile);
             }
             if (!Run("main")) { CheckNoPopups("efter körningen"); return 0; }

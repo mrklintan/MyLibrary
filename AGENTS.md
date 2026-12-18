@@ -23,7 +23,7 @@ För kodändring, kodgranskning och UX-granskning kräver projektet `better-csha
 
 ## Projektgränser
 
-Svensk WPF-app i `src/Shell`. `src/Core` äger skanning, sökning och SQLite. MyLibrary skickar mappen till QuickPlay. Mottagning, uppspelning i QuickPlay och dess fönster hör till spelarens eget projekt (`C:\Git\QuickPlay` på denna dator). Den interna spelaren finns i MyLibrary.
+WPF-app med engelska som standard samt spanska och svenska i `src/Shell`. `src/Core` äger skanning, sökning och SQLite. MyLibrary skickar mappen till QuickPlay. Mottagning, uppspelning i QuickPlay och dess fönster hör till spelarens eget projekt (`C:\Git\QuickPlay` på denna dator). Den interna spelaren finns i MyLibrary.
 
 Sök i källor. Hoppa över `bin`, `obj`, `debug`, `Release`, genererad HTML och den arkiverade WPF-planen vid vanligt arbete. Använd temporära testdata. Kör appen för prov med `--data-directory` mot en separat testmapp.
 
@@ -40,4 +40,4 @@ Sök i källor. Hoppa över `bin`, `obj`, `debug`, `Release`, genererad HTML och
 
 ## Håll vägarna aktuella
 
-Uppdatera berörd rad i kodkartan när filer eller anropskedjor ändras. Vid ändrat UI-beteende uppdateras handboken. Redigera aldrig genererad `Doc/Handbok.html` direkt. Vid nya testgrupper, håll testskillen och debugskriptets filval i synk. För rena dokumentändringar räcker kontroll av länkar, kommandon och källhänvisningar.
+Uppdatera berörd rad i kodkartan när filer eller anropskedjor ändras. Vid ändrat UI-beteende uppdateras handboken. Uppdatera språkens källor under `Doc/Handbok` och bygg `Doc/handbook_en.html`, `Doc/Manual_es.html` och `Doc/Handbok_sv.html` genom handboksskillen. Redigera aldrig genererad HTML direkt. Vid nya testgrupper, håll testskillen och debugskriptets filval i synk. För rena dokumentändringar räcker kontroll av länkar, kommandon och källhänvisningar.

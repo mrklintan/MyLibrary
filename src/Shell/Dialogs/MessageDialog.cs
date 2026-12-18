@@ -26,7 +26,7 @@ internal sealed class MessageDialog : Ui.FluentWindow
     MessageDialog(Request request)
     {
         Title=request.Caption;
-        Width=460;MinHeight=0;MaxHeight=SW.SystemParameters.WorkArea.Height;SizeToContent=SW.SizeToContent.Height;ResizeMode=SW.ResizeMode.NoResize;
+        Width=460;MinHeight=180;MaxHeight=SW.SystemParameters.WorkArea.Height;SizeToContent=SW.SizeToContent.Height;
         var choices=request.Buttons switch {
             SW.MessageBoxButton.OKCancel=>new[]{SW.MessageBoxResult.OK,SW.MessageBoxResult.Cancel},
             SW.MessageBoxButton.YesNo=>[SW.MessageBoxResult.Yes,SW.MessageBoxResult.No],
@@ -53,11 +53,14 @@ internal sealed class MessageDialog : Ui.FluentWindow
         // A long text, such as a list of paths, scrolls so the buttons stay on screen.
         body.Children.Add(new Controls.ScrollViewer{Content=message,VerticalScrollBarVisibility=Controls.ScrollBarVisibility.Auto,Focusable=false});
         DialogFrame.Compose(this,body,true,buttons);
-        Loaded+=(_,_)=>buttons.First(button=>button.IsDefault).Focus();
+        Loaded+=(_,_)=>{
+            MaxHeight=double.PositiveInfinity;
+            buttons.First(button=>button.IsDefault).Focus();
+        };
     }
 
     static string Label(SW.MessageBoxResult choice)=>choice switch {
-        SW.MessageBoxResult.Yes=>"Ja",SW.MessageBoxResult.No=>"Nej",SW.MessageBoxResult.Cancel=>"Avbryt",_=>"OK"
+        SW.MessageBoxResult.Yes=>UiText.Current["Yes"],SW.MessageBoxResult.No=>UiText.Current["No"],SW.MessageBoxResult.Cancel=>UiText.Current["Cancel"],_=>"OK"
     };
 
     static Ui.SymbolRegular? Symbol(SW.MessageBoxImage icon)=>icon switch {

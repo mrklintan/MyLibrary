@@ -85,6 +85,11 @@ internal partial class Checks
         var owner=new SW.Interop.WindowInteropHelper(window).Handle;
         Action Surface(string title,string name,Action<SW.Window>? step=null,Action? finish=null)=>OnWpfDialog(title,dialog=>{
             CheckDarkTitle(dialog,dark,title);
+            var bar=WpfControl<Wpf.Ui.Controls.TitleBar>(dialog);
+            Check(dialog.ResizeMode is SW.ResizeMode.CanResize or SW.ResizeMode.CanResizeWithGrip &&
+                bar.ShowMaximize && WpfVisuals<SW.Controls.Primitives.ButtonBase>(bar)
+                    .Any(b=>b.Name=="PART_MaximizeButton" && b.IsVisible && b.IsEnabled),
+                $"{title} har en synlig och aktiverad maximeringsknapp");
             step?.Invoke(dialog);
             if(finish==null)CheckButtonLabels(dialog,title);
             CaptureDialog(dialog,$"{name}-{theme}");

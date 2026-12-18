@@ -146,7 +146,7 @@ partial class LibraryWorkspace
         string? draft = editDraft;
         cellInput = input;
         input.Text = draft ?? before;
-        SW.Automation.AutomationProperties.SetName(input,field);
+        SW.Automation.AutomationProperties.SetName(input,UiLabels.Label(field));
         input.Dispatcher.BeginInvoke(()=>{
             if (cellInput != input) return;
             input.Focus();
@@ -207,11 +207,11 @@ partial class LibraryWorkspace
                 pendingEditor = StringComparer.OrdinalIgnoreCase.Equals(path,next.Path) ? next with { Path=restorePath } : next;
             pendingText=null;
             restoreField = field;
-            SetStatus($"Sparade {field}. Ctrl+Z ångrar.");
+            SetStatus(UiText.Format("CellSaved",UiLabels.Label(field)));
         }
         catch (Exception ex)
         {
-            ShowMessage(ex.Message,"Redigera cell");
+            ShowMessage(UiLabels.Diagnostic(ex.Message),UiText.Current["EditCell"]);
             if (next!=null && generation==folderGeneration) { pendingEditor=new(path,field); pendingText=value; }
         }
         finally { writing = false; revision++; refresh.Stop(); await LoadRows(); }

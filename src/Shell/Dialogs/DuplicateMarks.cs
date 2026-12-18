@@ -46,10 +46,15 @@ internal sealed class DuplicateMarks(IEnumerable<string> initial)
         var words=Engine.Normalize(rest).Split(' ',StringSplitOptions.RemoveEmptyEntries);
         var result=new List<string>();
         foreach(DataRow row in rows.Rows){
-            var value=common?string.Join(" ",new[]{row["Filnamn"],row["Artist"],row["Titel"],row["Album"]}):row[field].ToString()!;
+            string Display(string key)=>row[key] switch {
+                long number=>Tracks.MediaColumns.Format(key,number),
+                string error when key=="Läsfel"=>UiLabels.Label(error),
+                _=>row[key].ToString()!
+            };
+            var value=common?string.Join(" ",new[]{row["Filnamn"],row["Artist"],row["Titel"],row["Album"]}):Display(field);
             if(phrases.Count>0){
                 string[] fields=common?["Filnamn","Artist","Titel","Album"]:[field];
-                if(!phrases.All(p=>fields.Any(f=>Engine.HasPhrase(row[f].ToString(),p))))continue;
+                if(!phrases.All(p=>fields.Any(f=>Engine.HasPhrase(Display(f),p))))continue;
             }
             bool match;
             if(expression!=null)match=expression.IsMatch(value);

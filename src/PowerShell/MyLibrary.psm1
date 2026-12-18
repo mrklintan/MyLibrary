@@ -1,4 +1,49 @@
-﻿function New-MyLibraryRule {
+﻿$script:Messages=Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'Messages.psd1')
+$script:AppSettings=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\settings.json'
+
+function Get-LibraryLanguage {
+    param([string]$Database)
+    $path=$script:AppSettings
+    if($Database){
+        $resolved=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Database)
+        $path=[IO.Path]::Combine([IO.Path]::GetDirectoryName($resolved),'settings.json')
+    }
+    try {
+        try { $json=[IO.File]::ReadAllText($path) }
+        catch [IO.FileNotFoundException],[IO.DirectoryNotFoundException] {
+            if($path -eq $script:AppSettings){return 'en'}
+            $json=[IO.File]::ReadAllText($script:AppSettings)
+        }
+        $code=(ConvertFrom-Json -InputObject $json -ErrorAction Stop).UiLanguage
+        if($code -is [string] -and $code -cin 'es','sv'){return $code}
+    } catch { } # Missing, unreadable or malformed settings must not prevent a command.
+    return 'en'
+}
+
+function Get-LibraryError {
+    param([string]$Message,[string]$Language)
+    if($Language -eq 'sv'){return $Message}
+    # SearchApi uses Swedish stderr. Match entire templates and keep names and paths verbatim.
+    foreach($key in $script:Messages.Keys){
+        if($key -eq 'Labels' -or $key -eq 'ApiError'){continue}
+        $original=$script:Messages[$key].sv
+        if($Message -ceq $original){return $script:Messages[$key][$Language]}
+        $slot=$original.IndexOf('{0}')
+        if($slot -lt 0){continue}
+        $end=$original.Substring($slot+3)
+        if($Message.Length -lt $slot+$end.Length -or
+            !$Message.StartsWith($original.Substring(0,$slot),[StringComparison]::Ordinal) -or
+            !$Message.EndsWith($end,[StringComparison]::Ordinal)){continue}
+        $value=$Message.Substring($slot,$Message.Length-$slot-$end.Length)
+        if($key -in 'InvalidValue','InvalidMode' -and $script:Messages.Labels.ContainsKey($value)){
+            $value=$script:Messages.Labels[$value][$Language]
+        }
+        return $script:Messages[$key][$Language] -f $value
+    }
+    return $script:Messages.ApiError[$Language] -f $Message
+}
+
+function New-MyLibraryRule {
     <#
     .SYNOPSIS
     Skapar ett steg för avancerad sökning. Join kombinerar steget med föregående uttryck.
@@ -16,12 +61,13 @@
     [CmdletBinding()]
     param(
         [Parameter(Mandatory,Position=0)]
-        [ValidateSet('Alla vanliga','Filnamn','Artist','Titel','Album','Albumartist','Kommentar','År','Genre','Spårnummer','Kompositör','BPM','Key','Energi','Sökväg','Storlek','Längd','Ändrad','Skapad','Läsfel')]
+        [ValidateSet('Alla vanliga','Filnamn','Artist','Titel','Album','Albumartist','Kommentar','År','Genre','Spårnummer','Disknummer','Kompositör','BPM','Key','Energi','Sökväg','Storlek','Längd','Ändrad','Skapad','Läsfel')]
         [string]$Field,
         [Parameter(Mandatory,Position=1)][AllowNull()][AllowEmptyString()][string]$Value,
         [ValidateSet('Innehåller','Innehåller inte','Börjar med','Är exakt','Större än','Mindre än','Nyare än','Äldre än')][string]$Mode='Innehåller',
         [ValidateSet('OCH','ELLER','INTE')][string]$Join='OCH'
     )
+    $language=Get-LibraryLanguage
     # Match the canonical labels even for case-insensitive PowerShell input.
     $labels=$MyInvocation.MyCommand.Parameters
     $canonical=@{}
@@ -35,21 +81,23 @@
     # PowerShell removes the quotes in both '' and "" before binding the argument.
     if([string]::IsNullOrEmpty($Value)){
         if($canonical.Field -eq 'Alla vanliga' -or $canonical.Mode -notin 'Innehåller','Innehåller inte','Är exakt'){
-            throw 'Välj ett enskilt fält och Innehåller, Innehåller inte eller Är exakt för ett tomt värde.'
+            throw $script:Messages.EmptyRule[$language]
         }
         $Value='TOM'
     } elseif([string]::IsNullOrWhiteSpace($Value)){
-        throw 'Ange ett sökvärde eller använd TOM för ett tomt fält.'
+        throw $script:Messages.MissingValue[$language]
     }
-    [pscustomobject]@{Field=$canonical.Field;Value=$Value.Trim();Mode=$canonical.Mode;Join=$canonical.Join}
+    $result=[pscustomobject]@{Field=$canonical.Field;Value=$Value.Trim();Mode=$canonical.Mode;Join=$canonical.Join}
+    $result.PSObject.TypeNames.Insert(0,"MyLibrary.Rule.$language")
+    $result
 }
 
 function Invoke-LibrarySearch {
-    param($Action,$Text,$Rule,$Folder,$NoRecurse,$Database,$Library,[hashtable]$Options=@{})
+    param($Action,$Text,$Rule,$Folder,$NoRecurse,$Database,$Library,[hashtable]$Options=@{},$Language=(Get-LibraryLanguage $Database))
     $root=Split-Path -Parent $PSScriptRoot
     $exe=Join-Path $root 'MyLibrary.exe'
     if (!(Test-Path -LiteralPath $exe)) { $exe=Join-Path $root '..\Release\MyLibrary.exe' }
-    if (!(Test-Path -LiteralPath $exe)) { throw 'MyLibrary.exe saknas. Använd modulen från releasemappen.' }
+    if (!(Test-Path -LiteralPath $exe)) { throw $script:Messages.MissingExe[$Language] }
     if ($Folder) { $Folder=[IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Folder))
         if ($Folder.Length -gt [IO.Path]::GetPathRoot($Folder).Length) { $Folder=$Folder.TrimEnd('\','/') }
     }
@@ -73,9 +121,22 @@ function Invoke-LibrarySearch {
         $bytes=[Text.Encoding]::UTF8.GetBytes($json)
         $process.StandardInput.BaseStream.Write($bytes,0,$bytes.Length)
         $process.StandardInput.BaseStream.Close()
-        while ($null -ne ($line=$process.StandardOutput.ReadLine())) { ConvertFrom-Json -InputObject $line }
+        # Select a display view once per request. Keep the properties used by JSON and pipelines intact.
+        $view=switch($Action){
+            'Build' {'Query'}
+            'Find' {'Track'}
+            'Roots' {'Root'}
+            'SetTag' {'Tag'}
+            'CollectionList' {'Folder'}
+            'CollectionCreate' {'Folder'}
+        }
+        while ($null -ne ($line=$process.StandardOutput.ReadLine())) {
+            $result=ConvertFrom-Json -InputObject $line
+            if($view){$result.PSObject.TypeNames.Insert(0,"MyLibrary.$view.$Language")}
+            $result
+        }
         $process.WaitForExit()
-        if ($process.ExitCode -ne 0) { throw $errors.GetAwaiter().GetResult() }
+        if ($process.ExitCode -ne 0) { throw (Get-LibraryError ($errors.GetAwaiter().GetResult().TrimEnd([char[]]"`r`n")) $Language) }
     } finally { $process.Dispose() }
 }
 
@@ -118,8 +179,9 @@ function Get-MyLibraryRoot {
 function Remove-MyLibraryRoot {
     [CmdletBinding(SupportsShouldProcess,ConfirmImpact='High')]
     param([Parameter(Mandatory)][string]$Library,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
-    if($PSCmdlet.ShouldProcess($Library,'Avregistrera bibliotek och rensa dess indexposter')){
-        Invoke-LibrarySearch RemoveRoot '' @() '' $false $Database $Library
+    $language=Get-LibraryLanguage $Database
+    if($PSCmdlet.ShouldProcess($Library,$script:Messages.RemoveRoot[$language])){
+        Invoke-LibrarySearch RemoveRoot '' @() '' $false $Database $Library -Language $language
     }
 }
 function Get-MyLibraryVirtualFolder {
@@ -145,15 +207,16 @@ function Move-MyLibraryVirtualFolder {
 function Remove-MyLibraryVirtualFolder {
     [CmdletBinding(SupportsShouldProcess)]
     param([Parameter(Mandatory)][long]$Id,[switch]$Recurse,[switch]$Force,[string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite'))
-    $node=Get-MyLibraryVirtualFolder -Database $Database | Where-Object Id -eq $Id
-    if(!$node){throw 'Biblioteket eller mappen finns inte.'}
-    if($node.Children -gt 0 -and !$Recurse){throw 'Mappen har undermappar. Ange -Recurse för att ta bort hela underträdet.'}
-    if(!$PSCmdlet.ShouldProcess($node.Name,'Ta bort ur biblioteksträdet')){return}
+    $language=Get-LibraryLanguage $Database
+    $node=Invoke-LibrarySearch CollectionList '' @() '' $false $Database -Language $language | Where-Object Id -eq $Id
+    if(!$node){throw $script:Messages.MissingFolder[$language]}
+    if($node.Children -gt 0 -and !$Recurse){throw $script:Messages.RecurseRequired[$language]}
+    if(!$PSCmdlet.ShouldProcess($node.Name,$script:Messages.RemoveFolder[$language])){return}
     if(!$Force -and ($node.Children -or $node.Links)){
-        $question=if($node.Children){'Ta bort alla undermappar och deras fillänkar?'}else{'Ta bort mappen och dess fillänkar?'}
+        $question=if($node.Children){$script:Messages.ConfirmChildren[$language]}else{$script:Messages.ConfirmLinks[$language]}
         if(!$PSCmdlet.ShouldContinue($question,$node.Name)){return}
     }
-    Invoke-LibrarySearch CollectionRemove '' @() '' $false $Database '' @{Node=$Id;AllowLinks=[bool]($Force -or $node.Links -or $node.Children);AllowChildren=[bool]($Recurse -and ($node.Children -or $Force))}
+    Invoke-LibrarySearch CollectionRemove '' @() '' $false $Database '' @{Node=$Id;AllowLinks=[bool]($Force -or $node.Links -or $node.Children);AllowChildren=[bool]($Recurse -and ($node.Children -or $Force))} -Language $language
 }
 function Add-MyLibraryVirtualTrack {
     [CmdletBinding()]
@@ -171,17 +234,21 @@ function Set-MyLibraryTag {
     [CmdletBinding(SupportsShouldProcess)]
     param(
         [Parameter(Mandatory,ValueFromPipelineByPropertyName)][Alias('Sökväg','FullName')][string[]]$Path,
-        [Parameter(Mandatory)][ValidateSet('Artist','Titel','Album','Albumartist','Kommentar','År','Genre','Spårnummer','Kompositör','BPM','Key','Energi')][string]$Field,
+        [Parameter(Mandatory)][ValidateSet('Artist','Titel','Album','Albumartist','Kommentar','År','Genre','Spårnummer','Disknummer','Kompositör','BPM','Key','Energi')][string]$Field,
         [Parameter(Mandatory)][AllowEmptyString()][string]$Value,
         [string]$Database=(Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary\library.sqlite')
     )
-    process {
+    begin {
+        $language=Get-LibraryLanguage $Database
         $fields=($MyInvocation.MyCommand.Parameters['Field'].Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] }).ValidValues
         $canonical=$fields | Where-Object { $_ -eq $Field }
+        $action=$script:Messages.WriteTag[$language] -f $script:Messages.Labels[$canonical][$language]
+    }
+    process {
         foreach($file in $Path){
             $resolved=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($file)
-            if($PSCmdlet.ShouldProcess($resolved,"Skriv ID3-fältet $canonical")){
-                Invoke-LibrarySearch SetTag $Value @() '' $false $Database '' @{Name=$canonical;Paths=@($resolved)}
+            if($PSCmdlet.ShouldProcess($resolved,$action)){
+                Invoke-LibrarySearch SetTag $Value @() '' $false $Database '' @{Name=$canonical;Paths=@($resolved)} -Language $language
             }
         }
     }

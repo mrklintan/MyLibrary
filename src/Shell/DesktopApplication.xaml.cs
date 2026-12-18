@@ -11,19 +11,23 @@ public partial class DesktopApplication : SW.Application
 {
     IHost? host;
     int exitCode;
-    public DesktopApplication()=>InitializeComponent();
+    public DesktopApplication()
+    {
+        DisabledControls.Register();
+        InitializeComponent();
+    }
     internal AppPaths? Paths { get; init; }
     internal string[] Arguments { get; init; }=[];
 
     protected override async void OnStartup(SW.StartupEventArgs e)
     {
         base.OnStartup(e);
-        Fluent.RibbonLocalization.Current.Localization=new SwedishRibbonLocalization();
         try
         {
             host=DesktopBootstrap.CreateHost(Paths??AppPaths.FromArguments(Arguments));
             await host.StartAsync();
             var settings=host.Services.GetRequiredService<ISettingsService>();
+            UiText.Current.Apply(settings.Current.UiLanguage);
             host.Services.GetRequiredService<IThemeService>().Apply(settings.Current.Theme,settings.Current.Accent);
             CleanupLogs(host.Services.GetRequiredService<AppPaths>(),settings.Current.LogRetentionDays);
             MainWindow=host.Services.GetRequiredService<ShellWindow>();

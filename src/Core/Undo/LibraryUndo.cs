@@ -23,6 +23,7 @@ public partial class Library
             case UndoItem.TagKind:
                 Expect(item.NewPath);
                 if(File.GetAttributes(item.NewPath).HasFlag(FileAttributes.ReadOnly))throw new IOException("Filen är skrivskyddad.");
+                if(item.Memberships!=null)return new(ReplayBatch(item,redo));
                 return new(ReplaceTagFile(item.NewPath,item.Field,redo?item.Before:item.After,new(item.Stamp,item.Size),redo?item.After:item.Before).Version);
             case UndoItem.MoveKind:
                 Expect(from);
@@ -36,13 +37,25 @@ public partial class Library
                 Expect(item.OldPath);
                 using var c=Open();
                 using var tx=c.BeginTransaction();
-                Recycle(c,item.OldPath,recycle);
+                var memberships=Recycle(c,item.OldPath,recycle);
                 tx.Commit();
-                return new(new FileVersion(DateTime.UtcNow.Ticks,item.Size));
+                return new(new FileVersion(DateTime.UtcNow.Ticks,item.Size),Memberships:memberships);
             }
             case UndoItem.RecycleKind:
                 RecycleBinFile.Restore(item.OldPath,item.Size,item.Stamp);
-                using(var c=Open())if(ContainsFolder(c,Path.GetDirectoryName(item.OldPath)!))Scanner.IndexFile(c,new FileInfo(item.OldPath));
+                using(var c=Open())
+                using(var tx=c.BeginTransaction()){
+                    if(ContainsFolder(c,Path.GetDirectoryName(item.OldPath)!)){
+                        Scanner.IndexFile(c,new FileInfo(item.OldPath));
+                        if(item.Memberships!=null)Exec(c,"""
+                            INSERT OR IGNORE INTO saved_members(view_id,path,group_no,marked)
+                            SELECT v.id,$p0,json_extract(j.value,'$[1]'),json_extract(j.value,'$[2]')
+                            FROM json_each($p1) j JOIN saved_views v ON v.restore_key=json_extract(j.value,'$[0]')
+                            WHERE EXISTS(SELECT 1 FROM songs WHERE path=$p0)
+                            """,item.OldPath,item.Memberships);
+                    }
+                    tx.Commit();
+                }
                 return new(FileVersion.Read(item.OldPath));
             case UndoItem.CopyKind when redo:
             {

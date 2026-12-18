@@ -11,15 +11,15 @@ namespace MyLibrary.Shell.Dialogs;
 // Finds duplicate rows by field text or file quality and previews which marks change before applying them.
 internal sealed class MarkSearchDialog : Ui.FluentWindow
 {
-    const string Waiting="Förhandsgranska för att se vilka filer som ändras.";
+    static string Waiting=>UiText.Current["PreviewToSeeWhichFilesWillChange"];
     readonly Controls.ComboBox fields=new(){MinWidth=160};
     readonly Controls.ComboBox mode=new(){MinWidth=180,Margin=new SW.Thickness(8,0,0,0)};
     readonly Controls.CheckBox regex=new(){Content="Regex",Margin=new SW.Thickness(12,0,0,0),VerticalAlignment=SW.VerticalAlignment.Center};
-    readonly Ui.TextBox input=new(){PlaceholderText="Söktext eller reguljärt uttryck",Margin=new SW.Thickness(0,12,0,0)};
+    readonly Ui.TextBox input=new(){PlaceholderText=UiText.Current["SearchTermOrRegularExpression"],Margin=new SW.Thickness(0,12,0,0)};
     readonly Controls.TextBlock count=new(){Text=Waiting,Margin=new SW.Thickness(0,12,0,8)};
     readonly Ui.ListView preview=DialogFrame.List();
-    readonly Ui.Button find=DialogFrame.Primary("Förhandsgranska");
-    readonly Ui.Button apply=DialogFrame.Primary("Verkställ");
+    readonly Ui.Button find=DialogFrame.Primary(UiText.Current["Preview"]);
+    readonly Ui.Button apply=DialogFrame.Primary(UiText.Current["Apply"]);
     readonly CancellationTokenSource stopped=new();
     List<string> matches=[];
 
@@ -30,19 +30,20 @@ internal sealed class MarkSearchDialog : Ui.FluentWindow
 
     MarkSearchDialog(DataTable rows,DuplicateMarks marks,bool add,string initialField,bool initialRegex)
     {
-        Title="Sök och markera dubletter";
+        Title=UiText.Current["FindAndMarkDuplicates"];
         Width=700;Height=430;MinWidth=530;MinHeight=350;
-        fields.ItemsSource=Engine.Fields.Keys.Concat(["Sökväg",DuplicateQuality.Lower,DuplicateQuality.Better]).ToArray();
+        fields.ItemTemplate=UiLabels.Template();
+        fields.ItemsSource=Engine.SearchFields.Keys.Where(rows.Columns.Contains).Concat([DuplicateQuality.Lower,DuplicateQuality.Better]).ToArray();
         fields.SelectedItem=((string[])fields.ItemsSource).Contains(initialField)?initialField:((string[])fields.ItemsSource)[0];
-        mode.ItemsSource=new[]{"Lägg till markering","Ta bort markering"};mode.SelectedIndex=add?0:1;
+        mode.ItemsSource=new[]{UiText.Current["AddMarks"],UiText.Current["RemoveMarks"]};mode.SelectedIndex=add?0:1;
         regex.IsChecked=initialRegex;
-        SW.Automation.AutomationProperties.SetName(fields,"Fält");SW.Automation.AutomationProperties.SetName(mode,"Markering");
-        SW.Automation.AutomationProperties.SetName(input,"Söktext");
+        SW.Automation.AutomationProperties.SetName(fields,UiText.Current["Field"]);SW.Automation.AutomationProperties.SetName(mode,UiLabels.Label("Markering"));
+        SW.Automation.AutomationProperties.SetName(input,UiText.Current["SearchText"]);
         SW.Automation.AutomationProperties.SetLiveSetting(count,SW.Automation.AutomationLiveSetting.Polite);
         var options=new Controls.WrapPanel();
         options.Children.Add(fields);options.Children.Add(mode);options.Children.Add(regex);
         apply.IsEnabled=false;Accept(find);
-        var cancel=DialogFrame.Secondary("Avbryt",true);
+        var cancel=DialogFrame.Secondary(UiText.Current["Cancel"],true);
         var body=new Controls.DockPanel();
         foreach(var top in new SW.UIElement[]{options,input,count}){Controls.DockPanel.SetDock(top,Controls.Dock.Top);body.Children.Add(top);}
         body.Children.Add(preview);
@@ -62,16 +63,16 @@ internal sealed class MarkSearchDialog : Ui.FluentWindow
             Invalidate();
             try{
                 bool quality=Quality,better=Field==DuplicateQuality.Better;
-                if(quality){options.IsEnabled=find.IsEnabled=false;count.Text="Jämför filer i varje grupp…";}
+                if(quality){options.IsEnabled=find.IsEnabled=false;count.Text=UiText.Current["ComparingFilesInEachGroup"];}
                 string selected=Field,pattern=input.Text;bool useRegex=Regex;
                 var paths=quality?await Task.Run(()=>DuplicateQuality.Find(rows,better,token)):DuplicateMarks.Find(rows,selected,pattern,useRegex);
                 if(token.IsCancellationRequested)return;
                 matches=paths.Where(p=>marks.Contains(p)!=Adding).ToList();
-                preview.ItemsSource=matches;count.Text=$"{matches.Count} markeringar ändras.";
+                preview.ItemsSource=matches;count.Text=UiText.Format("MarkChanges",matches.Count);
                 apply.IsEnabled=matches.Count>0;
                 if(apply.IsEnabled){Accept(apply);FocusOn(apply);}
-            }catch(ArgumentException ex){count.Text=ex.Message;}
-             catch(RegexMatchTimeoutException){count.Text="Uttrycket tog för lång tid. Begränsa sökningen.";}
+            }catch(ArgumentException ex){count.Text=UiLabels.Diagnostic(ex.Message);}
+             catch(RegexMatchTimeoutException){count.Text=UiText.Current["ExpressionTimedOutNarrowTheSearch"];}
              catch(OperationCanceledException) when(token.IsCancellationRequested){}
              finally{if(!token.IsCancellationRequested)options.IsEnabled=find.IsEnabled=true;}
         };

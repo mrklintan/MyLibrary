@@ -26,7 +26,7 @@ internal static class Monitors
     static MonitorArea Read(nint monitor)
     {
         var info=new MonitorInfoEx{Size=Marshal.SizeOf<MonitorInfoEx>()};
-        if(!GetMonitorInfo(monitor,ref info))throw new InvalidOperationException("Skärmens arbetsyta kunde inte läsas.");
+        if(!GetMonitorInfo(monitor,ref info))throw new InvalidOperationException(UiText.Current["CouldNotReadTheScreenWorkArea"]);
         var work=info.Work;
         return new(info.Device,Rectangle.FromLTRB(work.Left,work.Top,work.Right,work.Bottom));
     }

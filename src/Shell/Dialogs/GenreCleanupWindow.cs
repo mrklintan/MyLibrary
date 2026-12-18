@@ -14,24 +14,24 @@ namespace MyLibrary.Shell.Dialogs;
 internal sealed class GenreCleanupWindow : Ui.FluentWindow
 {
     const double ToolbarHeight=32;
-    const string ResetHint="Välj källgenrer och målgenre för att förhandsgranska låtarna.";
+    static string ResetHint=>UiText.Current["SelectSourceGenresAndATargetGenreToPrevi"];
     static readonly StringComparer Swedish=StringComparer.Create(CultureInfo.GetCultureInfo("sv-SE"),true);
 
     readonly ILibrary db;
     readonly UndoHistory undoHistory;
     readonly Func<object,Library.SearchQuery?> query;
-    readonly Ui.TextBox filter=new(){PlaceholderText="Filtrera källgenrer…",};
+    readonly Ui.TextBox filter=new(){PlaceholderText=UiText.Current["FilterSourceGenres"],};
     readonly Ui.ListView source=DialogFrame.List(Controls.SelectionMode.Extended);
     readonly Controls.ComboBox target=new(){IsEditable=true,MinWidth=260};
     readonly Controls.ComboBox scope=new(){MinWidth=260};
-    readonly Controls.CheckBox quotes=new(){Content="Visa med citat",IsChecked=true,VerticalAlignment=SW.VerticalAlignment.Center,Margin=new SW.Thickness(12,0,0,0)};
-    readonly Ui.Button preview=DialogFrame.Secondary("Förhandsgranska");
+    readonly Controls.CheckBox quotes=new(){Content=UiText.Current["ShowQuotes"],IsChecked=true,VerticalAlignment=SW.VerticalAlignment.Center,Margin=new SW.Thickness(12,0,0,0)};
+    readonly Ui.Button preview=DialogFrame.Secondary(UiText.Current["Preview"]);
     readonly Controls.DataGrid changesGrid=new(){IsReadOnly=true,AutoGenerateColumns=false,CanUserAddRows=false,CanUserDeleteRows=false,
         SelectionMode=Controls.DataGridSelectionMode.Single,SelectionUnit=Controls.DataGridSelectionUnit.FullRow};
-    readonly Controls.TextBlock hint=new(){Text="Läser genrer…",TextWrapping=SW.TextWrapping.Wrap,Margin=new SW.Thickness(0,12,0,0)};
+    readonly Controls.TextBlock hint=new(){Text=UiText.Current["LoadingGenres"],TextWrapping=SW.TextWrapping.Wrap,Margin=new SW.Thickness(0,12,0,0)};
     readonly Controls.ProgressBar progress=new(){Width=200,Height=4,Minimum=0,Margin=new SW.Thickness(0,12,0,0),HorizontalAlignment=SW.HorizontalAlignment.Left};
-    readonly Ui.Button apply=DialogFrame.Primary("Verkställ");
-    readonly Ui.Button cancel=DialogFrame.Secondary("Avbryt");
+    readonly Ui.Button apply=DialogFrame.Primary(UiText.Current["Apply"]);
+    readonly Ui.Button cancel=DialogFrame.Secondary(UiText.Current["Cancel"]);
 
     List<Library.GenreTrack> tracks=[];
     List<Library.GenreCount> genres=[];
@@ -53,37 +53,39 @@ internal sealed class GenreCleanupWindow : Ui.FluentWindow
     GenreCleanupWindow(ILibrary db,UndoHistory undoHistory,bool dark,IReadOnlyList<object> sources,object selected,Func<object,Library.SearchQuery?> query)
     {
         this.db=db;this.undoHistory=undoHistory;this.dark=dark;this.query=query;
-        Title="Genre Cleanup";
+        Title=UiText.Current["GenreCleanupText"];
         Width=1100;Height=700;MinWidth=780;MinHeight=440;WindowState=SW.WindowState.Maximized;
         scope.ItemsSource=sources;scope.SelectedItem=selected;
-        SW.Automation.AutomationProperties.SetName(filter,"Filtrera källgenrer");
-        SW.Automation.AutomationProperties.SetName(source,"Källgenrer");
-        SW.Automation.AutomationProperties.SetName(target,"Målgenre");
-        SW.Automation.AutomationProperties.SetName(scope,"Sök i bibliotek");
-        SW.Automation.AutomationProperties.SetName(changesGrid,"Låtar i förhandsvisningen");
+        SW.Automation.AutomationProperties.SetName(filter,UiText.Current["FilterSourceGenresText"]);
+        SW.Automation.AutomationProperties.SetName(source,UiText.Current["SourceGenres"]);
+        SW.Automation.AutomationProperties.SetName(target,UiText.Current["TargetGenre"]);
+        SW.Automation.AutomationProperties.SetName(scope,UiText.Current["SearchInLibrary"]);
+        SW.Automation.AutomationProperties.SetName(changesGrid,UiText.Current["TracksInPreview"]);
         SW.Automation.AutomationProperties.SetLiveSetting(hint,SW.Automation.AutomationLiveSetting.Polite);
 
         source.ItemTemplate=TextTemplate(new WData.Binding{Converter=new Label(item=>SourceLabel((Library.GenreCount)item))});
         target.ItemTemplate=TargetTemplate();
-        foreach(var (property,title,weight) in new[]{("Artist","Artist",14),("Title","Titel",19),("Before","Genre före",16),("After","Genre efter",16),("Path","Sökväg",35)}){
+        foreach(var (property,title,weight) in new[]{("Artist","Artist",14),("Title","Titel",19),("Before",UiText.Current["PreviousGenre"],16),("After",UiText.Current["NewGenre"],16),("Path","Sökväg",35)}){
             var binding=new WData.Binding(property);
             if(property is "Before" or "After")binding.Converter=new Label(value=>string.Join(" / ",((string)value).Split(" / ").Select(Display)));
-            changesGrid.Columns.Add(new Controls.DataGridTextColumn{Header=title,Binding=binding,Width=new Controls.DataGridLength(weight,Controls.DataGridLengthUnitType.Star)});
+            changesGrid.Columns.Add(new Controls.DataGridTextColumn{Header=UiLabels.Label(title),Binding=binding,
+                ElementStyle=Tracks.LibraryList.CellStyle(),MinWidth=property is "Before" or "After"?128:64,
+                Width=new Controls.DataGridLength(weight,Controls.DataGridLengthUnitType.Star)});
         }
 
         // One grid keeps the filter in line with the toolbar and the genre caption in line with the preview's column headers.
-        var caption=DialogFrame.Caption("Källgenrer · antal låtar");caption.Margin=new SW.Thickness(0,8,0,4);
+        var caption=DialogFrame.Caption(UiText.Current["SourceGenresTracks"]);caption.Margin=new SW.Thickness(0,8,0,4);
         var toolbar=new Controls.WrapPanel{Margin=new SW.Thickness(16,0,0,0)};
         preview.Margin=new SW.Thickness(8,0,0,0);
         // The toolbar line takes the combo boxes' own height so no text is clipped; the filter follows that height even when the toolbar wraps.
         foreach(var control in new SW.FrameworkElement[]{filter,target,scope,preview}){control.MinHeight=ToolbarHeight;control.VerticalAlignment=SW.VerticalAlignment.Stretch;}
         filter.VerticalAlignment=SW.VerticalAlignment.Top;
         filter.SetBinding(HeightProperty,new WData.Binding(nameof(ActualHeight)){Source=target});
-        toolbar.Children.Add(Caption("Målgenre",0));toolbar.Children.Add(target);toolbar.Children.Add(preview);toolbar.Children.Add(quotes);
-        toolbar.Children.Add(Caption("Källa",16));toolbar.Children.Add(scope);
+        toolbar.Children.Add(Caption(UiText.Current["TargetGenre"],0));toolbar.Children.Add(target);toolbar.Children.Add(preview);toolbar.Children.Add(quotes);
+        toolbar.Children.Add(Caption(UiText.Current["Source"],16));toolbar.Children.Add(scope);
         changesGrid.Margin=new SW.Thickness(16,8,0,0);
         var columns=new Controls.Grid();
-        columns.ColumnDefinitions.Add(new(){Width=new SW.GridLength(1,SW.GridUnitType.Star)});
+        columns.ColumnDefinitions.Add(new(){MinWidth=204,Width=new SW.GridLength(1,SW.GridUnitType.Star)});
         columns.ColumnDefinitions.Add(new(){Width=new SW.GridLength(3,SW.GridUnitType.Star)});
         foreach(var height in new[]{SW.GridLength.Auto,SW.GridLength.Auto,new SW.GridLength(1,SW.GridUnitType.Star)})columns.RowDefinitions.Add(new(){Height=height});
         foreach(var (cell,row,column) in new (SW.UIElement,int,int)[]{(filter,0,0),(caption,1,0),(source,2,0),(toolbar,0,1),(changesGrid,1,1)}){
@@ -95,7 +97,7 @@ internal sealed class GenreCleanupWindow : Ui.FluentWindow
         var body=new Controls.DockPanel();
         Controls.DockPanel.SetDock(status,Controls.Dock.Bottom);
         body.Children.Add(status);body.Children.Add(columns);
-        DialogFrame.Compose(this,body,true,apply,cancel).ShowMaximize=true;
+        DialogFrame.Compose(this,body,true,apply,cancel);
 
         quotes.Checked+=(_,_)=>Requote();quotes.Unchecked+=(_,_)=>Requote();
         filter.TextChanged+=(_,_)=>{FilterSources();target.Text="";ResetPreview();};
@@ -201,7 +203,7 @@ internal sealed class GenreCleanupWindow : Ui.FluentWindow
     void ShowPlan(List<Library.GenreChange> changes)
     {
         plan=changes;changesGrid.ItemsSource=plan;
-        hint.Text=$"{plan.Count:N0} {(plan.Count==1?"låt":"låtar")} i förhandsvisningen.";
+        hint.Text=plan.Count==1?UiText.Current["GenreTrack"]:UiText.Format("GenreTracks",plan.Count);
         Buttons();
         FocusSource();
     }
@@ -228,16 +230,16 @@ internal sealed class GenreCleanupWindow : Ui.FluentWindow
 
     void ShowUpdated(List<string> notices)
     {
-        string details=string.Join(Environment.NewLine,notices.Take(10));
-        if(notices.Count>10)details+=$"\n… och ytterligare {notices.Count-10} filer.";
-        MessageDialog.Show(this,dark,details+"\n\nGenrelistan har uppdaterats.","Genre Cleanup – uppdaterad genrelista",SW.MessageBoxButton.OK,SW.MessageBoxImage.Information);
+        string details=string.Join(Environment.NewLine,notices.Take(10).Select(UiLabels.Diagnostic));
+        if(notices.Count>10)details+=UiText.Format("MoreFiles",notices.Count-10);
+        MessageDialog.Show(this,dark,details+UiText.Current["NNTheGenreListHasBeenUpdated"],UiText.Current["GenreCleanupUpdatedList"],SW.MessageBoxButton.OK,SW.MessageBoxImage.Information);
     }
 
     internal async Task LoadSource()
     {
         busy=true;ResetPreview();tracks=[];genres=[];FilterSources();target.ItemsSource=null;target.Text="";
         try{await RefreshGenres();ResetPreview();}
-        catch(Exception ex){hint.Text=ex.Message;}
+        catch(Exception ex){hint.Text=UiLabels.Diagnostic(ex.Message);}
         finally{busy=false;Buttons();}
     }
 
@@ -257,9 +259,9 @@ internal sealed class GenreCleanupWindow : Ui.FluentWindow
                 ShowUpdated(notices);
             }else{
                 ShowPlan(changes);
-                if(changes.Count==0)hint.Text="De valda låtarna har redan målgenren.";
+                if(changes.Count==0)hint.Text=UiText.Current["TheSelectedTracksAlreadyHaveTheTargetGen"];
             }
-        }catch(Exception ex){hint.Text=ex.Message;}
+        }catch(Exception ex){hint.Text=UiLabels.Diagnostic(ex.Message);}
         finally{busy=false;Buttons();FocusSource();}
     }
 
@@ -277,7 +279,7 @@ internal sealed class GenreCleanupWindow : Ui.FluentWindow
         try{
             await Task.Run(()=>{
                 // One step in the undo history per run; what was written is kept even when the run stops halfway.
-                using var recorder=undoHistory.Begin("genre","Genre Cleanup");
+                using var recorder=undoHistory.Begin("genre",UiText.Current["GenreCleanupText"]);
                 var done=new List<UndoItem>();
                 long next=0;
                 foreach(var change in changes){
@@ -289,7 +291,7 @@ internal sealed class GenreCleanupWindow : Ui.FluentWindow
                     }
                     catch(Exception ex){
                         var track=new Library.GenreTrack(change.Path,change.Artist,change.Title,change.Before);
-                        failures.Add(db.CheckGenreFiles([track],force:true).FirstOrDefault()??change.Path+" — "+ex.Message);
+                        failures.Add(db.CheckGenreFiles([track],force:true).FirstOrDefault()??change.Path+" — "+UiLabels.Diagnostic(ex.Message));
                     }
                     processed++;
                     if(Environment.TickCount64>=next){report.Report(processed);next=Environment.TickCount64+100;}
@@ -301,9 +303,9 @@ internal sealed class GenreCleanupWindow : Ui.FluentWindow
             await RefreshGenres();
             RestoreRow(resumeRow);
             progress.Value=processed;
-            hint.Text=$"Ändrade {completed:N0} av {changes.Count:N0} låtar. Fel: {failures.Count:N0}.";
+            hint.Text=UiText.Format("GenreResult",completed,changes.Count,failures.Count);
             if(failures.Count>0)ShowUpdated(failures);
-        }catch(Exception ex){hint.Text=ex.Message;}
+        }catch(Exception ex){hint.Text=UiLabels.Diagnostic(ex.Message);}
         finally{
             busy=false;cancellation=null;Buttons();
             if(resumeRow>=0 && source.SelectedIndex>=0)FocusSource();

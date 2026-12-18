@@ -1,7 +1,7 @@
-﻿namespace MyLibrary.Shell.Workspace;
+namespace MyLibrary.Shell.Workspace;
 
-internal sealed record FolderEntry(string Key,string Name,string Hint,bool Expanded,IReadOnlyList<FolderEntry> Children);
-internal enum WorkspaceCommand { AddRoot,NewCollection,Scan,Duplicates,GenreCleanup,AddRule,UndoRule,ClearRules,SaveSearch,RenameFromTag,ImportFromName }
+internal sealed record FolderEntry(string Key,string Name,string Hint,bool Expanded,IReadOnlyList<FolderEntry> Children,string Icon="");
+internal enum WorkspaceCommand { AddRoot,NewCollection,Scan,Duplicates,GenreCleanup,AddRule,UndoRule,ClearRules,SaveSearch,BatchEdit,RenameFromTag,ImportFromName }
 internal sealed record RuleInput(string Join,string Field,string Mode,string Value);
 internal sealed record WorkspaceColumn(string Name,bool Visible,bool CanToggle);
 // One command in a navigation context menu; an entry without Run or Children is a separator.
@@ -40,6 +40,7 @@ internal interface IWorkspace
     string SelectedFolder { get; }
     void SelectFolder(string key);
     void ExpandFolder(string key,bool expanded);
+    IReadOnlyList<MenuEntry> HiddenLibraries { get; }
     IReadOnlyList<MenuEntry> FolderMenu(string key);
     bool BeginFolderDrag(string key);
     bool CanDrop(string key);

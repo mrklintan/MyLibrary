@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyLibrary – Manual de usuario</title>
+<link rel="stylesheet" href="../handbok.css">
+<script defer src="../handbok.js"></script>
+</head>
+<body>
+<a class="skip" href="#innehall">Saltar al contenido</a>
+<div class="layout">
+<nav aria-label="Índice">
+<h2>Contenido</h2>
+<ul>
+<li><a href="#oversikt">Introducción</a>
+</li>
+<li><a href="#huvudfonstret">Ventana principal</a>
+</li>
+<li><a href="#bibliotek">Biblioteca</a>
+  <ul>
+    <li><a href="#dolj-bibliotek">Ocultar una biblioteca</a></li>
+    <li><a href="#lagg-till-mapp">Añadir una carpeta de música</a></li>
+    <li><a href="#virtuella-mappar">Bibliotecas propias y carpetas virtuales</a></li>
+    <li><a href="#dopa-om-ta-bort">Cambiar nombres y quitar elementos</a></li>
+    <li><a href="#exportera">Exportar y copiar a una carpeta</a></li>
+    <li><a href="#skanning">Escaneo</a></li>
+  </ul>
+</li>
+<li><a href="#musikbibliotek">Biblioteca de música</a>
+  <ul>
+    <li><a href="#kolumner">Columnas</a></li>
+    <li><a href="#snabbsok">Búsqueda rápida y subcarpetas</a></li>
+    <li><a href="#cellredigering">Editar una celda</a></li>
+    <li><a href="#batch">Editar etiquetas</a></li>
+    <li><a href="#taggar-filnamn">Etiquetas y archivos</a></li>
+    <li><a href="#angra">Deshacer y rehacer</a></li>
+    <li><a href="#tangenter">Atajos de la lista de pistas</a></li>
+  </ul>
+</li>
+<li><a href="#avancerad-sokning">Búsqueda avanzada</a>
+</li>
+<li><a href="#dockning">Acoplar paneles</a>
+</li>
+<li><a href="#installningar">Configuración</a>
+  <ul>
+    <li><a href="#sprak">Cambiar de idioma</a></li>
+    <li><a href="#ovriga-installningar">Otros ajustes</a></li>
+  </ul>
+</li>
+<li><a href="#dubletter">Buscar duplicados</a>
+  <ul>
+    <li><a href="#dubletter-steg1">Paso 1 · Origen y campos</a></li>
+    <li><a href="#dubletter-steg2">Paso 2 · Revisar y buscar</a></li>
+    <li><a href="#dubletter-steg3">Paso 3 · Abrir duplicados</a></li>
+  </ul>
+</li>
+<li><a href="#genre-cleanup">Limpieza de géneros</a>
+  <ul>
+    <li><a href="#genre-tips">Consejos</a></li>
+  </ul>
+</li>
+<li><a href="#djset">Crear sesión de DJ</a>
+  <ul>
+    <li><a href="#djset-nytt">Empezar una sesión</a></li>
+    <li><a href="#djset-filter">Filtros</a></li>
+    <li><a href="#djset-saknas">Pistas sin BPM, tonalidad o energía</a></li>
+    <li><a href="#djset-resultat">Resultados y escucha previa</a></li>
+    <li><a href="#djset-spellista">Lista de reproducción</a></li>
+    <li><a href="#djset-spara">Guardar, cerrar y volver a editar</a></li>
+  </ul>
+</li>
+<li><a href="#planera-set">Planificar una sesión de DJ</a>
+  <ul>
+    <li><a href="#planera-key">Tonalidad</a></li>
+    <li><a href="#planera-bpm">BPM</a></li>
+    <li><a href="#planera-energi">Energía</a></li>
+    <li><a href="#planera-fraser">Frases y preparación</a></li>
+  </ul>
+</li>
+<li><a href="#fordjupning">Para profundizar</a>
+  <ul>
+    <li><a href="#energy-level">Nivel de energía</a></li>
+    <li><a href="#camelot">La rueda Camelot y los saltos de tonalidad</a></li>
+    <li><a href="#energy-boost">Subida de energía</a></li>
+    <li><a href="#jaws-mix">Mezcla Jaws</a></li>
+    <li><a href="#pay-attention-mix">Mezcla Pay Attention</a></li>
+  </ul>
+</li>
+</ul>
+</nav>
+<main id="innehall">
+<h1><span>MyLibrary</span> Manual de usuario</h1>
+<p class="note"><strong>Cambiar a español</strong> MyLibrary se abre en inglés la primera vez. Ve a <strong>View → Settings… → Appearance</strong> y elige <strong>Español</strong> en <strong>Language</strong>. <a href="#sprak">Más sobre el idioma</a></p>
+<h2 id="oversikt">Introducción</h2>
+<p>MyLibrary te ayuda a organizar tus archivos MP3, AIF y WAV para preparar sesiones de DJ. Puedes buscar, ordenar y editar etiquetas desde la lista de pistas.</p>
+<ul>
+<li>Explora tus carpetas y busca por artista, título, álbum o nombre de archivo.</li>
+<li>Combina criterios de BPM, tonalidad, energía, género y otros campos.</li>
+<li>Agrupa pistas en bibliotecas propias sin copiar archivos.</li>
+<li>Busca duplicados, corrige géneros y prepara sesiones con mezclas armónicas.</li>
+<li>Escucha las pistas en el reproductor integrado.</li>
+</ul>
+<figure><a class="zoom" href="bilder/oversikt.png" title="Ampliar imagen"><img width="520" src="bilder/oversikt.png" alt="Árbol de bibliotecas a la izquierda, pistas de DJ Library a la derecha y reproductor debajo"></a><figcaption>Ventana principal con el tema oscuro. La imagen muestra una versión anterior de la pestaña Biblioteca. Ahora el grupo Etiquetas y archivos también incluye <strong>Editar…</strong>.</figcaption></figure>
+<h2 id="huvudfonstret">Ventana principal</h2>
+<p>Puedes mover u ocultar los paneles para adaptar el espacio de trabajo.</p>
+<p>Desplázate en horizontal sobre el árbol de carpetas o la lista. Con una rueda normal, mantén pulsada <kbd>Mayús</kbd> y gira hacia abajo para ir a la derecha o hacia arriba para ir a la izquierda.</p>
+<p>Para ampliar un cuadro de diálogo, pulsa <strong>Maximizar</strong> en la barra de título. Vuelve a pulsar para restaurar el tamaño.</p>
+<ul>
+<li>La cinta tiene tres pestañas, <strong>Biblioteca</strong>, <strong>Búsqueda avanzada</strong> y <strong>Ver</strong>. Haz doble clic en una para contraer la cinta. Pulsa <kbd>Alt</kbd> para ver las teclas de acceso.</li>
+<li><strong>Biblioteca</strong> muestra tus carpetas y bibliotecas en un árbol a la izquierda.</li>
+<li><strong>Biblioteca de música</strong> muestra en el centro las pistas de la carpeta seleccionada.</li>
+<li>Usa el panel <strong>Reproductor</strong> de la parte inferior para escuchar la selección. Al principio indica «Ninguna pista seleccionada».</li>
+<li>El cuadro de búsqueda filtra por nombre de archivo, artista, título y álbum mientras escribes.</li>
+<li><strong>Incluir subcarpetas</strong> muestra también las pistas de las carpetas que contiene la seleccionada.</li>
+<li>La barra de estado muestra <strong>Listo</strong> o el progreso del escaneo.</li>
+</ul>
+<p>MyLibrary recuerda la distribución, el tema, la carpeta seleccionada, la búsqueda y las columnas al volver a abrirse.</p>
+<h2 id="bibliotek">Biblioteca</h2>
+<p>Aquí puedes añadir carpetas de música o crear bibliotecas propias, carpetas virtuales con las pistas que elijas.</p>
+<figure><a class="zoom" href="bilder/bibliotek-meny.png" title="Ampliar imagen"><img width="480" src="bilder/bibliotek-meny.png" alt="Menú contextual de ZipDJ con la opción Ocultar biblioteca"></a><figcaption>Haz clic derecho en una carpeta para ver las opciones.</figcaption></figure>
+<h3 id="dolj-bibliotek">Ocultar una biblioteca</h3>
+<p>Una carpeta identifica una biblioteca física, un enlace una virtual y ♫ una lista. Haz clic derecho en la raíz y elige <strong>Ocultar biblioteca</strong>. Para volver a verla, selecciona su nombre en <strong>Ver</strong> → <strong>Bibliotecas ocultas</strong>.</p>
+<p>Si ocultas ZipDJ, desaparece toda su rama. Las pistas siguen en las demás bibliotecas y listas que las contienen. Los archivos permanecen en el disco.</p>
+<h3 id="lagg-till-mapp">Añadir una carpeta de música</h3>
+<ol>
+<li>Elige <strong>Biblioteca</strong> → <strong>Añadir carpeta</strong>.</li>
+<li>Selecciona la carpeta que contiene tu música.</li>
+<li>La carpeta aparece en <strong>Todas las bibliotecas</strong> y se carga en segundo plano.</li>
+</ol>
+<h3 id="virtuella-mappar">Bibliotecas propias y carpetas virtuales</h3>
+<ol>
+<li>Selecciona <strong>Biblioteca</strong> → <strong>Nueva biblioteca…</strong> y dale un nombre. Haz clic derecho en la biblioteca y elige <strong>Nueva carpeta…</strong> para crear subcarpetas.</li>
+<li>Arrastra pistas desde la lista hasta la biblioteca.</li>
+</ol>
+<p>Una biblioteca propia guarda enlaces. Al añadir una pista, el archivo queda en su sitio y no se duplica.</p>
+<div class="warn"><strong>Los cambios afectan a los archivos originales.</strong> Si editas una etiqueta, cambias el nombre o mueves un archivo desde la lista, el cambio se refleja en el disco y en todas las vistas.</div>
+<h3 id="dopa-om-ta-bort">Cambiar nombres y quitar elementos</h3>
+<table>
+<tr><th>Comando</th><th>Resultado</th></tr>
+<tr><td><strong>Renombrar carpeta de biblioteca…</strong></td><td>Cambia el nombre visible de la carpeta solo en MyLibrary.</td></tr>
+<tr><td><strong>Renombrar biblioteca…</strong></td><td>Cambia el nombre de una biblioteca propia sin alterar los archivos.</td></tr>
+<tr><td><strong>Renombrar carpeta en disco…</strong> / <strong>Renombrar carpeta…</strong></td><td>Cambia el nombre de la carpeta en el disco. También lo verás en el Explorador.</td></tr>
+<tr><td><strong>Quitar biblioteca…</strong></td><td>Quita la carpeta o biblioteca de MyLibrary. Los archivos siguen en el disco.</td></tr>
+<tr><td><strong>Quitar enlace de esta carpeta</strong></td><td>Quita el enlace a una pista y conserva el archivo.</td></tr>
+</table>
+<h3 id="exportera">Exportar y copiar a una carpeta</h3>
+<p>Haz clic derecho en una biblioteca propia o búsqueda guardada y elige <strong>Exportar</strong>. <strong>Lista M3U…</strong> y <strong>CSV con etiquetas…</strong> guardan un archivo cada una. Usa <strong>Copiar a carpeta…</strong> para llevar la música a una memoria USB, por ejemplo.</p>
+<figure><a class="zoom" href="bilder/kopiera-till-mapp.png" title="Ampliar imagen"><img width="460" src="bilder/kopiera-till-mapp.png" alt="Ventana de copia con plantilla de nombres y vista previa"></a><figcaption>Con Renombrar archivos activado, las copias en C:\Users\Public\Music siguen la plantilla N.º - Artista - Título. La imagen muestra una versión anterior. En la versión actual, la flecha junto a N.º abre el menú de ancho numérico.</figcaption></figure>
+<ol>
+<li>Usa <strong>Examinar…</strong> para elegir la <strong>Carpeta de destino</strong>. Desmarca <strong>Renombrar archivos</strong> para conservar los nombres originales.</li>
+<li>Para cambiar los nombres, activa <strong>Renombrar archivos</strong>. Combina <strong>Añadir campo</strong> con texto libre. La plantilla inicial es <strong>N.º</strong> - Artista - Título. <strong>N.º</strong> indica la posición en la lista. Arrastra un campo o selecciónalo y pulsa <kbd>Ctrl+←/→</kbd> para moverlo.</li>
+<li>Una barra inversa crea una subcarpeta. Usa Lista\N.º - Artista - Título para crear una carpeta con el nombre de la lista o Álbum\N.º - Artista - Título para crear una por álbum.</li>
+<li>En una ventana pequeña, desplázate por las opciones situadas sobre la vista previa. Revisa los nombres y las notas sobre ajustes u omisiones y pulsa <strong>Copiar</strong>.</li>
+</ol>
+<p>Se conservan los originales y sus etiquetas. Si ya existe el nombre, la copia recibe un número, como Pista (2).mp3. Si hay conflictos u omisiones, abre el registro en el Bloc de notas para consultar nombres y destinos. <strong>Rehacer</strong> omite los originales modificados. Repite las copias deshechas en versiones antiguas sin suma de comprobación.</p>
+<h3 id="skanning">Escaneo</h3>
+<ul>
+<li><strong>Escanear ahora</strong> recorre todas las bibliotecas. Durante el proceso usa <strong>Pausar escaneo</strong> y luego <strong>Reanudar escaneo</strong> para continuar.</li>
+<li><strong>Escaneo en segundo plano</strong> compara la carpeta abierta con el disco. Carga los archivos nuevos o modificados y quita de la lista los eliminados.</li>
+<li>La última carpeta abierta tiene prioridad, aunque cambies rápidamente de carpeta.</li>
+<li>Pulsa <kbd>F5</kbd> para actualizar la carpeta actual incluso con el escaneo en segundo plano desactivado.</li>
+</ul>
+<h2 id="musikbibliotek">Biblioteca de música</h2>
+<p>Cada fila corresponde a un archivo de la carpeta seleccionada. Aquí puedes buscar, ordenar y editar pistas.</p>
+<p>Haz clic derecho y elige <strong>Escuchar</strong> o pulsa <kbd>Espacio</kbd> para reproducir o pausar. Al final del menú, <strong>Eliminar (papelera)</strong> afecta a archivos. <strong>Quitar enlace de esta carpeta</strong> quita solo el enlace de una biblioteca propia.</p>
+<p>Abre <strong>Ver</strong> → <strong>Configuración…</strong> → <strong>Atajos de teclado</strong>. Pulsa el botón de un comando y luego las teclas deseadas. Si hay un conflicto, verás qué comando usa la combinación. <kbd>Retroceso</kbd> borra el atajo y <kbd>Esc</kbd> cancela. Los cambios se guardan al instante y solo afectan a esta lista. <strong>Restablecer atajos</strong> recupera los valores iniciales.</p>
+<figure><a class="zoom" href="bilder/musikbibliotek-meny.png" title="Ampliar imagen"><img width="480" src="bilder/musikbibliotek-meny.png" alt="Menú de pista con reproducción y edición de archivos"></a><figcaption>La imagen muestra el menú anterior con Editar y F2. Elige <strong>Editar…</strong> para editar etiquetas. <kbd>F2</kbd> edita una celda.</figcaption></figure>
+<h3 id="kolumner">Columnas</h3>
+<p>Deja el puntero sobre una celda con texto abreviado para leer el valor completo.</p>
+<ul>
+<li>Arrastra el borde del encabezado para ajustar el ancho o el encabezado para mover la columna.</li>
+<li>Pulsa un encabezado para ordenar.</li>
+<li>Haz clic derecho en un encabezado o usa <strong>Ver</strong> → <strong>Columnas</strong> para mostrar u ocultar columnas.</li>
+</ul>
+<h3 id="snabbsok">Búsqueda rápida y subcarpetas</h3>
+<p>Escribe sobre la lista para filtrar por nombre de archivo, artista, título o álbum. Activa <strong>Incluir subcarpetas</strong> para buscar en toda la rama.</p>
+<h3 id="cellredigering">Editar una celda</h3>
+<ol>
+<li>Selecciona la celda y pulsa <kbd>F2</kbd> o mantén pulsado el botón del ratón.</li>
+<li>Escribe el valor nuevo.</li>
+<li>Pulsa <kbd>Intro</kbd> para guardar, <kbd>Tab</kbd> para guardar y avanzar o <kbd>Esc</kbd> para cancelar.</li>
+</ol>
+<p>El artista, el título, el género, los BPM, la tonalidad y la energía se escriben directamente en el archivo. Separa artistas o géneros con una barra entre espacios, como en <strong>Alice / Bob</strong>. Editar <strong>Nombre de archivo</strong> cambia el nombre. Editar <strong>Ruta</strong> mueve el archivo. Pulsa <kbd>Ctrl+Z</kbd> para <a href="#angra">deshacer cambios</a>.</p>
+<div class="note">Los archivos WAV muestran el nombre como título y sus etiquetas no se pueden editar.</div>
+<h3 id="batch">Editar etiquetas</h3>
+<p>Busca por nombre o código ID3, por ejemplo <strong>Agrupación</strong> o <code>TIT1</code>. Los objetos incrustados son de solo lectura y muestran la descripción del archivo cuando está disponible. <strong>Key · GEOB</strong> muestra el tamaño del objeto en bytes. Elige <strong>Tonalidad</strong> para cambiar la tonalidad musical.</p>
+<p>Selecciona una o varias pistas. Haz clic derecho y elige <strong>Editar…</strong> o pulsa <kbd>Ctrl+Shift+E</kbd>. También puedes elegir <strong>Biblioteca</strong> → <strong>Etiquetas y archivos</strong> → <strong>Editar…</strong>.</p>
+<ol>
+<li>Marca <strong>Género</strong>. Si los valores difieren, aparece <em>&lt;varios valores&gt;</em>. Este aviso nunca se guarda.</li>
+<li>Usa <strong>Reemplazar</strong> para asignar <code>House</code> a todas las pistas. Deja el cuadro vacío para conservar los valores actuales. <strong>Añadir al principio</strong> y <strong>Añadir al final</strong> mantienen el texto original. Añade <code> / Funk</code> al final de House para tener dos géneros. <strong>Borrar etiqueta</strong> elimina el valor y desactiva el cuadro. Los números solo se pueden reemplazar o borrar.</li>
+<li>Elige <strong>+ Añadir etiqueta</strong> y escribe el nombre y el valor de una etiqueta de texto personalizada (TXXX). Busca con <kbd>Ctrl+F</kbd>. Las selecciones ocultas siguen activas. <strong>Restablecer</strong> descarta todos los cambios pendientes, incluidas las etiquetas nuevas y las selecciones ocultas.</li>
+<li>Comprueba cuántos archivos cambiarán, quedarán igual o se omitirán. <strong>Escribir etiquetas</strong> o <kbd>Ctrl+Enter</kbd> modifica los archivos MP3 y AIF en disco. Se omiten los WAV y los archivos bloqueados. Pulsa <kbd>Esc</kbd> para cancelar antes de escribir.</li>
+</ol>
+<p><kbd>Ctrl+Z</kbd> deshace todos los cambios realizados en un solo paso, incluso después de reiniciar. <kbd>Ctrl+Y</kbd> los rehace.</p>
+<h3 id="taggar-filnamn">Etiquetas y archivos</h3>
+<p>Selecciona archivos y abre <strong>Etiquetas y archivos</strong> desde el menú contextual o la pestaña <strong>Biblioteca</strong>. Ambos comandos muestran una vista previa antes de modificar los archivos del disco.</p>
+<ul>
+<li><strong>Renombrar según etiquetas…</strong> usa una plantilla como <strong>N.º</strong> - Artista - Título. <strong>N.º</strong> sigue el orden de la lista. Una barra inversa crea una subcarpeta. Pulsa <strong>Renombrar</strong>.</li>
+<li><strong>Leer etiquetas del nombre…</strong> separa el nombre en etiquetas con una plantilla como Artista - Título. Escribe el separador exacto, normalmente un guion entre espacios. Usa <strong>Ignorar</strong> para omitir una parte. Pulsa <strong>Escribir etiquetas</strong>.</li>
+<li>Arrastra los campos para cambiar el orden. Al leer etiquetas, <strong>Estado</strong> indica qué archivos se actualizarán. Los que muestran <strong>Las etiquetas coinciden</strong> o <strong>Se omite – sin coincidencia</strong> quedan intactos. Puedes pulsar <strong>Escribir etiquetas</strong> aunque no haya cambios. En ese caso no se añade ningún paso al historial.</li>
+<li>Con <kbd>Ctrl+Z</kbd> deshaces todo el lote.</li>
+</ul>
+<p><strong>Número de pista</strong> y <strong>Número de disco</strong> se leen de las etiquetas. Pulsa un campo numérico para elegir su ancho. Al renombrar o copiar, la pista 1 suele aparecer como <code>01</code> o como <code>001</code> en un disco con 100 pistas. Si falta el total, se usa el número de pista más alto del mismo álbum y disco o de toda la lista de reproducción abierta. <strong>N.º</strong> sigue el orden de la lista.</p>
+<p>Al leer nombres, <code>#</code> indica una cifra, <code>?#</code> dos y <code>*#</code> una o más. Elige <strong>Patrón personalizado</strong> y escribe <code>1?#</code> para leer 101 como pista 1 y omitir 201. Para leer ambos números de <code>201 - Africa.mp3</code>, coloca Número de disco con <code>#</code> justo antes de Número de pista con <code>?#</code> y añade <code> - </code> y Título. Obtendrás disco 2 y pista 1.</p>
+<p>Activa <strong>Sustituir guiones bajos por espacios</strong> para leer <code>Alan_Fitzpatrick</code> como Alan Fitzpatrick. La plantilla se aplica primero al nombre original, por lo que <code>_-_</code> sigue funcionando como separador. Se conservan los signos &amp;, los apóstrofos y los paréntesis si el resto del texto coincide. La opción se guarda con la plantilla.</p>
+<p>Elige <strong>Convertir plantilla</strong> para partir de una plantilla sencilla o marca <strong>Expresión regular</strong>. Selecciona parte del nombre de ejemplo y pulsa <strong>Añadir campo</strong>. Repite el proceso con cada parte variable. Asigna los grupos a las etiquetas y revisa la vista previa. El filtro solo cambia las filas visibles. Si hay errores, se omite todo el archivo. Usa <strong>Mis plantillas</strong> para guardar, abrir y renombrar plantillas.</p>
+<h3 id="angra">Deshacer y rehacer</h3>
+<p>El historial se conserva al reiniciar. Incluye cambios de etiquetas, nombres de archivos y carpetas, traslados, <strong>Eliminar</strong>, <strong>Copiar a carpeta</strong>, <a href="#taggar-filnamn">operaciones con nombres</a>, duplicados enviados a la papelera y <strong>Limpieza de géneros</strong>.</p>
+<ul>
+<li><kbd>Ctrl+Z</kbd> deshace el último paso y <kbd>Ctrl+Y</kbd> lo rehace. El botón <strong>Deshacer</strong> de la barra de título deshace el último paso. La flecha contigua abre un menú con <strong>Deshacer</strong> y <strong>Rehacer</strong>. Si solo puedes rehacer un paso, el botón se atenúa y la flecha sigue activa.</li>
+<li><strong>Eliminar (papelera)</strong> o <kbd>Supr</kbd> envía los archivos seleccionados a la papelera. Las bibliotecas propias contienen enlaces y no ofrecen ese comando.</li>
+<li><strong>Ver</strong> → <strong>Configuración…</strong> → <strong>Deshacer</strong> → <strong>Ver historial…</strong> abre <strong>Historial de cambios</strong>. Deshaz o rehace un paso anterior o solo los archivos marcados en <strong>Elegir</strong>.</li>
+</ul>
+<h3 id="tangenter">Atajos de la lista de pistas</h3>
+<table>
+<tr><th>Tecla</th><th>Acción</th></tr>
+<tr><td><kbd>Intro</kbd></td><td>Abrir en el reproductor predeterminado de Windows.</td></tr>
+<tr><td><kbd>Ctrl+C</kbd></td><td>Copiar archivos para pegarlos en el Explorador.</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Editar la celda actual.</td></tr>
+<tr><td><kbd>Ctrl+Shift+E</kbd></td><td><a href="#batch">Editar etiquetas</a></td></tr>
+<tr><td><kbd>F5</kbd></td><td>Actualizar la carpeta.</td></tr>
+<tr><td><kbd>Supr</kbd></td><td>Enviar los archivos seleccionados a la papelera.</td></tr>
+<tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Deshacer o rehacer el último paso.</td></tr>
+</table>
+<h2 id="avancerad-sokning">Búsqueda avanzada</h2>
+<p>Crea una búsqueda paso a paso, como en este ejemplo con el tamaño del archivo y la fecha de modificación. Cada regla limita o amplía los resultados. Si hay muchas, desplázate por las reglas sobre la lista.</p>
+<figure><a class="zoom" href="bilder/avancerad-sokning.png" title="Ampliar imagen"><img width="540" src="bilder/avancerad-sokning.png" alt="Búsqueda por tamaño y fecha de modificación"></a><figcaption>Archivos de más de 10 MB modificados a partir del 1 de febrero de 2026.</figcaption></figure>
+<ol>
+<li>Abre <strong>Búsqueda avanzada</strong>.</li>
+<li>En <strong>Operador</strong> elige <strong>Y</strong> para exigir ambas condiciones, <strong>O</strong> para aceptar cualquiera o <strong>No</strong> para excluir las coincidencias de la regla siguiente.</li>
+<li>Elige un <strong>Campo</strong> como género, BPM o energía.</li>
+<li>Elige una opción de <strong>Comparación</strong> según el campo.</li>
+<li>Escribe un <strong>Valor</strong> y pulsa <kbd>Intro</kbd> o <strong>Añadir</strong>.</li>
+</ol>
+<ul>
+<li>Excluye remezclas con <strong>Y</strong> → <strong>Título</strong> → <strong>No contiene</strong> → Remix o <strong>No</strong> → <strong>Título</strong> → <strong>Contiene</strong> → Remix. Dos negaciones en el mismo paso se anulan.</li>
+<li>Combina <strong>Ruta</strong> y <strong>Empieza por</strong> para buscar, por ejemplo, en D:\Música\House\.</li>
+<li>Busca archivos grandes con <strong>Tamaño</strong> → <strong>Mayor que</strong> → 10 MB. Se aceptan B, kB, MB y GB. Sin unidad se usan MB.</li>
+<li>La segunda regla de la imagen es <strong>Y → Modificado → Posterior a → 2026-01-31</strong>. Elige <strong>Modificado</strong> o <strong>Creado</strong> y usa <strong>Calendario</strong> o escribe 2026-01-31. <strong>Posterior a</strong> empieza el día siguiente. <strong>Anterior a</strong> termina el día anterior.</li>
+<li>En <strong>Duración</strong>, 3:30 equivale a tres minutos y treinta segundos. <strong>Mayor que</strong> y <strong>Menor que</strong> también sirven para BPM, año, energía, número de pista y número de disco.</li>
+<li><strong>Deshacer paso</strong> recupera la última regla para editarla.</li>
+<li><strong>Limpiar</strong> elimina todas las reglas.</li>
+<li><strong>Guardar</strong> guarda la búsqueda como carpeta virtual en <strong>Todas las bibliotecas</strong>, por ejemplo «Sök 2026-05-01».</li>
+</ul>
+<h2 id="dockning">Acoplar paneles</h2>
+<p>Oculta, mueve o desacopla <strong>Biblioteca</strong> y <strong>Reproductor</strong> para dar más espacio a la lista.</p>
+<figure><a class="zoom" href="bilder/dockning.png" title="Ampliar imagen"><img width="500" src="bilder/dockning.png" alt="Biblioteca contraída en el borde izquierdo"></a><figcaption>La biblioteca queda accesible en una pestaña lateral.</figcaption></figure>
+<ul>
+<li>Pulsa la chincheta del encabezado o elige <strong>Ver</strong> → <strong>Ocultar automáticamente</strong>. Pasa el ratón por la pestaña lateral o púlsala para ver el panel temporalmente.</li>
+<li>Pulsa otra vez la chincheta o usa <strong>Ver</strong> → <strong>Anclar</strong> para dejar abierto el panel.</li>
+<li>Arrastra el separador para ajustar el tamaño.</li>
+<li>Arrastra el encabezado a una guía de acoplamiento para mover el panel.</li>
+<li>Para devolver <strong>Reproductor</strong> debajo de las pistas, arrastra su título sobre <strong>Biblioteca de música</strong>. Suelta sobre la flecha exterior inferior de la guía central cuando la vista previa quede bajo la lista.</li>
+<li>Usa <strong>Ver</strong> → <strong>Desacoplar carpetas</strong> para abrir una ventana aparte y <strong>Ver</strong> → <strong>Acoplar carpetas</strong> para volver a acoplarla.</li>
+<li>Vuelve a abrir <strong>Biblioteca</strong> desde <strong>Ver</strong> → <strong>Carpetas de la biblioteca</strong>. El reproductor no se puede cerrar.</li>
+</ul>
+<p>Para cambiar el tema ve a <strong>Ver</strong> → <strong>Configuración…</strong>. Consulta <a href="#installningar">Configuración</a>.</p>
+<h2 id="installningar">Configuración</h2>
+<p>Abre <strong>Ver</strong> → <strong>Configuración…</strong> y elige una categoría a la izquierda. Los cambios se aplican y se guardan al instante. Pulsa <strong>Cerrar</strong> al terminar.</p>
+<figure><a class="zoom" href="bilder/installningar.png" title="Ampliar imagen"><img width="370" src="bilder/installningar.png" alt="Configuración de apariencia con Español seleccionado"></a><figcaption>Aquí puedes elegir el idioma, el tema y el color de énfasis.</figcaption></figure>
+<h3 id="sprak">Cambiar de idioma</h3>
+<p>Ve a <strong>Ver</strong> → <strong>Configuración…</strong> → <strong>Apariencia</strong> → <strong>Idioma</strong> y elige English, Español o Svenska. Si la interfaz está en inglés, usa <strong>View → Settings… → Appearance → Language</strong>. En sueco, usa <strong>Visa → Inställningar… → Utseende → Språk</strong>.</p>
+<p>Los menús y botones cambian al instante. La aplicación recuerda el idioma al reiniciar. Se conservan los nombres, etiquetas y búsquedas guardadas. En la búsqueda avanzada, <strong>Y</strong>, <strong>O</strong> y <strong>No</strong> corresponden a <strong>And</strong>, <strong>Or</strong> y <strong>Not</strong> en inglés.</p>
+<h3 id="ovriga-installningar">Otros ajustes</h3>
+<ul>
+<li>En <strong>Apariencia</strong> elige <strong>Claro</strong>, <strong>Oscuro</strong> o <strong>Usar tema de Windows</strong> y ajusta <strong>Color de énfasis</strong>. <strong>Restablecer disposición</strong> devuelve los paneles a su posición inicial.</li>
+<li><strong>Columnas</strong> permite elegir las columnas visibles. <strong>Restablecer columnas</strong> recupera el ancho, el orden y la visibilidad originales.</li>
+<li>En <strong>Escaneo</strong> puedes configurar <strong>Escaneo en segundo plano</strong> y <strong>Subcarpetas</strong>.</li>
+<li>En <strong>Archivos y carpetas</strong> puedes abrir las carpetas de datos y registros. Los registros que superan los días indicados se borran al iniciar. Usa <strong>Examinar…</strong> para elegir el ejecutable de QuickPlay. Deja el campo vacío para usar el que acompaña a MyLibrary. Debajo aparece la ruta predeterminada.</li>
+<li>En <strong>Deshacer</strong> configura <strong>Confirmar eliminación</strong> y los límites del historial en días y MB. Usa <strong>Borrar historial</strong>, <strong>Ver historial…</strong> y <strong>Ubicación</strong> para gestionar los cambios guardados.</li>
+<li>Para personalizar los <strong>Atajos de teclado</strong> de la lista, pulsa el botón de un comando y luego la combinación nueva.</li>
+</ul>
+<h2 id="dubletter">Buscar duplicados</h2>
+<p>Localiza pistas guardadas en varios sitios tras varias descargas. Los resultados se guardan en una carpeta virtual para revisarlos cuando quieras.</p>
+<h3 id="dubletter-steg1">Paso 1 · Origen y campos</h3>
+<figure><a class="zoom" href="bilder/dubletter-steg1.png" title="Ampliar imagen"><img width="340" src="bilder/dubletter-steg1.png" alt="Búsqueda de duplicados con Artista y Título seleccionados"></a><figcaption>La búsqueda compara Artista y Título en Todas las bibliotecas.</figcaption></figure>
+<ol>
+<li>Elige <strong>Biblioteca</strong> → <strong>Buscar duplicados…</strong> o haz clic derecho en una carpeta.</li>
+<li>Elige el origen y los campos que deben coincidir, como Artista y Título o Tamaño de archivo. Selecciona al menos un campo de archivo o dos de etiquetas. Duración compara segundos enteros, Ruta de carpeta excluye el nombre y Error de lectura compara los mensajes de error.</li>
+<li>Pulsa <strong>Siguiente</strong>.</li>
+</ol>
+<h3 id="dubletter-steg2">Paso 2 · Revisar y buscar</h3>
+<figure><a class="zoom" href="bilder/dubletter-steg2.png" title="Ampliar imagen"><img width="340" src="bilder/dubletter-steg2.png" alt="Resumen del origen y los campos seleccionados"></a><figcaption>Comprueba los criterios antes de buscar.</figcaption></figure>
+<p>Pulsa <strong>Buscar</strong>. El resultado aparece en <strong>Biblioteca</strong> como una carpeta virtual llamada «Dublett sök AAAA-MM-DD».</p>
+<h3 id="dubletter-steg3">Paso 3 · Abrir duplicados</h3>
+<figure><a class="zoom" href="bilder/dubletter-granska.png" title="Ampliar imagen"><img width="540" src="bilder/dubletter-granska.png" alt="Revisión de duplicados con tres grupos y tres copias marcadas"></a><figcaption>Hay tres grupos y tres archivos marcados. En el primer grupo está marcado Don't Go (Original Mix) - Copy.aif.</figcaption></figure>
+<ol>
+<li>Haz clic derecho en la carpeta de resultados y elige <strong>Abrir duplicados…</strong>.</li>
+<li>Selecciona un archivo y pulsa <strong>Escuchar</strong> o <kbd>Intro</kbd>, o haz doble clic para escucharlo. <strong>Escuchar</strong> y <strong>Buscar y marcar…</strong> están junto a la ruta, debajo de la lista.</li>
+<li>Haz clic derecho en una copia y elige <strong>Marcar archivo</strong> o pulsa <kbd>Espacio</kbd>. <strong>Selección</strong> muestra <strong>● Marcado</strong>. Con <strong>Buscar y marcar…</strong> (+ o −) puedes marcar o desmarcar varios archivos. <strong>Deshacer marca</strong> (<kbd>Ctrl+Z</kbd>) revierte el último cambio de selección.</li>
+</ol>
+<p>Para encontrar copias como las de la imagen, elige <strong>Buscar y marcar…</strong>. Selecciona <strong>Nombre de archivo</strong> y <strong>Añadir marcas</strong>. Escribe <code>copy.</code> con el punto final y deja <strong>Regex</strong> sin marcar. Pulsa <strong>Vista previa</strong>, revisa los archivos y pulsa <strong>Aplicar</strong>.</p>
+<figure><a class="zoom" href="bilder/dubletter-markera.png" title="Ampliar imagen"><img width="410" src="bilder/dubletter-markera.png" alt="Búsqueda por nombre de archivo con tres marcas pendientes"></a><figcaption>La vista previa indica que cambiarán tres marcas.</figcaption></figure>
+<ol start="4">
+<li>El botón indica el número de archivos marcados. En el ejemplo, elige <strong>A la papelera (3)…</strong> o pulsa <kbd>Supr</kbd> y confirma. Los archivos pasan a la papelera de Windows. Si has marcado todo un grupo, MyLibrary vuelve a pedir confirmación.</li>
+<li>Pulsa <strong>Cerrar</strong>. Las marcas se conservan para la siguiente revisión.</li>
+</ol>
+<p>También puedes buscar por tamaño, duración, fecha y error de lectura. Escribe el valor tal como aparece en la lista.</p>
+<p>Pulsa <kbd>Ctrl+Z</kbd> en la ventana principal para deshacer la eliminación. El archivo recupera sus enlaces en los resultados guardados que aún existen. Un grupo vuelve a aparecer cuando tiene al menos dos archivos.</p>
+<h2 id="genre-cleanup">Limpieza de géneros</h2>
+<p>Puedes unificar distintas formas de escribir un género. En la imagen, una pista tiene un espacio de más antes de Dance.</p>
+<figure><a class="zoom" href="bilder/genre-cleanup.png" title="Ampliar imagen"><img width="540" src="bilder/genre-cleanup.png" alt="Géneros de origen, género de destino y vista previa de etiquetas"></a><figcaption>La vista previa muestra el cambio de « Dance» a «Dance» en una pista.</figcaption></figure>
+<ol>
+<li>Selecciona uno o varios <strong>Géneros de origen</strong>. Cada entrada indica el número de pistas.</li>
+<li>Elige o escribe el <strong>Género de destino</strong>.</li>
+<li>Pulsa <strong>Vista previa</strong> y comprueba los archivos afectados.</li>
+<li>Pulsa <strong>Aplicar</strong> para escribir las etiquetas en los archivos.</li>
+<li>Cierra la ventana con ×.</li>
+</ol>
+<h3 id="genre-tips">Consejos</h3>
+<ul>
+<li>Usa <strong>Filtrar géneros de origen…</strong> para encontrar variantes rápidamente.</li>
+<li><strong>Aplicar</strong> crea un solo paso en el historial. Pulsa <kbd>Ctrl+Z</kbd> en la ventana principal para recuperar los géneros anteriores. Consulta <a href="#angra">Deshacer y rehacer</a>.</li>
+<li><strong>Cancelar</strong> detiene el proceso al terminar el archivo actual. Los ya modificados conservan el género nuevo.</li>
+<li><kbd>Intro</kbd> muestra la vista previa o aplica los cambios.</li>
+</ul>
+<h2 id="djset">Crear sesión de DJ</h2>
+<p>Crea una lista pista a pista. MyLibrary propone qué poner a continuación según la tonalidad, los BPM, la energía y el género de la última pista.</p>
+<figure><a class="zoom" href="bilder/djset.png" title="Ampliar imagen"><img width="540" src="bilder/djset.png" alt="Sesión con filtros, sugerencias, lista y reproductor"></a><figcaption>Con la pista de Wuki a 125 BPM y un margen del ±4 %, aparecen 15 sugerencias de ZipDJ.</figcaption></figure>
+<h3 id="djset-nytt">Empezar una sesión</h3>
+<p>Haz clic derecho en una pista y selecciona <strong>Crear sesión de DJ</strong>. Esta pista abre la lista y sirve de referencia para las primeras sugerencias.</p>
+<h3 id="djset-filter">Filtros</h3>
+<ul>
+<li><strong>Biblioteca</strong> permite elegir el origen. Despliega el mismo árbol de la ventana principal y selecciona una subcarpeta, una carpeta virtual o una búsqueda guardada para limitar las sugerencias.</li>
+<li><strong>BPM</strong> admite diferencias de tempo de ±2, ±4, ±6, ±8, ±16 o ±50 %.</li>
+<li><strong>Medio/doble tempo</strong> incluye pistas a la mitad o al doble de tempo.</li>
+<li><strong>Estilo</strong> determina qué movimientos de Camelot se aceptan.</li>
+<li>Elige niveles en <strong>Energía</strong> o usa <strong>Seguir pista de referencia</strong> con ±1 (predeterminado), ±2 o ±3 niveles. Al elegirlos todos aparece <strong>Energía · Todas</strong>.</li>
+<li>Elige un género de la lista. Pulsa la × de un género seleccionado para quitarlo.</li>
+</ul>
+<p>Escribe parte de un nombre como <strong>house</strong> y elige <strong>Añadir todos los resultados</strong>. Se conservan las selecciones anteriores sin duplicar géneros.</p>
+<figure><a class="zoom" href="bilder/djset-genre.png" title="Ampliar imagen"><img width="500" src="bilder/djset-genre.png" alt="Menú de géneros filtrado por house"></a><figcaption>La búsqueda de house encuentra 15 géneros. Elige Añadir todos los resultados (15) para incluirlos.</figcaption></figure>
+<h3 id="djset-saknas">Pistas sin BPM, tonalidad o energía</h3>
+<p>Normalmente las sugerencias requieren los tres valores. Estas opciones permiten incluir pistas con datos incompletos.</p>
+<ul>
+<li><strong>Sin BPM</strong> en la fila de filtros.</li>
+<li><strong>Incluir pistas sin tonalidad</strong> en <strong>Estilo</strong>. El botón indica que se admiten pistas sin tonalidad.</li>
+<li><strong>Incluir pistas sin energía</strong> en <strong>Energía</strong>. El botón indica que se admiten pistas sin energía.</li>
+</ul>
+<p>Cada opción admite solo la ausencia del dato indicado. Los valores conocidos deben superar los filtros. Si faltan BPM y tonalidad, activa ambas opciones. Un guion indica que no se puede calcular la diferencia. El estado muestra cuántas pistas se han omitido por datos ausentes. Si a la pista de referencia le faltan BPM o tonalidad, activa la opción indicada para ver sugerencias.</p>
+<h3 id="djset-resultat">Resultados y escucha previa</h3>
+<p>Compara el estilo de mezcla y las diferencias de BPM y energía. Pulsa <kbd>Espacio</kbd> para escuchar. Cuatro barras de color a la izquierda de la biblioteca, los resultados y la lista identifican la pista cargada. Se mueven durante la reproducción y se detienen en pausa. Usa <strong>Añadir</strong>, haz doble clic o pulsa <kbd>Intro</kbd> para añadir una pista.</p>
+<h3 id="djset-spellista">Lista de reproducción</h3>
+<ul>
+<li>Arrastra el asa para reordenar las pistas. La papelera quita la pista de la lista.</li>
+<li>Debajo de la lista aparecen el número de pistas y la duración total.</li>
+<li>Selecciona una pista de la lista para cargarla. Pulsa <strong>Reproducir</strong> para empezar desde el principio aunque esté sonando una sugerencia.</li>
+<li><strong>La última pista guía las sugerencias.</strong> Al añadir, mover o quitar esa pista se actualizan los resultados.</li>
+</ul>
+<h3 id="djset-spara">Guardar, cerrar y volver a editar</h3>
+<ol>
+<li>Escribe el <strong>Nombre de la lista</strong> y pulsa <strong>Guardar lista</strong>.</li>
+<li>Cierra la ventana. La lista aparece con ♫ en <strong>Biblioteca</strong>.</li>
+<li>Para continuar más tarde, haz clic derecho en la lista y elige <strong>Editar lista</strong>.</li>
+</ol>
+<h2 id="planera-set">Planificar una sesión de DJ</h2>
+<p>Piensa en el efecto de cada transición. Combina tonalidad, tempo y energía para dar forma a la sesión.</p>
+<h3 id="planera-key">Tonalidad</h3>
+<p>Empieza con el mismo código Camelot, un número contiguo (8A → 9A) o un cambio de letra (8A → 8B). Prueba dos pasos o una diagonal para crear contraste. Si las tonalidades chocan, mezcla pasajes de descanso con introducciones y guíate por el oído.</p>
+<h3 id="planera-bpm">BPM</h3>
+<table>
+<tr><th>Diferencia</th><th>Orientación</th></tr>
+<tr><td>±2 %</td><td>Ideal</td></tr>
+<tr><td>±4 %</td><td>Aceptable</td></tr>
+<tr><td>±6 %</td><td>Al límite</td></tr>
+<tr><td>±8 %</td><td>Último recurso</td></tr>
+</table>
+<p>Para diferencias mayores prueba medio tempo o tempo doble, cambia la velocidad poco a poco durante varias pistas, bloquea la tonalidad o haz un corte directo.</p>
+<h3 id="planera-energi">Energía</h3>
+<p>Deja que el público recupere el aliento entre picos. Prueba estas curvas de energía.</p>
+<ul>
+<li><strong>Apertura</strong> · 5, 5, 6, 6, 7, 6, 6, 7, 8 … Sube poco a poco y deja margen al artista principal.</li>
+<li><strong>Hora punta</strong> · 8, 8, 6, 7, 6, 7, 9, 7 … Mantén una base alta con bajadas claras.</li>
+<li><strong>Cierre</strong> · 7, 8, 7, 6, 6, 5, 5, 4 … Baja la intensidad con suavidad.</li>
+</ul>
+<h3 id="planera-fraser">Frases y preparación</h3>
+<ul>
+<li>Lanza la siguiente pista al comienzo de una frase, normalmente cada 8, 16 o 32 compases.</li>
+<li>Mezcla el final de una pista con la introducción de otra para una transición suave o enlaza dos drops para causar impacto.</li>
+<li>Coloca puntos cue en la introducción, el breakdown, el drop y el final.</li>
+<li>Comprueba tonalidad, BPM y energía en MyLibrary. Prepara más pistas de las que piensas usar.</li>
+</ul>
+<h2 id="fordjupning">Para profundizar</h2>
+<p>Estas notas resumen técnicas de Mixed In Key. Los enlaces llevan a las guías originales.</p>
+<h3 id="energy-level">Nivel de energía</h3>
+<p>Valora las pistas del 1 al 10 y ordena la lista por energía. Subir de nivel en nivel ayuda a que el cambio resulte natural.</p>
+<p class="source">Fuente · <a href="https://mixedinkey.com/harmonic-mixing-guide/sorting-playlists-by-energy-level/">Mixed In Key – Sorting playlists by energy level</a></p>
+<h3 id="camelot">La rueda Camelot y los saltos de tonalidad</h3>
+<p>Camelot identifica cada tonalidad con un número del 1 al 12 y una letra, A para menor o B para mayor. Prueba el mismo código, un número vecino o el mismo número con otra letra. Los saltos grandes en la rueda permiten cambiar el ambiente o elevar la energía.</p>
+<figure><a class="zoom" href="../../CamelotWheel-Official.webp" title="Ampliar imagen"><img width="400" src="../../CamelotWheel-Official.webp" alt="Rueda con tonalidades y códigos Camelot del 1A al 12B"></a><figcaption>Rueda Camelot de Mixed In Key.</figcaption></figure>
+<figure><a class="zoom" href="../../Camelot-Wheel-Chart.webp" title="Ampliar imagen"><img width="480" src="../../Camelot-Wheel-Chart.webp" alt="Códigos Camelot compatibles según la tonalidad inicial y el tipo de transición"></a><figcaption>Tabla de mezclas armónicas de Mixed In Key.</figcaption></figure>
+<p class="source">Fuente · <a href="https://mixedinkey.com/harmonic-mixing-guide/">Mixed In Key – Harmonic mixing guide</a></p>
+<h3 id="energy-boost">Subida de energía</h3>
+<p>Avanza dos pasos en sentido horario, por ejemplo 8A → 10A. Reserva este impulso para momentos puntuales, quizá cada 20–30 minutos, para mantener el efecto.</p>
+<p class="source">Fuente · <a href="https://mixedinkey.com/harmonic-mixing-guide/energy-boost-dj-mixing-tutorial/">Mixed In Key – Energy boost mixing</a></p>
+<h3 id="jaws-mix">Mezcla Jaws</h3>
+<p>Retrocede cinco pasos, por ejemplo 8A → 3A, para crear un ambiente más oscuro y acumular tensión antes de un gran drop.</p>
+<p class="source">Fuente · <a href="https://mixedinkey.com/jaws-mix/">Mixed In Key – Jaws mix</a></p>
+<h3 id="pay-attention-mix">Mezcla Pay Attention</h3>
+<p>Retrocede tres pasos o avanza nueve para captar la atención del público con un cambio inesperado y musical.</p>
+<p class="source">Fuente · <a href="https://mixedinkey.com/pay-attention-mix/">Mixed In Key – Pay attention mix</a></p>
+<p>Más información en <a href="https://mixedinkey.com/harmonic-mixing-guide/">https://mixedinkey.com/harmonic-mixing-guide/</a> y <a href="https://mixedinkey.com/camelot-wheel/">https://mixedinkey.com/camelot-wheel/</a></p>
+</main>
+</div>
+</body>
+</html>

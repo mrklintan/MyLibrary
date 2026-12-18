@@ -223,12 +223,20 @@ internal partial class Checks
         Check(File.ReadAllLines(m3u).Skip(1).SequenceEqual([Track("Relativ"),Track("Intro")]),"M3U bevarar sparad ordning efter redigering och återöppning");
         var csv=Path.Combine(temp,"kväll.csv");
         new LibraryExport(db).Run(saved,false,ExportFormat.Csv,csv);
-        Check(File.ReadAllLines(csv)[1].Contains(Track("Relativ")),"CSV följer setordningen");
+        var lines=File.ReadAllLines(csv);
+        Check(lines[0].Contains("\"Titel\"") && lines[0].Contains("\"Sökväg\"") && lines[1].Contains(Track("Relativ")),
+            "CSV behåller svenska kolumnnycklar och följer setordningen");
 
         Templated(form);Templated(other);
         var player=form.Player;var second=other.Player;
         WpfKey(other.Hits.List,SW.Input.Key.Space);
         Check(second.Track==Track("Relativ") && second.IsPlaying,"Mellanslag spelar den markerade träffen");
+        foreach(var (code,pause) in new[]{("en","Pause"),("es","Pausar"),("sv","Pausa")}){
+            MyLibrary.Shell.UiText.Current.Apply(code);
+            second.RefreshLanguage();
+            Check(second.IsPlaying && second.Track==Track("Relativ") && second.ToggleButton.ToolTip?.ToString()?.StartsWith(pause)==true,
+                $"Spelaren behåller spåret och visar rätt pausknapp vid byte till {code}");
+        }
         WpfKey(other.Hits.List,SW.Input.Key.Space);
         Check(!second.IsPlaying,"Mellanslag pausar den markerade träffen");
         other.SetList.SelectedIndex=0;

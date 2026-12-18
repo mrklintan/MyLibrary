@@ -16,41 +16,41 @@ internal sealed class HistoryWindow : Ui.FluentWindow
         public UndoItem Item=>item;
         public bool Selected { get=>selected; set{selected=value;changed();} }
         public string File=>Path.GetFileName(item.NewPath.Length>0?item.NewPath:item.OldPath);
-        public string Field=>item.Field;
+        public string Field=>UiLabels.Label(item.Field);
         public string Before=>item.Before;
-        public string After=>item.Kind==UndoItem.RecycleKind && item.After.Length==0?"Papperskorgen":item.After;
-        public string Status=>item.Undone?"Ångrad":"Utförd";
+        public string After=>item.Kind==UndoItem.RecycleKind && item.After.Length==0?UiText.Current["RecycleBin"]:item.After;
+        public string Status=>item.Undone?UiText.Current["Undone"]:UiText.Current["Completed"];
     }
 
     readonly LibraryWorkspace workspace;
     readonly bool dark;
     readonly Controls.DataGrid steps=Grid();
     readonly Controls.DataGrid files=Grid();
-    readonly Ui.TextBox filter=new(){PlaceholderText="Filtrera på filnamn",Margin=new SW.Thickness(0,0,0,8)};
+    readonly Ui.TextBox filter=new(){PlaceholderText=UiText.Current["FilterByFileName"],Margin=new SW.Thickness(0,0,0,8)};
     readonly Controls.TextBlock hint=new(){TextWrapping=SW.TextWrapping.Wrap,Margin=new SW.Thickness(0,8,0,0)};
-    readonly Ui.Button run=DialogFrame.Secondary("Ångra steget");
-    readonly Ui.Button remove=DialogFrame.Secondary("Ta bort ur historiken");
+    readonly Ui.Button run=DialogFrame.Secondary(UiText.Current["UndoStepText"]);
+    readonly Ui.Button remove=DialogFrame.Secondary(UiText.Current["RemoveFromHistory"]);
     List<FileRow> rows=[];
 
     internal HistoryWindow(LibraryWorkspace workspace,bool dark)
     {
         this.workspace=workspace;this.dark=dark;
-        Title="Ångerhistorik";
+        Title=UiText.Current["UndoHistory"];
         Width=960;Height=680;MinWidth=640;MinHeight=480;
-        AddColumn(steps,"Steg","Title",60);AddColumn(steps,"Datum","Created",20,"g");AddColumn(steps,"Status","Status",20);
+        AddColumn(steps,UiText.Current["Step"],"Title",60);AddColumn(steps,UiText.Current["Date"],"Created",20,"g");AddColumn(steps,UiText.Current["Status"],"Status",20);
         files.IsReadOnly=false;
         // The column's own checkbox style is the plain system one; base it on the themed CheckBox instead.
         var check=new SW.Style(typeof(Controls.CheckBox),SW.Application.Current.TryFindResource(typeof(Controls.CheckBox)) as SW.Style);
         check.Setters.Add(new SW.Setter(SW.FrameworkElement.HorizontalAlignmentProperty,SW.HorizontalAlignment.Center));
         check.Setters.Add(new SW.Setter(SW.FrameworkElement.MinWidthProperty,0.0));
-        files.Columns.Add(new Controls.DataGridCheckBoxColumn{Header="Välj",Width=56,ElementStyle=check,EditingElementStyle=check,
+        files.Columns.Add(new Controls.DataGridCheckBoxColumn{Header=UiText.Current["Select"],Width=56,ElementStyle=check,EditingElementStyle=check,
             Binding=new WData.Binding(nameof(FileRow.Selected)){UpdateSourceTrigger=WData.UpdateSourceTrigger.PropertyChanged}});
-        foreach(var (title,property,weight) in new[]{("Fil","File",30),("Fält","Field",12),("Före","Before",24),("Efter","After",24),("Status","Status",10)})
+        foreach(var (title,property,weight) in new[]{(UiText.Current["File"],"File",30),(UiText.Current["Field"],"Field",12),(UiText.Current["Before"],"Before",24),(UiText.Current["After"],"After",24),(UiText.Current["Status"],"Status",10)})
             AddColumn(files,title,property,weight);
         foreach(var column in files.Columns.Skip(1))column.IsReadOnly=true;
-        SW.Automation.AutomationProperties.SetName(steps,"Steg");
-        SW.Automation.AutomationProperties.SetName(files,"Filer i steget");
-        SW.Automation.AutomationProperties.SetName(filter,"Filtrera på filnamn");
+        SW.Automation.AutomationProperties.SetName(steps,UiText.Current["Step"]);
+        SW.Automation.AutomationProperties.SetName(files,UiText.Current["FilesInThisStep"]);
+        SW.Automation.AutomationProperties.SetName(filter,UiText.Current["FilterByFileName"]);
         SW.Automation.AutomationProperties.SetLiveSetting(hint,SW.Automation.AutomationLiveSetting.Polite);
 
         var layout=new Controls.Grid();
@@ -62,10 +62,10 @@ internal sealed class HistoryWindow : Ui.FluentWindow
         stepButtons.Children.Add(run);stepButtons.Children.Add(remove);
         var middle=new Controls.StackPanel();
         middle.Children.Add(stepButtons);middle.Children.Add(hint);
-        middle.Children.Add(DialogFrame.Caption("Filer i steget"));middle.Children.Add(filter);
+        middle.Children.Add(DialogFrame.Caption(UiText.Current["FilesInThisStep"]));middle.Children.Add(filter);
         Controls.Grid.SetRow(middle,1);Controls.Grid.SetRow(files,2);
         layout.Children.Add(steps);layout.Children.Add(middle);layout.Children.Add(files);
-        DialogFrame.Compose(this,layout,true,DialogFrame.CloseButton(this)).ShowMaximize=true;
+        DialogFrame.Compose(this,layout,true,DialogFrame.CloseButton(this));
 
         steps.SelectionChanged+=(_,_)=>LoadFiles();
         filter.TextChanged+=(_,_)=>files.Items.Filter=Matches;
@@ -80,8 +80,26 @@ internal sealed class HistoryWindow : Ui.FluentWindow
     static Controls.DataGrid Grid()=>new(){IsReadOnly=true,AutoGenerateColumns=false,CanUserAddRows=false,CanUserDeleteRows=false,
         SelectionMode=Controls.DataGridSelectionMode.Single,SelectionUnit=Controls.DataGridSelectionUnit.FullRow};
 
-    static void AddColumn(Controls.DataGrid grid,string title,string property,int weight,string? format=null)=>
-        grid.Columns.Add(TemplatePanel.Column(title,property,weight,format));
+    static void AddColumn(Controls.DataGrid grid,string title,string property,int weight,string? format=null)
+    {
+        var column=TemplatePanel.Column(title,property,weight,format);
+        if(property==nameof(UndoStep.Status))column.MinWidth=72;
+        if(property==nameof(UndoStep.Title)){
+            var binding=(WData.Binding)column.Binding;
+            binding.Path=new SW.PropertyPath(".");
+            binding.Converter=new StepTitle();
+        }
+        if(property==nameof(UndoStep.Status) && grid.IsReadOnly)
+            ((WData.Binding)column.Binding).Converter=UiLabels.Instance;
+        grid.Columns.Add(column);
+    }
+
+    sealed class StepTitle : WData.IValueConverter
+    {
+        public object Convert(object value,Type type,object parameter,System.Globalization.CultureInfo culture)
+            =>value is UndoStep step?LibraryWorkspace.HistoryTitle(step):"";
+        public object ConvertBack(object value,Type type,object parameter,System.Globalization.CultureInfo culture)=>WData.Binding.DoNothing;
+    }
 
     UndoStep? Selected=>steps.SelectedItem as UndoStep;
 
@@ -112,11 +130,11 @@ internal sealed class HistoryWindow : Ui.FluentWindow
     {
         bool any=Selected!=null;
         run.IsEnabled=remove.IsEnabled=any;
-        DialogFrame.Relabel(run,Redo?"Gör om steget":"Ångra steget");
+        DialogFrame.Relabel(run,Redo?UiText.Current["RedoStep"]:UiText.Current["UndoStepText"]);
         int chosen=rows.Count(r=>r.Selected);
-        hint.Text=!any?"Historiken är tom."
-            : chosen==0?"Markera filer för att bara ångra eller göra om dem. Utan markering gäller hela steget."
-            : $"{chosen:N0} {(chosen==1?"fil":"filer")} markerade.";
+        hint.Text=!any?UiText.Current["HistoryIsEmpty"]
+            : chosen==0?UiText.Current["SelectFilesToUndoOrRedoOnlyThoseFilesLea"]
+            : chosen==1?UiText.Current["SelectedFile"]:UiText.Format("SelectedFiles",chosen);
     }
 
     void RunSelected()
@@ -124,9 +142,9 @@ internal sealed class HistoryWindow : Ui.FluentWindow
         if(Selected is not {} step)return;
         bool redo=Redo;
         var chosen=rows.Any(r=>r.Selected)?rows.Where(r=>r.Selected).Select(r=>r.Item.Id).ToArray():null;
-        string question=redo?$"Gör om '{step.Title}'?":$"Ångra '{step.Title}'?";
-        if(chosen!=null)question+=$"\n\nGäller {chosen.Length:N0} markerade {(chosen.Length==1?"fil":"filer")}.";
-        if(MessageDialog.Show(new SW.Interop.WindowInteropHelper(this).Handle,dark,question,redo?"Gör om":"Ångra",
+        string question=redo?UiText.Format("AskRedo",LibraryWorkspace.HistoryTitle(step)):UiText.Format("AskUndo",LibraryWorkspace.HistoryTitle(step));
+        if(chosen!=null)question+=chosen.Length==1?UiText.Current["AppliesToFile"]:UiText.Format("AppliesToFiles",chosen.Length);
+        if(MessageDialog.Show(new SW.Interop.WindowInteropHelper(this).Handle,dark,question,redo?UiText.Current["Redo"]:UiText.Current["Undo"],
             SW.MessageBoxButton.YesNo,SW.MessageBoxImage.Question,SW.MessageBoxResult.No)!=SW.MessageBoxResult.Yes)return;
         workspace.RunStep(step,chosen,redo);
     }

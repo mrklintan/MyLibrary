@@ -11,15 +11,15 @@ namespace MyLibrary.Shell.Settings;
 
 internal sealed class ShortcutSettings(ISettingsService settings,LibraryWorkspace workspace) : SettingsCategory(settings)
 {
-    public override string Name=>"Kortkommandon";
+    public override string Name=>UiText.Current["Shortcuts"];
     public override Ui.SymbolRegular Icon=>Ui.SymbolRegular.Keyboard24;
 
     internal override SW.FrameworkElement CreateView()
     {
         var panel=new Controls.StackPanel();
         static Controls.TextBlock Text(string text)=>new(){Text=text,TextWrapping=SW.TextWrapping.Wrap,VerticalAlignment=SW.VerticalAlignment.Center};
-        panel.Children.Add(Text("Gäller låtlistan i Musikbibliotek. Klicka på en knapp och tryck önskade tangenter. Backsteg tar bort genvägen. Esc avbryter."));
-        var reset=DialogFrame.Secondary("Återställ kortkommandon");
+        panel.Children.Add(Text(UiText.Current["ForTheMusicLibraryTrackListClickAButtonA"]));
+        var reset=DialogFrame.Secondary(UiText.Current["ResetShortcuts"]);
         reset.HorizontalAlignment=SW.HorizontalAlignment.Left;
         reset.Margin=new SW.Thickness(0,8,0,12);
         panel.Children.Add(reset);
@@ -32,7 +32,7 @@ internal sealed class ShortcutSettings(ISettingsService settings,LibraryWorkspac
             active=null;
             if(message.Parent is Controls.Panel parent)parent.Children.Remove(message);
             foreach(var (item,button) in buttons)
-                button.Content=item.Gesture(Settings.Current) is {Length:>0} key?key:"Ingen";
+                button.Content=item.Gesture(Settings.Current) is {Length:>0} key?ListShortcut.DisplayGesture(key):UiText.Current["None"];
             workspace.Player.SetPlaybackShortcut(ListShortcut.Listen.Gesture(Settings.Current));
         }
         reset.Click+=(_,_)=>{Change(Settings.Current.ListShortcuts.Clear);EndCapture();};
@@ -50,8 +50,8 @@ internal sealed class ShortcutSettings(ISettingsService settings,LibraryWorkspac
                 if(active!=null)EndCapture();
                 button.Focus();
                 active=item;
-                button.Content="Tryck tangenter…";
-                message.Text="Välj en bokstav, siffra, F1–F12, Mellanslag, Enter eller Delete, med eller utan Ctrl och Shift.";
+                button.Content=UiText.Current["PressKeys"];
+                message.Text=UiText.Current["ChooseALetterDigitF1F12SpaceEnterOrDelet"];
                 panel.Children.Insert(panel.Children.IndexOf(row)+1,message);
                 message.Dispatcher.InvokeAsync(()=>message.BringIntoView());
             };
@@ -62,11 +62,11 @@ internal sealed class ShortcutSettings(ISettingsService settings,LibraryWorkspac
                 if(e.Key==Input.Key.Escape){EndCapture();return;}
                 string key=ListShortcut.GestureFor(e.Key,Input.Keyboard.Modifiers);
                 if(key=="" && e.Key!=Input.Key.Back){
-                    message.Text="Tangenten är reserverad eller stöds inte. Välj en annan.";
+                    message.Text=UiText.Current["ThisKeyIsReservedOrUnsupportedChooseAnot"];
                     return;
                 }
                 if(ListShortcut.Find(Settings.Current,key) is {} conflict && conflict!=item){
-                    message.Text=$"{key} används redan för {conflict.Title}. Välj en annan kombination.";
+                    message.Text=UiText.Format("ShortcutConflict",ListShortcut.DisplayGesture(key),conflict.Title);
                     return;
                 }
                 Change(()=>{

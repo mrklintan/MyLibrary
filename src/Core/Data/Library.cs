@@ -6,9 +6,9 @@ namespace MyLibrary.Data;
 
 public partial class Library(string file) : ILibrary
 {
-    public SqliteConnection Open(bool readOnly = false)
+    public SqliteConnection Open(bool readOnly = false,bool pooling=true)
     {
-        var c = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file, Mode = readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWriteCreate, ForeignKeys=true, DefaultTimeout = 15 }.ToString());
+        var c = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file, Pooling=pooling, Mode = readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWriteCreate, ForeignKeys=true, DefaultTimeout = 15 }.ToString());
         c.Open();
         c.CreateFunction<string?,string>("fold",s=>s?.ToLowerInvariant()??"",true);
         c.CreateFunction<string,string,bool>("under_root",UnderRoot,true);
@@ -56,11 +56,14 @@ public partial class Library(string file) : ILibrary
               parent INTEGER NOT NULL REFERENCES collection_nodes(id) ON DELETE CASCADE);
             CREATE INDEX IF NOT EXISTS by_view_parent ON view_placement(parent);
             """);
-        foreach (var column in new[]{"musical_key","energy","created","duration"})
+        foreach (var column in new[]{"musical_key","energy","created","duration","disc","track_count","disc_count"})
         {
             using var exists = Command(c,"SELECT count(*) FROM pragma_table_info('songs') WHERE name=$p0",column);
-            if ((long)exists.ExecuteScalar()! == 0) Exec(c,$"ALTER TABLE songs ADD COLUMN {column} {(column is "created" or "duration"?"INTEGER":"TEXT")}");
+            if ((long)exists.ExecuteScalar()! == 0) Exec(c,$"ALTER TABLE songs ADD COLUMN {column} {(column is "created" or "duration" or "track_count" or "disc_count"?"INTEGER":"TEXT")}");
         }
+        // A deleted view's integer id can be reused before a file is restored.
+        using var identityColumn=Command(c,"SELECT count(*) FROM pragma_table_info('saved_views') WHERE name='restore_key'");
+        if((long)identityColumn.ExecuteScalar()! == 0)Exec(c,"ALTER TABLE saved_views ADD COLUMN restore_key TEXT");
         using var markColumn=Command(c,"SELECT count(*) FROM pragma_table_info('saved_members') WHERE name='marked'");
         if ((long)markColumn.ExecuteScalar()! == 0) Exec(c,"ALTER TABLE saved_members ADD COLUMN marked INTEGER NOT NULL DEFAULT 0");
         Exec(c,"""
@@ -107,11 +110,11 @@ public partial class Library(string file) : ILibrary
     public static string Prefix(string path) => Path.EndsInDirectorySeparator(path) ? path : path + Path.DirectorySeparatorChar;
     public sealed record SearchQuery(string Sql, Dictionary<string,string> Parameters);
 
-    public static SearchQuery BuildQuery(string dir,bool recursive,IEnumerable<Rule> rules, IReadOnlyCollection<string>? paths=null,long? viewId=null,bool groups=false,bool fileDetails=false,bool media=false,string? root=null,long? collection=null,bool showMissing=false,bool includeNestedViews=true,bool includeCreated=false)
+    public static SearchQuery BuildQuery(string dir,bool recursive,IEnumerable<Rule> rules, IReadOnlyCollection<string>? paths=null,long? viewId=null,bool groups=false,bool fileDetails=false,bool media=false,string? root=null,long? collection=null,bool showMissing=false,bool includeNestedViews=true,bool includeCreated=false,IReadOnlyCollection<string>? hiddenRoots=null)
     {
         var (filter, values) = Engine.Compile(rules);
         var parameters = values.Select((value,index)=>(value,index)).ToDictionary(p=>"$p"+p.index,p=>p.value);
-        string sql = "SELECT name AS Filnamn,artist AS Artist,title AS Titel,album AS Album,year AS År,genre AS Genre,comment AS Kommentar,albumartist AS Albumartist,track AS Spårnummer,composer AS Kompositör,bpm AS BPM,path AS Sökväg,error AS Läsfel,coalesce(musical_key,'') AS Key,coalesce(energy,'') AS Energi FROM songs WHERE 1=1";
+        string sql = "SELECT name AS Filnamn,artist AS Artist,title AS Titel,album AS Album,year AS År,genre AS Genre,comment AS Kommentar,albumartist AS Albumartist,track AS Spårnummer,coalesce(disc,'') AS Disknummer,composer AS Kompositör,bpm AS BPM,path AS Sökväg,error AS Läsfel,coalesce(musical_key,'') AS Key,coalesce(energy,'') AS Energi FROM songs WHERE 1=1";
         if(media || fileDetails)sql=sql.Replace(" FROM songs WHERE",", size AS Storlek, duration AS Längd FROM songs WHERE");
         if(fileDetails)sql=sql.Replace(" FROM songs WHERE",", stamp AS Ändrad FROM songs WHERE");
         if(includeCreated)sql=sql.Replace(" FROM songs WHERE",", created AS Skapad FROM songs WHERE");
@@ -149,12 +152,42 @@ public partial class Library(string file) : ILibrary
             sql+=" AND "+RootOwnerCondition;
             parameters["$root"]=root;
         }
+        // A shared track remains visible through any other physical root covering it.
+        if(hiddenRoots is {Count:>0} && dir.Length==0 && viewId==null && collection==null){
+            sql+=" AND EXISTS (SELECT 1 FROM roots r WHERE r.path COLLATE NOCASE NOT IN (SELECT value FROM json_each($hiddenRoots)) AND under_root(songs.dir,r.path))";
+            parameters["$hiddenRoots"]=System.Text.Json.JsonSerializer.Serialize(hiddenRoots);
+        }
         if (filter.Length > 0) sql += " AND " + filter;
         if(showMissing && collection.HasValue)sql=IncludeMissing(sql);
         return new(sql + (groups?" ORDER BY m.group_no,":" ORDER BY ") + "artist COLLATE NOCASE,title COLLATE NOCASE,name COLLATE NOCASE",parameters);
     }
 
     public DataTable Query(string dir,bool recursive,IEnumerable<Rule> rules) => Query(BuildQuery(dir,recursive,rules));
+
+    // Snapshot the complete scope once, before the user edits a naming template.
+    public void PrepareTrackWidths(DataTable rows,long? playlist)
+    {
+        using var c=Open(true);
+        using var query=Command(c,"""
+            SELECT path,albumartist,album,dir,disc,track,track_count FROM songs
+            WHERE error='' AND track<>'' AND ($p0=0 OR path IN (SELECT path FROM collection_links WHERE node=$p0))
+            """,playlist??0);
+        using var reader=query.ExecuteReader();
+        var paths=rows.Rows.Cast<System.Data.DataRow>().Select(r=>(string)r["Sökväg"]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var selected=new List<(string Path,string Group,long Total)>();
+        var maxima=new Dictionary<string,long>(StringComparer.OrdinalIgnoreCase);
+        while(reader.Read()){
+            string path=reader.GetString(0),album=reader[2].ToString()!,artist=reader[1].ToString()!;
+            string group=playlist!=null?"":$"{(album.Length==0 || artist.Length==0?reader[3]:artist)}\0{album}\0{reader[4]}";
+            if(!long.TryParse(reader[5].ToString(),out var number))continue;
+            maxima[group]=Math.Max(maxima.GetValueOrDefault(group),number);
+            if(paths.Contains(path))selected.Add((path,group,reader.IsDBNull(6)?0:reader.GetInt64(6)));
+        }
+        var widths=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
+        foreach(var (path,group,total) in selected)
+            widths[path]=Math.Max(2,(total>0?total:maxima[group]).ToString().Length);
+        rows.ExtendedProperties["TrackWidths"]=widths;
+    }
 
     public DataTable Query(SearchQuery query)
     {
@@ -165,7 +198,7 @@ public partial class Library(string file) : ILibrary
         var columns=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         using(var names=schema.ExecuteReader())while(names.Read())columns.Add(names.GetString(0));
         var missing=new List<string>();
-        foreach(var name in new[]{"musical_key","energy","created","duration"})
+        foreach(var name in new[]{"musical_key","energy","created","duration","disc","track_count","disc_count"})
             if(!columns.Contains(name))missing.Add($"NULL AS {name}");
         cmd.CommandText=missing.Count==0 ? query.Sql
             : $"WITH songs AS (SELECT *, {string.Join(", ",missing)} FROM main.songs) "+query.Sql;

@@ -1,11 +1,11 @@
 ﻿<#
 .SYNOPSIS
-  Tar skärmbilder av MyLibrary och bygger Doc\Handbok.html med inbäddade bilder.
+  Tar skärmbilder av MyLibrary och bygger en fristående språkversion med inbäddade bilder.
 .DESCRIPTION
   Fångsten startar Release\MyLibrary.exe mot en temporär kopia av datamappen, en gång per scen.
   Den styr appen med UI Automation och meddelanden till appens egna fönster och fångar bara dessa
   fönster med PrintWindow. Originaldatat läses bara och kontrolleras med hash efteråt.
-  Bygget läser Doc\Handbok\innehall.html, sätter in den i mall.html, bygger innehållsförteckningen
+  Bygget läser Doc\Handbok\<språk>\innehall.html, sätter in den i mall.html, bygger innehållsförteckningen
   från h2/h3, bäddar in alla <img> som data-URI och stoppar vid saknade bilder, saknad alt-text,
   externa resurser, dubbla id:n eller trasiga ankarlänkar.
 .EXAMPLE
@@ -14,20 +14,36 @@
   .\.agents\skills\mylibrary-handbok\handbok.ps1 -Only djset     # fånga en scen och bygg
 #>
 param(
+    [ValidateSet('sv','en','es')][string]$Language = 'sv',
     [switch]$SkipCapture,
     [switch]$CaptureOnly,
     [string[]]$Only,
     [string]$Exe,
+    [string]$DuplicateView = 'Dublett sök 2026-12-09',
     [string]$Data = (Join-Path $env:LOCALAPPDATA 'MyLibrary')
 )
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 if (-not $Exe) { $Exe = Join-Path $Repo 'Release\MyLibrary.exe' }
-$Source = Join-Path $Repo 'Doc\Handbok'
+$Language = $Language.ToLowerInvariant()
+$book = @{
+    sv = @{ File='Handbok_sv.html'; Title='MyLibrary – användarhandbok'; Skip='Hoppa till innehållet'; Contents='Innehåll'; Navigation='Innehållsförteckning' }
+    en = @{ File='handbook_en.html'; Title='MyLibrary – User guide'; Skip='Skip to content'; Contents='Contents'; Navigation='Table of contents' }
+    es = @{ File='Manual_es.html'; Title='MyLibrary – Manual de usuario'; Skip='Saltar al contenido'; Contents='Contenido'; Navigation='Índice' }
+}[$Language]
+$Source = Join-Path $Repo "Doc\Handbok\$Language"
 $Images = Join-Path $Source 'bilder'
-$Output = Join-Path $Repo 'Doc\Handbok.html'
+$Output = Join-Path (Join-Path $Repo 'Doc') $book.File
 
 function Invoke-Capture {
+    # Läs de namn som UI Automation ser. Sökregler och lagrade fältnamn är språkoberoende.
+    $ui = @{}
+    $resources = @('Strings.resx')
+    if ($Language -ne 'en') { $resources += "Strings.$Language.resx" }
+    foreach ($file in $resources) {
+        $xml = [xml][IO.File]::ReadAllText((Join-Path $Repo "src\Shell\Localization\$file"))
+        foreach ($entry in $xml.root.data) { $ui[$entry.name] = $entry.value }
+    }
     Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
     Add-Type @'
 using System;using System.Collections.Generic;using System.Runtime.InteropServices;
@@ -55,7 +71,8 @@ public static class HbWin{
     function Find($root, $name, $type) {
         $c = Cond $AE::NameProperty $name
         if ($type) { $c = New-Object Windows.Automation.AndCondition($c, (Cond $AE::ControlTypeProperty ([Windows.Automation.ControlType]::$type))) }
-        Wait-For { $root.FindFirst($TS::Descendants, $c) } 10
+        try { Wait-For { $root.FindFirst($TS::Descendants, $c) } 10 }
+        catch { throw "Hittade inte $type '$name' ($Language). $($_.Exception.Message)" }
     }
     function All($root, $type) { $root.FindAll($TS::Descendants, (Cond $AE::ControlTypeProperty ([Windows.Automation.ControlType]::$type))) }
     function Invoke-El($el) { $el.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
@@ -106,7 +123,7 @@ public static class HbWin{
     }
 
     # Varje scen: egen datakopia, inställningar för en ren och återupprepbar bild, och en åtgärd som fångar.
-    $root = (Get-Content (Join-Path $Data 'settings.json') -Raw | ConvertFrom-Json).RootNames.PSObject.Properties | Select-Object -First 1
+    $root = (Get-Content (Join-Path $Data 'settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json).RootNames.PSObject.Properties | Select-Object -First 1
     $peak = Join-Path $root.Name 'Peak'
     $scenes = [ordered]@{
         oversikt          = @{ Settings = @{ Tab = 0 }; Run = { param($app, $main) Snap $main 'oversikt' } }
@@ -121,70 +138,71 @@ public static class HbWin{
             Run = { param($app, $main) Snap $main 'avancerad-sokning' } }
         dockning          = @{ Settings = @{ Tab = 2; AutoHideFolders = $true }; Run = { param($app, $main) Snap $main 'dockning' } }
         dubletter         = @{ Settings = @{ Tab = 0 }; Run = { param($app, $main)
-                Invoke-El (Find $main 'Sök dubletter…' Button); $w = Window-Of $app.Id 'Sök dubletter' 3
-                foreach ($field in 'Artist', 'Titel') { (Find $w $field CheckBox).GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle() }
+                Invoke-El (Find $main $ui.FindDuplicates Button); $w = Window-Of $app.Id $ui.FindDuplicatesText 3
+                foreach ($field in $ui.Artist, $ui.Title) { (Find $w $field CheckBox).GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle() }
                 Start-Sleep 1; Snap $w 'dubletter-steg1'
-                Invoke-El (Find $w 'Nästa' Button); Start-Sleep 1; Snap $w 'dubletter-steg2'
-                Invoke-El (Find $w 'Avbryt' Button) } }
-        # Använder användarens sparade dublettsökning 'Dublett sök 2026-12-09' i datakopian. Kopiorna är redan markerade där, så
+                Invoke-El (Find $w $ui.Next Button); Start-Sleep 1; Snap $w 'dubletter-steg2'
+                Invoke-El (Find $w $ui.Cancel Button) } }
+        # Använder den angivna sparade dublettsökningen i datakopian. Kopiorna är redan markerade där, så
         # Sök och markera tar först bort markeringen och lägger sedan till den med Fält Filnamn och söktexten "copy.".
         # Markeringen sparas bara i kopian och inga filer flyttas.
         'dubletter-granska' = @{ Settings = @{ Tab = 0; DuplicateMaximized = $false }; Run = { param($app, $main)
-                $item = Find $main 'Dublett sök 2026-12-09' TreeItem
+                $item = Find $main $DuplicateView TreeItem
                 Focus-Main $main; Select-El $item; $item.SetFocus(); Start-Sleep -Milliseconds 500
-                Invoke-El (Find ($AE::FromHandle((Open-Menu $app $main))) 'Öppna dubletter…' MenuItem)
-                $r = Window-Of $app.Id 'Granska dubletter' 3
+                Invoke-El (Find ($AE::FromHandle((Open-Menu $app $main))) $ui.OpenDuplicates MenuItem)
+                $r = Window-Of $app.Id $ui.ReviewDuplicates 3
                 $r.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(1280, 640); Start-Sleep 2
                 function Pick($m, $combo, $value) {
                     $c = Find $m $combo ComboBox; $p = $c.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern)
                     $p.Expand(); Start-Sleep -Milliseconds 500; Select-El (Find $c $value ListItem); $p.Collapse()
                 }
                 function Mark-Search($mode, $snap) {
-                    Invoke-El (Find $r 'Sök och markera…' Button); $m = Window-Of $app.Id 'Sök och markera dubletter' 3
-                    Pick $m 'Fält' 'Filnamn'; Pick $m 'Markering' $mode
-                    (Find $m 'Söktext' Edit).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('copy.')
-                    Invoke-El (Find $m 'Förhandsgranska' Button); Start-Sleep 2; if ($snap) { Snap $m $snap }
+                    Invoke-El (Find $r $ui.FindAndMark Button); $m = Window-Of $app.Id $ui.FindAndMarkDuplicates 3
+                    # UIA använder fältnyckeln i ItemsSource medan ItemTemplate översätter texten.
+                    Pick $m $ui.Field 'Filnamn'; Pick $m $ui.Selection $mode
+                    (Find $m $ui.SearchText Edit).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('copy.')
+                    Invoke-El (Find $m $ui.Preview Button); Start-Sleep 2; if ($snap) { Snap $m $snap }
                     # Verkställ stänger dialogen under anropet, vilket UIA rapporterar som fel.
-                    try { Invoke-El (Find $m 'Verkställ' Button) } catch { }; Start-Sleep 2
+                    try { Invoke-El (Find $m $ui.Apply Button) } catch { }; Start-Sleep 2
                 }
-                Mark-Search 'Ta bort markering'
-                Mark-Search 'Lägg till markering' 'dubletter-markera'; Snap $r 'dubletter-granska' } }
+                Mark-Search $ui.RemoveMarks
+                Mark-Search $ui.AddMarks 'dubletter-markera'; Snap $r 'dubletter-granska' } }
         # Öppnar Exportera → Kopiera till mapp… på den sparade dublettsökningen, slår på Döp om filer och avbryter utan att kopiera.
         'kopiera-till-mapp' = @{ Settings = @{ Tab = 0 }; Run = { param($app, $main)
-                $item = Find $main 'Dublett sök 2026-12-09' TreeItem
+                $item = Find $main $DuplicateView TreeItem
                 Focus-Main $main; Select-El $item; $item.SetFocus(); Start-Sleep -Milliseconds 500
-                $export = Find ($AE::FromHandle((Open-Menu $app $main))) 'Exportera' MenuItem; $before = [HbWin]::Visible($app.Id)
+                $export = Find ($AE::FromHandle((Open-Menu $app $main))) $ui.Export MenuItem; $before = [HbWin]::Visible($app.Id)
                 $export.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
                 $sub = Wait-For { [HbWin]::Visible($app.Id) | Where-Object { $before -notcontains $_ } | Select-Object -First 1 } 5
-                Start-Sleep -Milliseconds 400; Invoke-El (Find ($AE::FromHandle($sub)) 'Kopiera till mapp…' MenuItem)
-                $w = Window-Of $app.Id 'Kopiera till mapp' 3
-                (Find $w 'Målmapp' Edit).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('C:\Users\Public\Music')
-                (Find $w 'Döp om filer' CheckBox).GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
+                Start-Sleep -Milliseconds 400; Invoke-El (Find ($AE::FromHandle($sub)) $ui.CopyToFolder MenuItem)
+                $w = Window-Of $app.Id $ui.CopyToFolderText 3
+                (Find $w $ui.DestinationFolder Edit).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('C:\Users\Public\Music')
+                (Find $w $ui.RenameFiles CheckBox).GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
                 Start-Sleep 2; Snap $w 'kopiera-till-mapp'
-                Invoke-El (Find $w 'Avbryt' Button) } }
+                Invoke-El (Find $w $ui.Cancel Button) } }
         installningar     = @{ Settings = @{ Tab = 2 }; Run = { param($app, $main)
-                Invoke-El (Find $main 'Inställningar…' Button); $w = Window-Of $app.Id 'Inställningar' 3
+                Invoke-El (Find $main $ui.OpenSettings Button); $w = Window-Of $app.Id $ui.Settings 3
                 Start-Sleep 1; Snap $w 'installningar'
-                Invoke-El (Find $w 'Stäng' Button) } }
+                Invoke-El (Find $w $ui.Close Button) } }
         'genre-cleanup'   = @{ Settings = @{ Tab = 0 }; Run = { param($app, $main)
-                Invoke-El (Find $main 'Genre Cleanup…' Button); $w = Window-Of $app.Id 'Genre Cleanup' 3
+                Invoke-El (Find $main $ui.GenreCleanup Button); $w = Window-Of $app.Id $ui.GenreCleanupText 3
                 $w.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState('Normal')
                 $w.GetCurrentPattern([Windows.Automation.TransformPattern]::Pattern).Resize(1600, 800)
-                $list = Find $w 'Källgenrer' List; Start-Sleep 1
+                $list = Find $w $ui.SourceGenres List; Start-Sleep 1
                 Select-El ((All $list ListItem).Item(0)); Start-Sleep 1
-                Invoke-El (Find $w 'Förhandsgranska' Button); Start-Sleep 2; Snap $w 'genre-cleanup' } }
+                Invoke-El (Find $w $ui.Preview Button); Start-Sleep 2; Snap $w 'genre-cleanup' } }
         # Startlåten ska ha genren House. Vissa låtar ger ett tomt sökresultat, så de första House-träffarna provas tills en ger förslag.
         djset             = @{ Settings = @{ Tab = 0; Folder = $root.Name; Rules = @(@{ Field = 'Genre'; Mode = 'Innehåller'; Value = 'House'; Join = 'OCH' }) }
             Run = { param($app, $main)
                 foreach ($i in 0..9) {
                     Focus-Main $main; Focus-Row $main $i; $popup = Open-Menu $app $main -KeyUp
-                    Invoke-El (Find ($AE::FromHandle($popup)) 'Skapa DJ set' MenuItem)
-                    $w = Window-Of $app.Id 'Skapa DJ set' 3; Start-Sleep 3
-                    if (-not (All $w Text | Where-Object { $_.Current.Name -like 'Inga träffar*' })) {
+                    Invoke-El (Find ($AE::FromHandle($popup)) $ui.CreateDJSet MenuItem)
+                    $w = Window-Of $app.Id $ui.CreateDJSet 3; Start-Sleep 3
+                    if (-not (All $w Text | Where-Object { $_.Current.Name.StartsWith($ui.NoMatchesIncreaseBPMToleranceOrSelectMor) })) {
                         Snap $w 'djset'
                         # Genrelistan öppnas när texten ändras med fokus i rutan; listan blir ett eget popup-fönster.
                         [void][HbWin]::SetForegroundWindow([IntPtr]$w.Current.NativeWindowHandle); Start-Sleep -Milliseconds 300
-                        $combo = Find $w 'Genre' ComboBox; $combo.SetFocus(); $before = [HbWin]::Visible($app.Id)
+                        $combo = Find $w $ui.Genre ComboBox; $combo.SetFocus(); $before = [HbWin]::Visible($app.Id)
                         $combo.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('house')
                         $popup = Wait-For { [HbWin]::Visible($app.Id) | Where-Object { $before -notcontains $_ } | Select-Object -First 1 } 5
                         Start-Sleep -Milliseconds 400; Snap $w 'djset-genre' $popup; return }
@@ -193,7 +211,10 @@ public static class HbWin{
                 throw 'Ingen av de första House-låtarna gav träffar i Skapa DJ set.' } }
     }
 
-    $Only = $Only -split ','
+    if ($Only) {
+        $Only = $Only -split ','
+        foreach ($key in $Only) { if (-not $scenes.Contains($key)) { throw "Okänd scen: $key" } }
+    }
     $hash = { Get-ChildItem $Data -File | Sort-Object Name | ForEach-Object { (Get-FileHash $_.FullName).Hash } }
     $original = (& $hash) -join ','
     New-Item -ItemType Directory -Force $Images | Out-Null
@@ -202,10 +223,10 @@ public static class HbWin{
         $scene = $scenes[$name]; Write-Host "Scen $name"
         $copy = Join-Path $env:TEMP ("mlhb-" + [guid]::NewGuid().ToString('N'))
         Copy-Item $Data $copy -Recurse
-        $settings = Get-Content (Join-Path $copy 'settings.json') -Raw | ConvertFrom-Json
+        $settings = Get-Content (Join-Path $copy 'settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
         # Bounds och DockLayout tas bort i stället för att nollställas: appen startar då med standardlayout.
         foreach ($drop in 'Bounds', 'DockLayout') { $settings.PSObject.Properties.Remove($drop) }
-        $base = @{ Maximized = $false; RibbonMinimized = $false; AutoHideFolders = $false; Floating = $false; Recursive = $true; BackgroundScan = $false
+        $base = @{ UiLanguage = $Language; Theme = 'Dark'; Dark = $true; Maximized = $false; RibbonMinimized = $false; AutoHideFolders = $false; Floating = $false; Recursive = $true; BackgroundScan = $false
             ShellPlacement = @{ Screen = $settings.ShellPlacement.Screen; Left = 60; Top = 40; Width = 1280; Height = 800 } }
         foreach ($set in $base, $scene.Settings) { foreach ($k in $set.Keys) { $settings | Add-Member -Force -NotePropertyName $k -NotePropertyValue $set[$k] } }
         [IO.File]::WriteAllText((Join-Path $copy 'settings.json'), ($settings | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding $false))
@@ -218,7 +239,8 @@ public static class HbWin{
         finally {
             if (-not $app.HasExited) { [void]$app.CloseMainWindow(); if (-not $app.WaitForExit(8000)) { Stop-Process -Id $app.Id } }
             $app.WaitForExit(); Start-Sleep -Milliseconds 500
-            Remove-Item $copy -Recurse -Force
+            if ((Resolve-Path -LiteralPath $copy).Path -ne $copy -or (Split-Path $copy -Leaf) -notmatch '^mlhb-[a-f0-9]{32}$') { throw "Oväntad sökväg: $copy" }
+            Remove-Item -LiteralPath $copy -Recurse -Force
         }
     }
     if (((& $hash) -join ',') -ne $original) { throw 'Originaldatat har ändrats under fångsten.' }
@@ -228,7 +250,16 @@ public static class HbWin{
 function Invoke-Build {
     Add-Type -AssemblyName System.Web
     $utf8 = New-Object Text.UTF8Encoding $false
-    $content = [IO.File]::ReadAllText((Join-Path $Source 'innehall.html'), $utf8)
+    $sourceFile = Join-Path $Source 'innehall.html'
+    if (-not (Test-Path -LiteralPath $sourceFile -PathType Leaf)) { throw "Handbokskälla saknas för $Language – $sourceFile" }
+    $document = [IO.File]::ReadAllText($sourceFile, $utf8)
+    # Källan är en läsbar sida. Bygg om navigeringen och använd bara artikelns innehåll.
+    $article = [regex]::Match($document, '(?s)<main id="innehall">(.+?)</main>')
+    if (-not $article.Success) { throw "Hittade inte huvudtexten i $sourceFile" }
+    $content = $article.Groups[1].Value.Trim()
+    $shared = Split-Path $Source -Parent
+    $css = [IO.File]::ReadAllText((Join-Path $shared 'handbok.css'), $utf8)
+    $js = [IO.File]::ReadAllText((Join-Path $shared 'handbok.js'), $utf8)
     $errors = [Collections.Generic.List[string]]::new()
     $ids = [regex]::Matches($content, '\sid="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }
     $ids | Group-Object | Where-Object Count -gt 1 | ForEach-Object { $errors.Add("Dubbelt id: $($_.Name)") }
@@ -249,31 +280,42 @@ function Invoke-Build {
     $toc = ($toc.ToString() -replace '<ul></ul>', '')
 
     $script:count = 0
-    $content = [regex]::Replace($content, '<img\b[^>]*>', {
+    # En bild per figur. En intern länk ger förstoring även utan JavaScript.
+    $imageCount = [regex]::Matches($content, '<img\b').Count
+    $content = [regex]::Replace($content, '<a class="zoom" href="([^"]+)"[^>]*>\s*(<img\b[^>]*>)\s*</a>', {
             param($m)
-            $tag = $m.Value
+            $tag = $m.Groups[2].Value
+            if ($tag -notmatch '\swidth="[1-9]\d*"') { $errors.Add("Bild utan pixelbredd: $tag") }
             if ($tag -notmatch '\salt="[^"]+"') { $errors.Add("Bild utan alt-text: $tag") }
             if ($tag -notmatch '\ssrc="([^"]+)"') { $errors.Add("Bild utan src: $tag"); return $tag }
-            $file = Join-Path $Source $Matches[1]
-            if (-not (Test-Path $file)) { $errors.Add("Bild saknas: $($Matches[1])"); return $tag }
+            $src = $Matches[1]
+            if ($src -cne $m.Groups[1].Value) { $errors.Add("Bildlänken matchar inte $src") }
+            $file = Join-Path $Source $src
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { $errors.Add("Bild saknas: $src"); return $tag }
             $mime = @{ '.png' = 'image/png'; '.webp' = 'image/webp'; '.jpg' = 'image/jpeg' }[[IO.Path]::GetExtension($file).ToLowerInvariant()]
+            if (-not $mime) { $errors.Add("Okänt bildformat: $src"); return $tag }
             $script:count++
-            $tag.Replace("src=`"$($Matches[1])`"", "src=`"data:$mime;base64,$([Convert]::ToBase64String([IO.File]::ReadAllBytes($file)))`"")
+            $id = "zoom-$script:count"
+            $uri = "data:$mime;base64,$([Convert]::ToBase64String([IO.File]::ReadAllBytes($file)))"
+            $m.Value.Replace("href=`"$src`"", "id=`"$id`" href=`"#$id`"").Replace("src=`"$src`"", "src=`"$uri`"")
         })
+    if ($script:count -ne $imageCount) { $errors.Add('Alla bilder behöver en länk med class="zoom".') }
     if ($errors.Count) { $errors | ForEach-Object { Write-Host "FEL: $_" -ForegroundColor Red }; throw "Handboken byggdes inte ($($errors.Count) fel)." }
 
-    $page = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'mall.html'), $utf8).Replace('{{TOC}}', $toc).Replace('{{CONTENT}}', $content)
+    $page = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'mall.html'), $utf8).Replace('{{LANG}}', $Language)
+    foreach ($key in 'Title','Skip','Navigation','Contents') {
+        $page = $page.Replace("{{$key}}", [System.Web.HttpUtility]::HtmlEncode($book[$key]))
+    }
+    $page = $page.Replace('{{CSS}}', $css).Replace('{{JS}}', $js)
+    $page = $page.Replace('{{TOC}}', $toc).Replace('{{CONTENT}}', $content)
     [IO.File]::WriteAllText($Output, $page, $utf8)
     Write-Host ("{0}: {1:N0} kB, {2} inbäddade bilder" -f $Output, ((Get-Item $Output).Length / 1KB), $script:count)
-    # Release\ levererar den senaste handboken bredvid exe:n.
-    $releaseDir = Join-Path $Repo 'Release'
-    if (Test-Path $releaseDir) { Copy-Item $Output (Join-Path $releaseDir 'Handbok.html') -Force; Write-Host "Kopierad till $releaseDir\Handbok.html" }
 }
 
 # UI Automation hittar inte WPF-fönstren från PowerShell 7, så fångsten körs i Windows PowerShell 5.1.
 if (-not $SkipCapture) {
     if ($PSVersionTable.PSEdition -eq 'Core') {
-        $relaunch = @('-NoProfile', '-File', $PSCommandPath, '-CaptureOnly', '-Exe', $Exe, '-Data', $Data)
+        $relaunch = @('-NoProfile', '-File', $PSCommandPath, '-CaptureOnly', '-Language', $Language, '-Exe', $Exe, '-Data', $Data, '-DuplicateView', $DuplicateView)
         if ($Only) { $relaunch += @('-Only', ($Only -join ',')) }
         & powershell.exe @relaunch; if ($LASTEXITCODE) { throw 'Fångsten misslyckades.' }
     }

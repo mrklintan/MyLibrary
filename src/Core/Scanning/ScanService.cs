@@ -4,6 +4,9 @@ using MyLibrary.Data;
 
 namespace MyLibrary.Scanning;
 
+public enum ScanPhase { Starting, Progress, Empty, Completed, Paused, Cancelled, Failed }
+public sealed record ScanStatus(ScanPhase Phase,string Detail="",ScanResult? Result=null);
+
 /// <summary>What the view tells the scan service about its own state.</summary>
 /// <param name="Busy">A write or rename is in progress, so no scan may start.</param>
 /// <param name="RowsPending">The list has not finished its full reload, so background jobs wait.</param>
@@ -50,13 +53,27 @@ public sealed class ScanService : IDisposable
     public event Action<IReadOnlyCollection<string>,bool>? Committed;
     /// <summary>Progress and result text for the status bar.</summary>
     public event Action<string>? StatusChanged;
+    /// <summary>Structured progress for views that supply their own localized messages.</summary>
+    public event Action<ScanStatus>? ProgressChanged;
     /// <summary>Raised when <see cref="Running"/>, <see cref="Label"/> or <see cref="CanToggle"/> changes.</summary>
     public event Action? Changed;
     public bool Running { get; private set; }
     public string Label=>state.ScanPaused?"Återuppta skanning":Running?"Pausa skanning":"Skanna nu";
     public bool CanToggle=>!(Running && state.ScanPaused);
 
-    void SetStatus(string text)=>StatusChanged?.Invoke(text);
+    void SetStatus(ScanPhase phase,string detail="",ScanResult? result=null)
+    {
+        ProgressChanged?.Invoke(new(phase,detail,result));
+        StatusChanged?.Invoke(phase switch {
+            ScanPhase.Starting=>"Skannar biblioteket …",
+            ScanPhase.Progress=>"Skannar "+detail,
+            ScanPhase.Empty=>"Välj Lägg till mapp för att börja.",
+            ScanPhase.Completed when result!=null=>$"Senaste skanning {DateTime.Now:t}   ·   {result.Changed} ändringar   ·   {result.Errors} läsfel   {result.LastError}",
+            ScanPhase.Paused=>"Skanningen är pausad.",
+            ScanPhase.Cancelled=>"Skanningen avbröts.",
+            _=>"Skanning: "+detail
+        });
+    }
 
     /// <summary>Puts a folder first in the background queue and preempts a scan of another folder.</summary>
     public void Queue(string path,bool recursive,bool force)
@@ -140,12 +157,12 @@ public sealed class ScanService : IDisposable
         bool foldersChanged=false;
         manualScan=manual;
         Running=true; Changed?.Invoke(); scanPass=CancellationTokenSource.CreateLinkedTokenSource(stop.Token); var token=scanPass.Token;
-        SetStatus("Skannar biblioteket …");
+        SetStatus(ScanPhase.Starting);
         try
         {
             var dir=job?.Path ?? hooks.Folder(); var last=Environment.TickCount64; long lastFlush=last;
             IProgress<(string[] Paths,bool Folders)> committed=new Progress<(string[] Paths,bool Folders)>(delta=>Commit(delta.Paths,delta.Folders));
-            IProgress<string> progress=new Progress<string>(p=>{ if(!closing && !token.IsCancellationRequested)SetStatus("Skannar "+p); });
+            IProgress<string> progress=new Progress<string>(p=>{ if(!closing && !token.IsCancellationRequested)SetStatus(ScanPhase.Progress,p); });
             void Collect(List<string> paths,bool folders)
             {
                 changedPaths.UnionWith(paths);
@@ -161,11 +178,10 @@ public sealed class ScanService : IDisposable
                 last=Environment.TickCount64;
                 if(!token.IsCancellationRequested)progress.Report(p);
             },Collect,checkpoint,cp=>{interrupted=cp; SaveInterruptedPass(cp);},job?.Path,job?.Recursive ?? true)));
-            if(!closing)SetStatus(hooks.LibraryEmpty() ? "Välj Lägg till mapp för att börja." :
-                $"Senaste skanning {DateTime.Now:t}   ·   {result.Changed} ändringar   ·   {result.Errors} läsfel   {result.LastError}");
+            if(!closing)SetStatus(hooks.LibraryEmpty()?ScanPhase.Empty:ScanPhase.Completed,result:result);
         }
-        catch(OperationCanceledException){ if(!closing && !restart)SetStatus(state.ScanPaused?"Skanningen är pausad.":"Skanningen avbröts."); }
-        catch(Exception ex){ if(!closing)SetStatus("Skanning: "+ex.Message); }
+        catch(OperationCanceledException){ if(!closing && !restart)SetStatus(state.ScanPaused?ScanPhase.Paused:ScanPhase.Cancelled); }
+        catch(Exception ex){ if(!closing)SetStatus(ScanPhase.Failed,ex.Message); }
         finally
         {
             if(job!=null){

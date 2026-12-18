@@ -10,12 +10,15 @@ namespace MyLibrary.Shell.Dialogs;
 internal sealed class TemplateEditor : Controls.Border
 {
     readonly Controls.WrapPanel panel=new();
-    Controls.TextBox last;
+    Controls.TextBox last=null!;
+    readonly bool import;
+    readonly Dictionary<Ui.Button,string> options=new();
 
     internal event Action? Changed;
 
-    internal TemplateEditor(FileNameTemplate template)
+    internal TemplateEditor(FileNameTemplate template,bool import=false)
     {
+        this.import=import;
         BorderThickness=new SW.Thickness(1);CornerRadius=new SW.CornerRadius(4);Padding=new SW.Thickness(4);
         SetResourceReference(BorderBrushProperty,"ControlStrokeColorDefaultBrush");
         Child=panel;
@@ -23,18 +26,25 @@ internal sealed class TemplateEditor : Controls.Border
         panel.Background=SW.Media.Brushes.Transparent;panel.AllowDrop=true;
         panel.PreviewDragOver+=(_,e)=>{e.Effects=Dragged(e) is null?SW.DragDropEffects.None:SW.DragDropEffects.Move;e.Handled=true;};
         panel.PreviewDrop+=(_,e)=>{if(Dragged(e) is {} chip){var (box,caret)=DropAt(e,chip);Move(chip,box,caret);}e.Handled=true;};
+        Load(template);
+    }
+
+    internal void Load(FileNameTemplate template)
+    {
+        panel.Children.Clear();options.Clear();
         last=AddText("",0);
         foreach(var part in template.Parts){
-            if(part.Kind==PartKind.Field){AddChip(part.Value,panel.Children.Count);last=AddText("",panel.Children.Count);}
+            if(part.Kind==PartKind.Field){AddChip(part.Value,panel.Children.Count,part.Option);last=AddText("",panel.Children.Count);}
             else last.Text+=part.Kind==PartKind.Folder?"\\":part.Value;
         }
         NameTexts();
+        Changed?.Invoke();
     }
 
     internal FileNameTemplate Template=>new(panel.Children.Cast<SW.UIElement>().SelectMany(child=>child switch{
         Controls.TextBox text=>text.Text.Split('\\').SelectMany((piece,i)=>i==0?[new TemplatePart(PartKind.Text,piece)]:
             new[]{TemplatePart.Folder,new TemplatePart(PartKind.Text,piece)}),
-        _=>[new TemplatePart(PartKind.Field,(string)((SW.FrameworkElement)child).Tag)]}));
+        _=>[new TemplatePart(PartKind.Field,(string)((Ui.Button)child).Tag,options.GetValueOrDefault((Ui.Button)child,""))]}));
 
     // Splits the last focused text at its caret and puts the chip between the halves.
     internal void Insert(string field)
@@ -140,13 +150,47 @@ internal sealed class TemplateEditor : Controls.Border
         return box;
     }
 
-    void AddChip(string field,int index)
+    void AddChip(string field,int index,string option="")
     {
-        string name=TagFields.Name(field)!;
+        string name=UiLabels.Label(TagFields.Name(field)!);
         Ui.Button chip=null!;
-        chip=DialogFrame.Chip(name,"Fält "+name,()=>Remove(chip));
+        if(!TagFields.Numeric(field))chip=DialogFrame.Chip(name,UiText.Current["FieldText"]+name,()=>Remove(chip));
+        else{
+            chip=DialogFrame.Secondary(name);
+            chip.MinWidth=0;
+            void Set(string value){
+                options[chip]=value;
+                chip.Content=name+" "+(value==""?"":value+" ")+"▾";
+                SW.Automation.AutomationProperties.SetName(chip,UiText.Current["FieldText"]+name);
+                Changed?.Invoke();
+            }
+            options[chip]=option;
+            chip.Content=name+" "+(option==""?"":option+" ")+"▾";
+            SW.Automation.AutomationProperties.SetName(chip,UiText.Current["FieldText"]+name);
+            var menu=new Controls.ContextMenu{PlacementTarget=chip};
+            void Choice(string label,Action choose){
+                var item=new Controls.MenuItem{Header=label};
+                item.Click+=(_,_)=>choose();
+                menu.Items.Add(item);
+            }
+            Choice(UiText.Current["NumberDefault"],()=>Set(""));
+            if(import){
+                Choice(UiText.Current["NumberAny"]+" (*#)",()=>Set("*#"));
+                foreach(string pattern in new[]{"#","?#","??#"})
+                    Choice(pattern+"   "+new string('0',pattern.Length-1)+"1",()=>Set(pattern));
+                var custom=new Controls.TextBox{MinWidth=100,Text=option,ToolTip=UiText.Current["NumberCustom"]};
+                SW.Automation.AutomationProperties.SetName(custom,UiText.Current["NumberCustom"]);
+                custom.KeyDown+=(_,e)=>{if(e.Key==Input.Key.Enter){Set(custom.Text);menu.IsOpen=false;e.Handled=true;}};
+                menu.Items.Add(custom);
+                Choice(UiText.Current["NumberCustom"],()=>Set(custom.Text));
+            }else foreach(string width in new[]{"1","2","3"})
+                Choice("1".PadLeft(int.Parse(width),'0'),()=>Set(width));
+            Choice(UiText.Current["NumberRemove"],()=>Remove(chip));
+            chip.ContextMenu=menu;
+            chip.Click+=(_,_)=>menu.IsOpen=true;
+        }
         chip.Tag=field;chip.Margin=new SW.Thickness(2,0,2,0);
-        SW.Automation.AutomationProperties.SetHelpText(chip,"Dra fältet eller tryck Ctrl+Vänster eller Ctrl+Höger för att flytta det");
+        SW.Automation.AutomationProperties.SetHelpText(chip,UiText.Current["DragTheFieldOrPressCtrlLeftOrCtrlRightTo"]);
         SW.Point? press=null;
         chip.PreviewMouseLeftButtonDown+=(_,e)=>press=e.GetPosition(this);
         chip.PreviewMouseMove+=(_,e)=>{
@@ -173,6 +217,7 @@ internal sealed class TemplateEditor : Controls.Border
     // Removing a chip joins the text on both sides and keeps the caret at the joint.
     void Remove(SW.UIElement chip)
     {
+        options.Remove((Ui.Button)chip);
         var (before,caret)=Join(chip);
         before.Focus();before.CaretIndex=caret;
         NameTexts();
@@ -184,7 +229,7 @@ internal sealed class TemplateEditor : Controls.Border
     {
         string? field=null;
         foreach(SW.FrameworkElement child in panel.Children)
-            if(child is Controls.TextBox box)SW.Automation.AutomationProperties.SetName(box,field==null?"Text i början":"Text efter "+field);
-            else field=TagFields.Name((string)child.Tag);
+            if(child is Controls.TextBox box)SW.Automation.AutomationProperties.SetName(box,field==null?UiText.Current["LeadingText"]:UiText.Current["TextAfter"]+field);
+            else field=UiLabels.Label(TagFields.Name((string)child.Tag)!);
     }
 }

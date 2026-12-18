@@ -24,6 +24,7 @@ public partial class LibraryList : Controls.UserControl
     public LibraryList()
     {
         InitializeComponent();
+        HorizontalWheel.Attach(Grid);
         Grid.BeginningEdit+=(_,e)=>e.Cancel=!allowEdit;
         Grid.PreparingCellForEdit+=(_,e)=>{
             if(e.EditingElement is Controls.TextBox box && e.Row.Item is DataRowView row){
@@ -41,7 +42,7 @@ public partial class LibraryList : Controls.UserControl
         var style=new SW.Style(typeof(Controls.DataGridRow),Grid.RowStyle);
         var missing=new SW.DataTrigger{Binding=new WData.Binding("[Läsfel]"),Value="Död länk"};
         missing.Setters.Add(new SW.Setter(Controls.Control.ForegroundProperty,new SW.DynamicResourceExtension("SystemFillColorCriticalBrush")));
-        missing.Setters.Add(new SW.Setter(SW.FrameworkElement.ToolTipProperty,"Död länk"));
+        missing.Setters.Add(new SW.Setter(SW.FrameworkElement.ToolTipProperty,UiText.Current["BrokenLink"]));
         style.Triggers.Add(missing);
         Grid.RowStyle=style;
     }
@@ -67,7 +68,24 @@ public partial class LibraryList : Controls.UserControl
 
     internal void ShowPlayerStatus(Player.PreviewPlayer player)=>Player.PlayingIndicator.Attach(Grid,player,item=>(item as DataRowView)?["Sökväg"] as string);
 
-    internal static string Name(Controls.DataGridColumn column)=>(string)column.Header;
+    internal new static string Name(Controls.DataGridColumn column)=>
+        column.SortMemberPath switch{KeyOrder=>"Key","Spårnummer (ordning)"=>"Spårnummer","Disknummer (ordning)"=>"Disknummer",_=>column.SortMemberPath};
+    internal void RefreshHeaders()
+    {
+        foreach(var column in Grid.Columns)column.Header=UiLabels.Label(Name(column));
+        // Update realized display cells without resetting the view or touching the editor.
+        static void UpdateCells(SW.DependencyObject parent)
+        {
+            for(int i=0;i<Media.VisualTreeHelper.GetChildrenCount(parent);i++){
+                var child=Media.VisualTreeHelper.GetChild(parent,i);
+                if(child is Controls.DataGridCell cell){
+                    if(cell.Content is Controls.TextBlock text)
+                        text.GetBindingExpression(Controls.TextBlock.TextProperty)?.UpdateTarget();
+                }else UpdateCells(child);
+            }
+        }
+        UpdateCells(Grid);
+    }
     internal Controls.DataGridColumn? Column(string name)=>Grid.Columns.FirstOrDefault(c=>Name(c)==name);
     internal IEnumerable<Controls.DataGridColumn> VisibleColumns=>
         Grid.Columns.Where(c=>c.Visibility==SW.Visibility.Visible).OrderBy(c=>c.DisplayIndex);
@@ -78,8 +96,11 @@ public partial class LibraryList : Controls.UserControl
         Grid.CurrentCell=default;
         Grid.Columns.Clear();
         AddKeyOrder(table);
+        foreach(string field in new[]{"Spårnummer","Disknummer"})
+            if(table.Columns.Contains(field) && !table.Columns.Contains(field+" (ordning)"))
+                table.Columns.Add(field+" (ordning)",typeof(long),$"Convert(IIF(IsNull([{field}], '')='', NULL, [{field}]), 'System.Int64')");
         foreach(DataColumn column in table.Columns)
-            if(column.Expression=="")Grid.Columns.Add(CreateColumn(column.ColumnName,column.ColumnName=="Key" && table.Columns.Contains(KeyOrder)?KeyOrder:column.ColumnName));
+            if(column.Expression=="")Grid.Columns.Add(CreateColumn(column.ColumnName,table.Columns.Contains(column.ColumnName+" (ordning)")?column.ColumnName+" (ordning)":column.ColumnName));
         Grid.ItemsSource=table.DefaultView;
     }
 
@@ -96,9 +117,8 @@ public partial class LibraryList : Controls.UserControl
     {
         // Two-way so the DataGrid opens its editor; the converter never writes back, because LibraryWorkspace saves edits through the file.
         var binding=new WData.Binding($"[{name}]"){Mode=WData.BindingMode.TwoWay,Converter=new CellText(name)};
-        var column=new Controls.DataGridTextColumn{Header=name,SortMemberPath=sortPath,Binding=binding,Width=DefaultWidth(name)};
-        var text=new SW.Style(typeof(Controls.TextBlock));
-        text.Setters.Add(new SW.Setter(Controls.TextBlock.TextTrimmingProperty,SW.TextTrimming.CharacterEllipsis));
+        var column=new Controls.DataGridTextColumn{Header=UiLabels.Label(name),SortMemberPath=sortPath,Binding=binding,Width=DefaultWidth(name)};
+        var text=CellStyle();
         text.Setters.Add(new SW.Setter(SW.FrameworkElement.VerticalAlignmentProperty,SW.VerticalAlignment.Center));
         if(name=="#")text.Setters.Add(new SW.Setter(Controls.TextBlock.TextAlignmentProperty,SW.TextAlignment.Right));
         if(name is "Key" or "Mix-stil" or "BPM-skillnad"){
@@ -112,6 +132,26 @@ public partial class LibraryList : Controls.UserControl
         column.ElementStyle=text;
         column.EditingElementStyle=EditorStyle;
         return column;
+    }
+
+    internal static SW.Style CellStyle()
+    {
+        var text=new SW.Style(typeof(Controls.TextBlock));
+        text.Setters.Add(new SW.Setter(Controls.TextBlock.TextTrimmingProperty,SW.TextTrimming.CharacterEllipsis));
+        text.Setters.Add(new SW.Setter(SW.FrameworkElement.ToolTipProperty,new WData.Binding("Text"){RelativeSource=WData.RelativeSource.Self}));
+        text.Setters.Add(new SW.EventSetter(SW.FrameworkElement.ToolTipOpeningEvent,
+            new Controls.ToolTipEventHandler((sender,e)=>e.Handled=!IsClipped((Controls.TextBlock)sender))));
+        return text;
+    }
+
+    // Measure only when the tooltip is requested. Recycled cells and resized columns use their current text and width.
+    internal static bool IsClipped(Controls.TextBlock text)
+    {
+        if(string.IsNullOrEmpty(text.Text))return false;
+        var line=new System.Windows.Media.FormattedText(text.Text,UiText.DisplayCulture,text.FlowDirection,
+            new System.Windows.Media.Typeface(text.FontFamily,text.FontStyle,text.FontWeight,text.FontStretch),
+            text.FontSize,text.Foreground,System.Windows.Media.VisualTreeHelper.GetDpi(text).PixelsPerDip);
+        return line.Width+text.Padding.Left+text.Padding.Right>text.ActualWidth;
     }
 
     // The DataGrid's own editor style uses system colours, so the cell editor takes the WPF-UI text field brushes instead.
@@ -220,10 +260,12 @@ public partial class LibraryList : Controls.UserControl
     sealed class CellText(string column):WData.IValueConverter
     {
         public object Convert(object value,Type targetType,object parameter,CultureInfo culture)=>value switch{
+            string style when column=="Mix-stil"=>UiLabels.Label(style),
+            string error when column=="Läsfel"=>UiLabels.Label(error),
             long number when column!="#"=>MediaColumns.Format(column,number),
             string key when column=="#"=>key.TrimStart('0'),
-            int diff when column=="Energiskillnad"=>diff.ToString(DjBadges.EnergyFormat,culture),
-            decimal diff when column=="BPM-skillnad"=>diff.ToString(DjBadges.BpmFormat,culture),
+            int diff when column=="Energiskillnad"=>diff.ToString(DjBadges.EnergyFormat,UiText.DisplayCulture),
+            decimal diff when column=="BPM-skillnad"=>diff.ToString(DjBadges.BpmFormat,UiText.DisplayCulture),
             DBNull when column is "Mix-stil" or "BPM-skillnad" or "Energiskillnad"=>"–",
             _=>value};
         public object ConvertBack(object value,Type targetType,object parameter,CultureInfo culture)=>WData.Binding.DoNothing;

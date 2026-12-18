@@ -17,6 +17,11 @@ public class Settings
     /// <summary>0 for files written before the settings window; <see cref="Migrate"/> raises it.</summary>
     public int SchemaVersion { get; set; }
     public ThemeMode Theme { get; set; }
+    public string UiLanguage
+    {
+        get;
+        set => field = value is "es" or "sv" ? value : "en";
+    } = "en";
     /// <summary>Empty for the Windows accent colour, otherwise a colour as #RRGGBB.</summary>
     public string Accent { get; set; } = "";
     public int LogRetentionDays { get; set; } = 30;
@@ -30,6 +35,7 @@ public class Settings
     /// <summary>Folder for undo.sqlite; empty for the data folder.</summary>
     public string UndoDirectory { get; set; } = "";
     public string DuplicateSearchField {get;set;}="Alla vanliga";
+    public Dictionary<string,string> NamedTemplates {get;set;}=new();
     /// <summary>Last template used to name copies in Kopiera till mapp, in the TagFileNames format.</summary>
     public string CopyTemplate {get;set;}=MyLibrary.TagFileNames.FileNameTemplate.Default;
     /// <summary>Last templates used in Döp om filer från taggar and Läs taggar från filnamn.</summary>
@@ -38,6 +44,8 @@ public class Settings
     public string[] RepairFields {get;set;}=["Artist","Titel"];
     public string RepairRoot {get;set;}="";
     public bool DuplicateSearchRegex {get;set;}
+    public Rectangle BatchBounds {get;set;}
+    public bool BatchMaximized {get;set;}
     public Rectangle DuplicateBounds {get;set;}
     public bool DuplicateMaximized {get;set;}
     public List<ColumnState> DuplicateColumns {get;set;}=[];
@@ -52,6 +60,7 @@ public class Settings
     // Split, FloatBounds and Bounds are physical pixels from the WinForms window and are only read when migrating.
     // The WPF shell saves ShellPlacement and DockLayout in DIP.
     public int Split { get; set; } = 255;
+    public List<string> HiddenLibraries { get; set; } = [];
     public Dictionary<string,string> RootNames { get; set; } = [];
     public bool AutoHideFolders { get; set; }
     public bool Floating { get; set; }

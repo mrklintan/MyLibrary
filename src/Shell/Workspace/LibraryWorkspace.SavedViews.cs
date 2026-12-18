@@ -14,7 +14,7 @@ partial class LibraryWorkspace
     static (long? Id,string Dir) Scope(string key)=>LibraryScope.Parse(key);
 
     Library.SearchQuery CurrentQuery(IReadOnlyCollection<string>? paths=null,bool showMissing=false)=>
-        LibraryScope.Query(state.Folder,state.Text,state.Recursive,state.Rules,playlistIds,duplicateViews,paths,showMissing);
+        LibraryScope.Query(state.Folder,state.Text,state.Recursive,state.Rules,playlistIds,duplicateViews,paths,showMissing,HiddenRoots);
 
     void AddMusicTree(NavNode parent,IEnumerable<string> dirs,List<string> roots,
         Dictionary<string,NavNode> map, long? view=null)
@@ -61,18 +61,20 @@ partial class LibraryWorkspace
         try {
             long id=await Task.Run(save);
             if(!closing)SelectResult(id);
-        } catch(Exception ex){if(!closing)ShowMessage(ex.Message,"Spara sökning",icon:System.Windows.MessageBoxImage.None);}
+        } catch(Exception ex){if(!closing)ShowMessage(UiLabels.Diagnostic(ex.Message),UiText.Current["SaveSearch"],icon:System.Windows.MessageBoxImage.None);}
         finally {
             pendingResults--;
             if(!closing) CommandsChanged?.Invoke();
         }
     }
 
-    sealed record ToolSource(string Label,string Key,string? Root)
+    string[] HiddenRoots=>state.HiddenLibraries.Where(key=>Scope(key).Id==null).ToArray();
+
+    sealed record ToolSource(string Label,string Key,string? Root,string[]? Hidden=null)
     {
         public override string ToString()=>Label;
         public Library.SearchQuery? Query(){
-            if(Key.Length==0)return null;
+            if(Key.Length==0)return Hidden is {Length:>0}?Library.BuildQuery("",true,[],hiddenRoots:Hidden):null;
             var (id,dir)=Scope(Key);
             return Library.BuildQuery(dir,true,[],viewId:id is >0?id:null,root:Root,collection:id is <0?-id:null);
         }
@@ -80,7 +82,7 @@ partial class LibraryWorkspace
 
     List<ToolSource> Sources()
     {
-        List<ToolSource> sources=[new("Alla bibliotek","",null)];
+        List<ToolSource> sources=[new(UiText.Current["AllLibraries"],"",null,HiddenRoots)];
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach(var node in AllNodes()){
             if(node.Key.Length==0)continue;
@@ -89,26 +91,26 @@ partial class LibraryWorkspace
             if(libraryRoot!=null)seen.Add(libraryRoot);
             sources.Add(new(node.Path,node.Key,libraryRoot));
         }
-        sources.AddRange(db.Paths("roots").Where(r=>!seen.Contains(r)).Select(root=>new ToolSource(root,root,root)));
+        sources.AddRange(db.Paths("roots").Where(r=>!seen.Contains(r) && !IsHidden(r)).Select(root=>new ToolSource(root,root,root)));
         return sources;
     }
 
     static ToolSource InitialSource(List<ToolSource> sources,string key)=>sources.FirstOrDefault(s=>s.Key==key)??sources[0];
 
     IReadOnlyList<MenuEntry> SourceEntries(string key)=>[
-        Entry("Sök dubletter…",Ui.SymbolRegular.DocumentCopy24,()=>OpenDuplicateWizardFor(key)),
-        Entry("Genre Cleanup…",Ui.SymbolRegular.Broom24,()=>OpenGenreCleanupFor(key))];
+        Entry(UiText.Current["FindDuplicates"],Ui.SymbolRegular.DocumentCopy24,()=>OpenDuplicateWizardFor(key)),
+        Entry(UiText.Current["GenreCleanup"],Ui.SymbolRegular.Broom24,()=>OpenGenreCleanupFor(key))];
 
     IReadOnlyList<MenuEntry> SavedMenu(NavNode node,long id)
     {
         string name=node.Text;
         List<MenuEntry> entries=[];
-        if(duplicateViews.Contains(id))entries.Add(Entry("Öppna dubletter…",Ui.SymbolRegular.DocumentCopy24,()=>ReviewDuplicateGroup(id,0)));
+        if(duplicateViews.Contains(id))entries.Add(Entry(UiText.Current["OpenDuplicates"],Ui.SymbolRegular.DocumentCopy24,()=>ReviewDuplicateGroup(id,0)));
         entries.AddRange([..SourceEntries(ViewKey(id)),
-            Entry("Döp om bibliotek…",Ui.SymbolRegular.Rename24,()=>RenameSavedFolder(id,name)),
+            Entry(UiText.Current["RenameLibrary"],Ui.SymbolRegular.Rename24,()=>RenameSavedFolder(id,name)),
             ExportMenu(id,name,true),Separator,
-            Entry("Ta bort bibliotek…",Ui.SymbolRegular.Delete24,()=>{
-                if(node.Children.Count>0 && !Confirm($"Ta bort biblioteket {name} med alla resultatmappar? Musikfilerna ligger kvar.","Ta bort bibliotek"))return;
+            Entry(UiText.Current["RemoveLibrary"],Ui.SymbolRegular.Delete24,()=>{
+                if(node.Children.Count>0 && !Confirm(UiText.Format("ConfirmRemoveLibrary",name),UiText.Current["RemoveLibraryTextText"]))return;
                 db.RemoveView(id);BuildTree();ReloadFolderView();
             })]);
         return entries;
@@ -127,12 +129,12 @@ partial class LibraryWorkspace
 
     void RenameSavedFolder(long id,string name)
     {
-        RenameTreeLabel("Döp om bibliotek",name,value=>db.RenameView(id,value));
+        RenameTreeLabel(UiText.Current["RenameLibraryText"],name,value=>db.RenameView(id,value));
     }
 
     void RenameRootLabel(string path)
     {
-        RenameTreeLabel("Döp om biblioteksmapp",state.RootNames.GetValueOrDefault(path,path),value=>{
+        RenameTreeLabel(UiText.Current["RenameLibraryFolderText"],state.RootNames.GetValueOrDefault(path,path),value=>{
             if(value==path) state.RootNames.Remove(path);
             else state.RootNames[path]=value;
             state.Save(settingsPath);
@@ -141,6 +143,6 @@ partial class LibraryWorkspace
 
     void RenameTreeLabel(string title,string name,Action<string> save)
     {
-        if(Dialogs.TextPrompt.Ask(OwnerHandle,state.Dark,title,name,"Spara",name.Length)?.Trim() is {Length:>0} value){save(value);BuildTree();}
+        if(Dialogs.TextPrompt.Ask(OwnerHandle,state.Dark,title,name,UiText.Current["Save"],name.Length)?.Trim() is {Length:>0} value){save(value);BuildTree();}
     }
 }

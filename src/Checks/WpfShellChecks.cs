@@ -28,13 +28,25 @@ internal partial class Checks
         var duplicates=Directory.CreateDirectory(Path.Combine(paths.Directory,"Dubletter")).FullName;
         foreach(var name in new[]{"A.mp3","B.mp3"})File.Copy(sample,Path.Combine(duplicates,name));
         var original=new Settings {
+            UiLanguage="sv",
             Dark=false,BackgroundScan=false,Folder=music,RootNames=new() {[music]="Min musik"},
             Bounds=new(80,90,1100,700),FloatBounds=new(180,160,360,540),
             Expanded=["",music],Text="Alice",Recursive=true,Rules=[new("Artist","Innehåller","Alice","OCH")],
             AdditionalSettings=new() {["FutureSetting"]=System.Text.Json.JsonSerializer.SerializeToElement("behåll")}
         };
-        original.Save(paths.Settings);
-        CheckShellProcess(paths);
+        CheckShellProcess(paths,"MyLibrary · Music library");
+        Check(Settings.Read(paths.Settings).UiLanguage=="en","Första starten använder engelska");
+        foreach(var code in new[]{"en","es","sv"}){
+            original.UiLanguage=code;
+            original.Save(paths.Settings);
+            CheckShellProcess(paths,code switch {"en"=>"MyLibrary · Music library","es"=>"MyLibrary · Biblioteca de música",_=>"MyLibrary · Musikbibliotek"});
+            Check(Settings.Read(paths.Settings).UiLanguage==code,$"Språkvalet {code} finns kvar efter omstart");
+            var start=new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!){UseShellExecute=false};
+            start.ArgumentList.Add("--wpf-dock");start.ArgumentList.Add(paths.Directory);start.ArgumentList.Add(code);
+            using var dockProcess=System.Diagnostics.Process.Start(start)!;
+            if(!dockProcess.WaitForExit(30000)){dockProcess.Kill(true);throw new TimeoutException("AvalonDock");}
+            Check(dockProcess.ExitCode==0,$"AvalonDocks menyer efter omstart på {code}");
+        }
         foreach(var mode in new[]{(Floating:true,AutoHide:true),(Floating:false,AutoHide:true)})
         {
             original.Floating=mode.Floating;original.AutoHideFolders=mode.AutoHide;
@@ -54,7 +66,7 @@ internal partial class Checks
             "Felaktig panellayout ger standardlayout och ersätts vid nästa sparning");
         original.DockLayout="";
         File.WriteAllText(paths.Settings,"{trasig");
-        CheckShellProcess(paths,"MyLibrary – kunde inte starta",1);
+        CheckShellProcess(paths,"MyLibrary – startup failed",1);
         Check(File.ReadAllText(paths.Settings)=="{trasig","Felaktiga inställningar visas som startfel och skrivs inte över");
         original.Save(paths.Settings);
         void RunShell()
@@ -79,6 +91,7 @@ internal partial class Checks
                 try
                 {
                     PumpShell(()=>workspace.Folders.Count>0 && workspace.List.IsLoaded);
+                    CheckHistoryButtons(window,model);
                     Check(model.SearchText=="Alice" && model.Recursive && settings.Current.Text=="Alice" && settings.Current.Recursive,
                         "Sparad söktext och Inkludera undermappar bevaras vid start");
                     Check(model.Status=="Klar","Statusraden visar Klar i viloläge");
@@ -110,6 +123,27 @@ internal partial class Checks
                     model.SelectFolderCommand.Execute(Node(music));
                     PumpShell(()=>workspace.List.List.Items.Count==1);
                     Check(workspace.SelectedFolder==music,"WPF-trädets mappval laddar den befintliga listan");
+                    CheckHorizontalWheel((FolderPane)docking.Folder!.Content,workspace.List.List);
+                    var clipped=new SW.Controls.TextBlock{Text="Lång titel som inte får plats",Width=36,TextTrimming=SW.TextTrimming.CharacterEllipsis};
+                    void LayoutTitle(){
+                        clipped.Measure(new SW.Size(600,40));
+                        clipped.Arrange(new SW.Rect(0,0,clipped.Width,40));
+                    }
+                    LayoutTitle();
+                    Check(MyLibrary.Shell.Tracks.LibraryList.IsClipped(clipped),"Avkortad celltext får verktygstips");
+                    clipped.Width=600;LayoutTitle();
+                    Check(!MyLibrary.Shell.Tracks.LibraryList.IsClipped(clipped),"Breddad cell behöver inget verktygstips");
+                    var physical=Node(music).Icon;
+                    var virtualKey=$"view:{-parent}|";
+                    Check(physical.Length>0 && Node(virtualKey).Icon.Length>0 && physical!=Node(virtualKey).Icon,"Olika ikoner för fysiskt och virtuellt bibliotek");
+                    workspace.FolderMenu(music).Single(e=>e.Title=="Dölj bibliotek").Run!();
+                    PumpShell(()=>workspace.List.List.Items.Count==0);
+                    Check(!Flatten(model.Folders).Any(n=>n.Key==music) && Node(virtualKey).Name=="Mina set" &&
+                        Settings.Read(paths.Settings).HiddenLibraries.Contains(music),"Dölj bibliotek sparas och filtrerar Alla bibliotek");
+                    model.ShowLibraryCommand.Execute(model.HiddenLibraries.Single());
+                    model.SelectFolderCommand.Execute(Node(music));
+                    PumpShell(()=>workspace.List.List.Items.Count==1);
+                    Check(!model.HasHiddenLibraries,"Visa dolt bibliotek återställer trädet och innehållet");
                     var searchBox=(SW.Controls.TextBox)window.FindName("SearchBox");
                     searchBox.Text="ingen sådan låt";
                     PumpShell(()=>workspace.List.List.Items.Count==0);
@@ -162,9 +196,28 @@ internal partial class Checks
                     Check(model.RuleJoins.SequenceEqual(["OCH","ELLER","INTE"]) &&
                         model.RuleModes.SequenceEqual(["Innehåller","Innehåller inte","Börjar med","Är exakt"]),
                         "Ribbonen erbjuder INTE och Innehåller inte för text");
+                    var joinBox=WpfVisuals<Fluent.ComboBox>(ribbon).Single(b=>Equals(b.SelectedValue,"OCH"));
+                    var dockManager=(DockingManager)window.FindName("Docking");
+                    var previousTable=workspace.List.Table;
+                    model.RuleField="Filnamn";model.RuleValue="Wpf";
+                    model.ExecuteWorkspaceCommand.Execute(WorkspaceCommand.AddRule);
+                    PumpShell(()=>workspace.List.Table is {Rows.Count:1} table && table!=previousTable);
+                    foreach(var (language,expected) in new[]{("en","And"),("es","Y"),("sv","Och")}){
+                        settings.Current.UiLanguage=language;
+                        settings.Save();
+                        UiText.Current.Apply(language);
+                        window.UpdateLayout();
+                        PumpShell(()=>true);
+                        CheckDockMenus(dockManager,language);
+                        CheckModuleMatchesList(paths,music,workspace.List.Table!,language);
+                        var labels=WpfVisuals<SW.Controls.TextBlock>(joinBox).Select(t=>t.Text).Concat(WpfVisuals<SW.Controls.TextBox>(joinBox).Select(t=>t.Text)).ToArray();
+                        Check(Equals(joinBox.SelectedValue,"OCH") && labels.Contains(expected),$"Synligt villkor {expected} i ribbonen ({joinBox.Text}, {string.Join(", ",labels)})");
+                    }
+                    model.ExecuteWorkspaceCommand.Execute(WorkspaceCommand.UndoRule);
+                    model.RuleField="Titel";
                     model.RuleJoin="INTE";model.RuleMode="Börjar med";
                     model.ExecuteWorkspaceCommand.Execute(WorkspaceCommand.AddRule);
-                    Check(model.RulePreview.Contains("OCH INTE ([Titel]"),"INTE visas i aktiva sökregler");
+                    Check(model.RulePreview.Contains("Och Inte ([Titel]"),"INTE visas i aktiva sökregler");
                     model.ExecuteWorkspaceCommand.Execute(WorkspaceCommand.UndoRule);
                     Check(model.RuleJoin=="INTE" && model.RuleMode=="Börjar med","Ångra steg återställer INTE och jämförelsen");
                     model.RuleJoin="OCH";
@@ -184,7 +237,7 @@ internal partial class Checks
                     calendar.SelectedDate=new DateTime(2026,3,29);
                     PumpShell(()=>!calendarMenu.IsDropDownOpen);
                     Check(model.RuleValue=="2026-03-29" && model.ExecuteWorkspaceCommand.CanExecute(WorkspaceCommand.AddRule) &&
-                        WpfVisuals<Fluent.ComboBox>(ribbon).Any(b=>b.SelectedItem?.ToString()=="Nyare än"),
+                        WpfVisuals<Fluent.ComboBox>(ribbon).Any(b=>Equals(b.SelectedValue,"Nyare än")),
                         "Kalendern fyller i datum och ribbonen visar rätt jämförelse");
                     model.RuleField="Titel";
                     Check(!calendarMenu.IsVisible && model.RuleMode=="Innehåller","Textfält återställer textjämförelser");
@@ -193,6 +246,17 @@ internal partial class Checks
                     Check(model.RuleValue=="pågående inmatning","Skanningsstatus avbryter inte inmatning i ribbonen");
                     model.Tab=2;
                     PumpShell(()=>WpfVisuals<Fluent.DropDownButton>(ribbon).Any(item=>item.Header?.ToString()=="Kolumner" && item.IsVisible));
+                    workspace.FolderMenu(virtualKey).Single(e=>e.Title=="Dölj bibliotek").Run!();
+                    var hiddenButton=WpfVisuals<Fluent.DropDownButton>(ribbon).Single(item=>Equals(item.Header,"Dolda bibliotek"));
+                    hiddenButton.IsDropDownOpen=true;
+                    PumpShell(()=>hiddenButton.ItemContainerGenerator.ContainerFromIndex(0) is SW.DependencyObject item &&
+                        WpfVisuals<Fluent.MenuItem>(item).Any());
+                    var restoreItem=WpfVisuals<Fluent.MenuItem>(hiddenButton.ItemContainerGenerator.ContainerFromIndex(0)).Single();
+                    Check(Equals(restoreItem.Header,"Mina set") && !Flatten(model.Folders).Any(n=>n.Key==virtualKey),"Dold virtuell rot finns i menyn Visa");
+                    restoreItem.RaiseEvent(new SW.RoutedEventArgs(SW.Controls.MenuItem.ClickEvent));
+                    hiddenButton.IsDropDownOpen=false;
+                    PumpShell(()=>!model.HasHiddenLibraries);
+                    Check(Node(virtualKey).Name=="Mina set" && workspace.SelectedFolder==music,"Visa återställer virtuell rot utan att flytta markeringen");
                     var columnButton=WpfVisuals<Fluent.DropDownButton>(ribbon).Single(item=>item.Header?.ToString()=="Kolumner");
                     columnButton.IsDropDownOpen=true;
                     PumpShell(()=>columnButton.ItemContainerGenerator.ContainerFromIndex(0) is SW.DependencyObject container &&
@@ -543,6 +607,105 @@ internal partial class Checks
     }
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern nint GetAncestor(nint window,uint flags);
+    static void CheckHorizontalWheel(FolderPane folders,SW.Controls.DataGrid grid)
+    {
+        var tree=WpfVisuals<SW.Controls.TreeView>(folders).Single();
+        var item=WpfVisuals<SW.Controls.TreeViewItem>(tree).First();
+        var width=item.MinWidth;
+        var selection=grid.SelectedItem;
+        var folder=tree.SelectedItem;
+        try{
+            item.MinWidth=tree.ActualWidth+400;
+            tree.UpdateLayout();
+            var left=WpfVisuals<SW.Controls.ScrollViewer>(tree).First();
+            var right=WpfVisuals<SW.Controls.ScrollViewer>(grid).First();
+            Check(left.ScrollableWidth>=48 && right.ScrollableWidth>=48,"Båda biblioteken har innehåll att rulla i sidled");
+            void Wheel(SW.Controls.ScrollViewer viewer,uint message,int delta,int keys=0)
+            {
+                var source=(SW.Interop.HwndSource)SW.PresentationSource.FromVisual(viewer);
+                var point=viewer.PointToScreen(new SW.Point(35,35));
+                SendMessage(source.Handle,message,(delta<<16)|keys,((int)point.Y<<16)|((int)point.X & 0xffff));
+                viewer.UpdateLayout();
+            }
+            foreach(var (target,other) in new[]{(left,right),(right,left)}){
+                double y=target.VerticalOffset;
+                Wheel(target,0x020E,120);
+                Check(target.HorizontalOffset>0 && other.HorizontalOffset==0 && target.VerticalOffset==y,
+                    $"Sidledshjulet rullar bara biblioteket under pekaren ({target.TemplatedParent?.GetType().Name})");
+                Wheel(target,0x020E,-120);
+                Check(target.HorizontalOffset==0,"Sidledshjulet rullar tillbaka åt vänster");
+                Wheel(target,0x020A,-120,4);
+                Check(target.HorizontalOffset>0 && target.VerticalOffset==y,"Skift och hjul nedåt rullar åt höger");
+                Wheel(target,0x020A,120,4);
+                Check(target.HorizontalOffset==0,"Skift och hjul uppåt rullar åt vänster");
+            }
+            Check(grid.SelectedItem==selection && tree.SelectedItem==folder,"Sidrullning bevarar mapp och låtval");
+        }finally{item.MinWidth=width;tree.UpdateLayout();}
+    }
+
+    static int CheckDockStartup(string directory,string language)
+    {
+        var application=new DesktopApplication {Arguments=["--data-directory",directory]};
+        bool passed=false;
+        application.Dispatcher.BeginInvoke(SW.Threading.DispatcherPriority.ApplicationIdle,new Action(()=>{
+            try{
+                PumpShell(()=>application.MainWindow is ShellWindow {IsLoaded:true});
+                CheckDockMenus((DockingManager)application.MainWindow.FindName("Docking"),language);
+                passed=true;
+                application.MainWindow.Close();
+            }catch(Exception ex){Console.Error.WriteLine(ex);application.Shutdown(1);}
+        }));
+        return application.Run()==0 && passed?0:1;
+    }
+
+    static void CheckDockMenus(DockingManager manager,string language)
+    {
+        var resources=new System.Resources.ResourceManager("AvalonDock.Properties.Resources",typeof(DockingManager).Assembly);
+        foreach(var (menu,prefix,count) in new[]{(manager.AnchorableContextMenu,"Anchorable_",6),(manager.DocumentContextMenu,"Document_",9)}){
+            var items=menu?.Items.OfType<SW.Controls.MenuItem>().ToArray()??[];
+            Check(items.Length==count && items.All(item=>{
+                var name=SW.Data.BindingOperations.GetBinding(item,SW.Controls.MenuItem.CommandProperty)!.Path.Path;
+                string? expected=name=="DetachToWindowCommand"
+                    ?language switch {"es"=>"Ventana","sv"=>"Fönster",_=>"Window"}
+                    :resources.GetString(prefix+name[..^7],new System.Globalization.CultureInfo(language))?.Trim();
+                return item.Header is string header && header==expected;
+            }),$"AvalonDock {prefix} på {language}: {string.Join(", ",items.Select(item=>item.Header))}");
+        }
+    }
+
+    static void CheckModuleMatchesList(AppPaths paths,string folder,System.Data.DataTable table,string language)
+    {
+        var start=new System.Diagnostics.ProcessStartInfo("powershell.exe"){
+            UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,
+            StandardOutputEncoding=System.Text.Encoding.UTF8
+        };
+        // Windows PowerShell must discover its own built-in modules even when launched from pwsh.
+        start.Environment.Remove("PSModulePath");
+        start.Environment["TestModule"]=Path.Combine(AppContext.BaseDirectory,"PowerShell","MyLibrary.psd1");
+        start.Environment["TestDatabase"]=paths.Database;
+        start.Environment["TestSettings"]=paths.Settings;
+        start.Environment["TestFolder"]=folder;
+        start.ArgumentList.Add("-NoProfile");
+        start.ArgumentList.Add("-NonInteractive");
+        start.ArgumentList.Add("-Command");
+        start.ArgumentList.Add("""
+            $ErrorActionPreference='Stop'
+            [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+            $module=Import-Module $env:TestModule -PassThru
+            & $module { $script:AppSettings=$env:TestSettings }
+            $rules=@((New-MyLibraryRule Artist Alice),(New-MyLibraryRule Filnamn Wpf -Join OCH))
+            $tracks=Find-MyLibraryTrack -Database $env:TestDatabase -Folder $env:TestFolder -Rule $rules
+            ConvertTo-Json -Compress -InputObject @($tracks | ForEach-Object { $_.Sökväg })
+            """);
+        using var process=System.Diagnostics.Process.Start(start)!;
+        var output=process.StandardOutput.ReadToEndAsync();
+        var errors=process.StandardError.ReadToEndAsync();
+        if(!process.WaitForExit(30000)){process.Kill(true);throw new TimeoutException("Find-MyLibraryTrack");}
+        Check(process.ExitCode==0 && table.Rows.Count>0 && table.Rows.Cast<System.Data.DataRow>().Select(row=>(string)row["Sökväg"])
+            .SequenceEqual(System.Text.Json.JsonSerializer.Deserialize<string[]>(output.Result)!),
+            $"Kombinerad sökning ger samma filer i WPF och PowerShell på {language} {errors.Result}");
+    }
+
     static void CheckShellProcess(AppPaths paths,string title="MyLibrary · Musikbibliotek",int exitCode=0)
     {
         var start=new System.Diagnostics.ProcessStartInfo(Path.Combine(Path.GetDirectoryName(typeof(DesktopApplication).Assembly.Location)!,"MyLibrary.exe")) {

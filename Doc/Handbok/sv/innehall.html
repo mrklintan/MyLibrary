@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyLibrary – användarhandbok</title>
+<link rel="stylesheet" href="../handbok.css">
+<script defer src="../handbok.js"></script>
+</head>
+<body>
+<a class="skip" href="#innehall">Hoppa till innehållet</a>
+<div class="layout">
+<nav aria-label="Innehållsförteckning">
+<h2>Innehåll</h2>
+<ul>
+<li><a href="#oversikt">Översikt</a>
+</li>
+<li><a href="#huvudfonstret">Huvudfönstret</a>
+</li>
+<li><a href="#bibliotek">Bibliotek</a>
+  <ul>
+    <li><a href="#dolj-bibliotek">Dölj ett bibliotek</a></li>
+    <li><a href="#lagg-till-mapp">Lägg till en musikmapp</a></li>
+    <li><a href="#virtuella-mappar">Egna bibliotek (virtuella mappar)</a></li>
+    <li><a href="#dopa-om-ta-bort">Döpa om och ta bort</a></li>
+    <li><a href="#exportera">Exportera och kopiera till mapp</a></li>
+    <li><a href="#skanning">Skanning</a></li>
+  </ul>
+</li>
+<li><a href="#musikbibliotek">Musikbibliotek</a>
+  <ul>
+    <li><a href="#kolumner">Kolumner</a></li>
+    <li><a href="#snabbsok">Snabbsökning och undermappar</a></li>
+    <li><a href="#cellredigering">Redigera en cell</a></li>
+    <li><a href="#batch">Redigera taggar</a></li>
+    <li><a href="#taggar-filnamn">Taggar och filnamn</a></li>
+    <li><a href="#angra">Ångra och gör om</a></li>
+    <li><a href="#tangenter">Bra tangenter i listan</a></li>
+  </ul>
+</li>
+<li><a href="#avancerad-sokning">Avancerad sökning</a>
+</li>
+<li><a href="#dockning">Dockning</a>
+</li>
+<li><a href="#installningar">Inställningar</a>
+  <ul>
+    <li><a href="#sprak">Byta språk</a></li>
+    <li><a href="#ovriga-installningar">Övriga inställningar</a></li>
+  </ul>
+</li>
+<li><a href="#dubletter">Sök dubletter</a>
+  <ul>
+    <li><a href="#dubletter-steg1">Steg 1: Källa och fält</a></li>
+    <li><a href="#dubletter-steg2">Steg 2: Granska och sök</a></li>
+    <li><a href="#dubletter-steg3">Steg 3: Öppna dubletter</a></li>
+  </ul>
+</li>
+<li><a href="#genre-cleanup">Genre Cleanup</a>
+  <ul>
+    <li><a href="#genre-tips">Tips</a></li>
+  </ul>
+</li>
+<li><a href="#djset">Skapa DJ set</a>
+  <ul>
+    <li><a href="#djset-nytt">Starta ett nytt set</a></li>
+    <li><a href="#djset-filter">Filter</a></li>
+    <li><a href="#djset-saknas">Låtar som saknar BPM, key eller energi</a></li>
+    <li><a href="#djset-resultat">Sökresultat och provlyssning</a></li>
+    <li><a href="#djset-spellista">Spellistan</a></li>
+    <li><a href="#djset-spara">Spara, stäng och redigera igen</a></li>
+  </ul>
+</li>
+<li><a href="#planera-set">Planera ett bra DJ-set</a>
+  <ul>
+    <li><a href="#planera-key">Key</a></li>
+    <li><a href="#planera-bpm">BPM</a></li>
+    <li><a href="#planera-energi">Energi</a></li>
+    <li><a href="#planera-fraser">Fraser och förberedelser</a></li>
+  </ul>
+</li>
+<li><a href="#fordjupning">Fördjupning</a>
+  <ul>
+    <li><a href="#energy-level">Energy level</a></li>
+    <li><a href="#camelot">Camelot Wheel och ”spin the wheel”</a></li>
+    <li><a href="#energy-boost">Energy boost</a></li>
+    <li><a href="#jaws-mix">Jaws mix</a></li>
+    <li><a href="#pay-attention-mix">Pay attention mix</a></li>
+  </ul>
+</li>
+</ul>
+</nav>
+<main id="innehall">
+<h1><span>MyLibrary</span> Användarhandbok</h1>
+
+<p class="note"><strong>Byt till svenska</strong>MyLibrary startar på engelska första gången. Gå till <strong>View → Settings… → Appearance</strong> och välj <strong>Svenska</strong> under <strong>Language</strong>. <a href="#sprak">Mer om språkbyte</a></p>
+
+<h2 id="oversikt">Översikt</h2>
+<p>MyLibrary är ett musikbibliotek för DJ:ar. Programmet läser in dina MP3-, AIF- och WAV-filer och visar taggarna i en lista som du kan söka i, sortera och redigera.</p>
+<ul>
+<li>Bläddra i dina musikmappar och sök snabbt på artist, titel, album eller filnamn.</li>
+<li>Bygg avancerade sökningar på BPM, Key, Energi, genre med mera.</li>
+<li>Samla låtar i egna bibliotek utan att kopiera filerna.</li>
+<li>Hitta dubletter, städa genrer och planera DJ-set med harmonisk mixning.</li>
+<li>Provlyssna direkt i spelarpanelen.</li>
+</ul>
+<figure><a class="zoom" href="bilder/oversikt.png" title="Förstora bild"><img width="520" src="bilder/oversikt.png" alt="Bibliotek till vänster, låtlistan för DJ Library till höger och spelaren nedanför"></a><figcaption>Huvudfönstret i mörkt tema. Bilden visar en tidigare version av fliken Bibliotek. I dag finns även Redigera… under Taggar och filnamn.</figcaption></figure>
+
+<h2 id="huvudfonstret">Huvudfönstret</h2>
+<p>Allt arbete utgår från huvudfönstret. Det är uppdelat i paneler som du kan flytta och dölja.</p>
+<p>Rulla i sidled i mappträdet eller låtlistan med musens sidrullning. Med vanligt mushjul håller du ned <kbd>Skift</kbd> och rullar nedåt för att gå åt höger eller uppåt för att gå åt vänster.</p>
+<p>Behöver du mer plats i ett underfönster? Klicka på <strong>Maximera</strong> i titelraden. Klicka igen för att återställa storleken.</p>
+<ul>
+<li><strong>Menyfliksområdet</strong> högst upp har flikarna <strong>Bibliotek</strong>, <strong>Avancerad sökning</strong> och <strong>Visa</strong>. Dubbelklicka på en flik för att fälla ihop det. Tryck <kbd>Alt</kbd> för att visa tangenttips.</li>
+<li><strong>Bibliotek</strong> till vänster visar dina mappar och egna bibliotek som ett träd.</li>
+<li><strong>Musikbibliotek</strong> i mitten är låtlistan för den valda mappen.</li>
+<li><strong>Spelare</strong> nedtill provlyssnar vald låt. Den visar ”Ingen låt vald” tills du väljer en.</li>
+<li><strong>Sökraden</strong> ovanför listan söker i filnamn, artist, titel och album medan du skriver.</li>
+<li><strong>Inkludera undermappar</strong> bestämmer om listan även visar låtar i mappar under den valda.</li>
+<li>Statusraden längst ned visar <strong>Klar</strong> eller hur långt en skanning har kommit.</li>
+</ul>
+<p>Programmet minns fönsterlayout, tema, vald mapp, sökning och kolumner till nästa start.</p>
+
+<h2 id="bibliotek">Bibliotek</h2>
+<p>Panelen Bibliotek visar var din musik finns. Här lägger du till musikmappar och skapar egna bibliotek, det vill säga virtuella mappar med utvalda låtar.</p>
+<figure><a class="zoom" href="bilder/bibliotek-meny.png" title="Förstora bild"><img width="480" src="bilder/bibliotek-meny.png" alt="Högerklicksmenyn för ZipDJ med alternativet Dölj bibliotek"></a><figcaption>Högerklicka på en mapp för att se vad du kan göra med den.</figcaption></figure>
+
+<h3 id="dolj-bibliotek">Dölj ett bibliotek</h3>
+<p>En mapp visar ett fysiskt bibliotek, en länk ett virtuellt bibliotek och ♫ en spellista. Högerklicka på bibliotekets rot och välj <strong>Dölj bibliotek</strong>. Visa det igen genom att välja namnet under <strong>Visa → Dolda bibliotek</strong>.</p>
+<p>Om du döljer ZipDJ försvinner grenen ur trädet. Låtarna finns kvar i andra bibliotek som innehåller dem, även i spellistor. Filerna ligger kvar på disken.</p>
+<h3 id="lagg-till-mapp">Lägg till en musikmapp</h3>
+<ol>
+<li>Välj <strong>Bibliotek → Lägg till mapp</strong>.</li>
+<li>Välj mappen med din musik.</li>
+<li>Mappen visas under <strong>Alla Bibliotek</strong> och läses in i bakgrunden.</li>
+</ol>
+
+<h3 id="virtuella-mappar">Egna bibliotek (virtuella mappar)</h3>
+<ol>
+<li>Välj <strong>Bibliotek → Nytt bibliotek…</strong> och ge det ett namn. Högerklicka på det och välj <strong>Ny mapp…</strong> för undermappar.</li>
+<li>Dra låtar från listan och släpp dem på biblioteket.</li>
+</ol>
+<p>Ett eget bibliotek innehåller <em>länkar</em> till filerna. Filerna flyttas eller kopieras inte.</p>
+<div class="warn"><strong>Viktigt:</strong> Virtuella mappar innebär inte virtuella filer. Låtarna i ett eget bibliotek är dina riktiga filer på disken. Om du redigerar en tagg, byter namn på en fil eller flyttar den i listan, så ändras den riktiga filen – överallt där den visas.</div>
+
+<h3 id="dopa-om-ta-bort">Döpa om och ta bort</h3>
+<table>
+<tr><th>Kommando</th><th>Vad som händer</th></tr>
+<tr><td><strong>Döp om biblioteksmapp…</strong></td><td>Ger en tillagd musikmapp ett visningsnamn i MyLibrary. Mappen på disken behåller sitt namn.</td></tr>
+<tr><td><strong>Döp om bibliotek…</strong></td><td>Byter namn på ett eget bibliotek. Filerna påverkas inte.</td></tr>
+<tr><td><strong>Döp om mapp på disken…</strong> / <strong>Döp om mapp…</strong></td><td><strong>Byter namn på den riktiga mappen</strong>, synligt även i Utforskaren.</td></tr>
+<tr><td><strong>Ta bort bibliotek…</strong></td><td>Tar bort mappen eller det egna biblioteket ur MyLibrary. Musikfilerna ligger kvar på disken.</td></tr>
+<tr><td><strong>Ta bort fillänk från denna mapp</strong></td><td>Tar bort en låt ur ett eget bibliotek. Filen ligger kvar.</td></tr>
+</table>
+
+<h3 id="exportera">Exportera och kopiera till mapp</h3>
+<p>Högerklicka på ett eget bibliotek eller en sparad sökning och välj <strong>Exportera</strong>. <strong>M3U-spellista…</strong> och <strong>CSV med taggar…</strong> sparar en fil. <strong>Kopiera till mapp…</strong> kopierar själva musiken, till exempel till ett USB-minne.</p>
+<figure><a class="zoom" href="bilder/kopiera-till-mapp.png" title="Förstora bild"><img width="460" src="bilder/kopiera-till-mapp.png" alt="Fönstret Kopiera till mapp med Döp om filer markerat, en filnamnsmall med fält och förhandsvisning av nya namn"></a><figcaption>Med Döp om filer markerat får kopiorna i C:\Users\Public\Music namn enligt mallen Nr - Artist - Titel. Bilden visar en äldre version. I den nya versionen öppnar pilen vid Nr menyn för nummerbredd.</figcaption></figure>
+<ol>
+<li>Välj <strong>Målmapp</strong> med <strong>Bläddra…</strong>. Avmarkera <strong>Döp om filer</strong> om du vill behålla originalnamnen.</li>
+<li>Vill du namnge kopiorna, markera <strong>Döp om filer</strong>. Bygg namnet med <strong>Lägg till fält</strong> och fri text. Standard är Nr - Artist - Titel, där <strong>Nr</strong> är låtens plats i listan. Dra ett fält till en ny plats, eller markera det och tryck <kbd>Ctrl</kbd>+<kbd>←</kbd>/<kbd>→</kbd>, för att ändra ordningen.</li>
+<li>Ett <code>\</code> i mallen skapar en undermapp: Spellista\Nr - Artist - Titel lägger allt i en mapp med spellistans namn, och Album\Nr - Artist - Titel en mapp per album.</li>
+<li>I ett litet fönster kan du rulla bland inställningarna ovanför förhandsvisningen. Kontrollera de nya namnen och eventuella anmärkningar om justerade namn eller överhoppade filer. Klicka sedan på <strong>Kopiera</strong>.</li>
+</ol>
+<p>Originalfilerna och taggarna ändras aldrig. Finns namnet redan får kopian ett nummer, till exempel <strong>Låt (2).mp3</strong>. När namn krockar eller filer hoppas över får du välja om du vill öppna loggen i Anteckningar. Där ser du vilka kopior som fick nya namn och var de hamnade. Vid <strong>Gör om</strong> hoppas en ändrad källfil över. En kopiering som redan ångrats i en äldre version utan kontrollsumma behöver göras på nytt.</p>
+
+<h3 id="skanning">Skanning</h3>
+<ul>
+<li><strong>Skanna nu</strong> läser igenom alla bibliotek. Under skanningen heter knappen <strong>Pausa skanning</strong>, och en pausad skanning fortsätter med <strong>Återuppta skanning</strong>.</li>
+<li>Med <strong>Bakgrundsskanning</strong> påslagen kontrolleras den mapp du öppnar mot disken. Nya och ändrade filer läses in och borttagna försvinner ur listan.</li>
+<li>Den mapp du bläddrar till får förtur. Byter du snabbt mellan mappar går den senaste först.</li>
+<li>Tryck <kbd>F5</kbd> för att läsa om den aktuella mappen, även när bakgrundsskanning är avstängd.</li>
+</ul>
+
+<h2 id="musikbibliotek">Musikbibliotek</h2>
+<p>Listan visar låtarna i den valda mappen med en rad per fil. Här söker, sorterar och redigerar du.</p>
+<p>Högerklicka och välj <strong>Lyssna</strong> överst eller tryck <kbd>Mellanslag</kbd> i listan för att spela eller pausa. Längst ned finns <strong>Radera (till papperskorgen)</strong> för filer eller <strong>Ta bort fillänk från denna mapp</strong> för länkar. När du tar bort en länk ligger filen kvar.</p>
+<p>Öppna <strong>Visa → Inställningar… → Kortkommandon</strong>. Klicka på knappen vid ett kommando och tryck önskade tangenter. Vid en krock visas vilket kommando som har genvägen. <kbd>Backsteg</kbd> tar bort genvägen och <kbd>Esc</kbd> avbryter. Valen sparas direkt och gäller låtlistan i Musikbibliotek. <strong>Återställ kortkommandon</strong> ger tillbaka standardvalen.</p>
+<figure><a class="zoom" href="bilder/musikbibliotek-meny.png" title="Förstora bild"><img width="480" src="bilder/musikbibliotek-meny.png" alt="Högerklicksmenyn i låtlistan med Lyssna, Öppna, Skapa DJ set, Kopiera, Redigera, Visa i Explorer och Döp om"></a><figcaption>Bilden visar en äldre meny med Redigera och F2. Välj nu <strong>Redigera…</strong> för taggar. <kbd>F2</kbd> redigerar en cell.</figcaption></figure>
+
+<h3 id="kolumner">Kolumner</h3>
+<p>Håll pekaren över avkortad text i en cell för att läsa hela värdet.</p>
+<ul>
+<li>Dra kanten på en kolumnrubrik för att ändra bredd. Dra rubriken för att byta ordning.</li>
+<li>Klicka på en rubrik för att sortera.</li>
+<li>Högerklicka på en rubrik, eller välj <strong>Visa → Kolumner</strong>, för att visa eller dölja kolumner.</li>
+</ul>
+
+<h3 id="snabbsok">Snabbsökning och undermappar</h3>
+<p>Skriv i sökrutan ovanför listan. Listan filtreras på filnamn, artist, titel och album. Kryssa i <strong>Inkludera undermappar</strong> för att söka i hela grenen.</p>
+
+<h3 id="cellredigering">Redigera en cell</h3>
+<ol>
+<li>Markera cellen och tryck <kbd>F2</kbd> eller håll ned musknappen en stund.</li>
+<li>Skriv det nya värdet.</li>
+<li>Spara med <kbd>Enter</kbd>, eller med <kbd>Tab</kbd> som går vidare till nästa cell. <kbd>Esc</kbd> avbryter.</li>
+</ol>
+<p>Taggar som Artist, Titel, Genre, BPM, Key och Energi skrivs direkt till filen. Skriv flera artister eller genrer som <code>Alice / Bob</code>. Ändrar du <strong>Filnamn</strong> byter filen namn, och ändrar du <strong>Sökväg</strong> flyttas filen. <kbd>Ctrl</kbd>+<kbd>Z</kbd> ångrar ändringen, se <a href="#angra">Ångra och gör om</a>.</p>
+<div class="note">WAV-filer saknar redigerbara taggar och visar filnamnet som titel.</div>
+
+<h3 id="batch">Redigera taggar</h3>
+<p>Sök på namn eller ID3-kod, till exempel <strong>Gruppering</strong> eller <code>TIT1</code>. Inbäddade objekt är skrivskyddade och visar filens egen beskrivning när den finns. <strong>Key · GEOB</strong> visar objektets storlek i byte. Välj <strong>Key</strong> för att ändra tonarten.</p>
+<p>Markera en eller flera låtar. Högerklicka och välj <strong>Redigera…</strong> eller tryck <kbd>Ctrl+Shift+E</kbd>. Du kan också välja <strong>Bibliotek</strong> → <strong>Taggar och filnamn</strong> → <strong>Redigera…</strong>.</p>
+<ol>
+<li>Kryssa i <strong>Genre</strong>. Om filerna har olika genrer visas <em>&lt;olika värden&gt;</em>. Det är en ledtext som aldrig sparas.</li>
+<li>Med <strong>Ersätt</strong> skriver du exempelvis <code>House</code> i alla markerade filer. Lämna rutan tom för att behålla nuvarande värden. Med <strong>Lägg till före</strong> eller <strong>Lägg till efter</strong> behåller du den befintliga texten. Lägg till <code> / Funk</code> efter House för att få två genrer. <strong>Rensa tagg</strong> tar bort värdet och låser textrutan. För tal kan du bara ersätta eller rensa.</li>
+<li>Välj <strong>+ Lägg till tagg</strong> för en egen texttagg (TXXX). Ange namn och värde. Sök med <kbd>Ctrl+F</kbd>. Dolda val gäller fortfarande. <strong>Återställ</strong> tar bort hela utkastet, även nya taggar och dolda val.</li>
+<li>Kontrollera hur många filer som ändras, är oförändrade eller hoppas över. <strong>Skriv taggar</strong> eller <kbd>Ctrl+Enter</kbd> ändrar MP3- och AIF-filer på disken. WAV och låsta filer hoppas över. <kbd>Esc</kbd> avbryter före skrivning.</li>
+</ol>
+<p><kbd>Ctrl+Z</kbd> ångrar alla lyckade ändringar tillsammans, även efter omstart. <kbd>Ctrl+Y</kbd> gör om dem.</p>
+<h3 id="taggar-filnamn">Taggar och filnamn</h3>
+<p>Markera filer i listan och välj <strong>Taggar och filnamn</strong> i högerklicksmenyn eller på fliken <strong>Bibliotek</strong>. Båda kommandona ändrar riktiga filer på disken, men visar först en förhandsvisning.</p>
+<ul>
+<li><strong>Döp om filer från taggar…</strong> byter namn efter en mall, till exempel Nr - Artist - Titel. <strong>Nr</strong> följer listans sortering, och ett <code>\</code> i mallen skapar en undermapp. Klicka på <strong>Döp om</strong>.</li>
+<li><strong>Läs taggar från filnamn…</strong> delar filnamnet efter mallen och skriver fälten som taggar, till exempel Artist - Titel. Skriv texten som skiljer fälten åt, ofta <code> - </code>. <strong>Ignorera</strong> hoppar över en del av namnet. Klicka på <strong>Skriv taggar</strong>.</li>
+<li>Dra fälten för att ändra ordningen. Vid inläsning visar <strong>Status</strong> vilka filer som uppdateras. Rader med <strong>Taggarna stämmer</strong> eller <strong>Hoppas över – ingen träff</strong> lämnas orörda. Du kan klicka på <strong>Skriv taggar</strong> även då. Utan ändringar skapas inget ångersteg.</li>
+<li>Hela körningen är ett steg i ångerhistoriken, så <kbd>Ctrl</kbd>+<kbd>Z</kbd> ångrar alla filer på en gång.</li>
+</ul>
+<p><strong>Spårnummer</strong> och <strong>Disknummer</strong> hämtas från filens taggar. Klicka på ett nummerfält i mallen för att välja bredd. Vid namnbyte och kopiering blir spår 1 normalt <code>01</code> och på en skiva med 100 spår <code>001</code>. Saknas totalantal används högsta spårnumret på samma album och disk eller i hela den öppna spellistan. <strong>Nr</strong> följer listans ordning.</p>
+<p>Vid inläsning matchar <code>#</code> en siffra, <code>?#</code> exakt två och <code>*#</code> en eller flera. Välj <strong>Eget mönster</strong> för exempelvis <code>1?#</code>. Då ger 101 spår 1 medan 201 inte matchar. För att läsa båda numren ur <code>201 - Africa.mp3</code>, lägg Disknummer med <code>#</code> direkt före Spårnummer med <code>?#</code>, följt av <code> - </code> och Titel. Resultatet blir disk 2 och spår 1.</p>
+<p>Kryssa i <strong>Ersätt understreck med mellanslag</strong> för att läsa <code>Alan_Fitzpatrick</code> som Alan Fitzpatrick. Mallen matchar först hela namnet, så <code>_-_</code> fungerar som avgränsare. Om övrig text stämmer behålls befintliga &amp;-tecken, apostrofer och parenteser. Valet sparas med mallen.</p>
+<p>Välj <strong>Konvertera mall</strong> för att utgå från en enkel mall eller kryssa i <strong>Reguljärt uttryck</strong>. Markera en del av exempelnamnet och välj <strong>Lägg till fält</strong>. Upprepa för varje del som varierar. Koppla grupperna till taggar och kontrollera förhandsvisningen. Filtret ändrar bara vilka rader som visas. Hela filen hoppas över vid fel. Under <strong>Mina mallar</strong> kan du spara, öppna och döpa om mallar.</p>
+<h3 id="angra">Ångra och gör om</h3>
+<p>Allt som ändrar riktiga filer sparas i en ångerhistorik som finns kvar efter omstart: taggar, namnbyten och flyttar, mappnamn, <strong>Radera</strong>, <strong>Kopiera till mapp</strong>, <a href="#taggar-filnamn">Taggar och filnamn</a>, dubletter till papperskorgen och <strong>Genre Cleanup</strong>.</p>
+<ul>
+<li><kbd>Ctrl</kbd>+<kbd>Z</kbd> ångrar senaste steget och <kbd>Ctrl</kbd>+<kbd>Y</kbd> gör om det. Knappen <strong>Ångra</strong> i titelraden ångrar senaste steget. Pilen bredvid visar både <strong>Ångra</strong> och <strong>Gör om</strong>. Om du bara kan göra om ett steg är knappen dimmad men pilen aktiv.</li>
+<li><strong>Radera (till papperskorgen)</strong> i högerklicksmenyn eller <kbd>Delete</kbd> flyttar markerade filer till papperskorgen. I egna bibliotek finns kommandot inte, eftersom raderna där är länkar.</li>
+<li><strong>Visa → Inställningar… → Ångra → Visa historik…</strong> öppnar <strong>Ångerhistorik</strong>. Där kan du ångra eller göra om ett äldre steg, eller bara de filer du kryssar i under <strong>Välj</strong>.</li>
+</ul>
+
+<h3 id="tangenter">Bra tangenter i listan</h3>
+<table>
+<tr><th>Tangent</th><th>Gör</th></tr>
+<tr><td><kbd>Enter</kbd></td><td>Öppnar låten i Windows standardspelare.</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Kopierar markerade filer så att de kan klistras in i Utforskaren.</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Redigerar aktuell cell.</td></tr>
+<tr><td><kbd>Ctrl+Shift+E</kbd></td><td><a href="#batch">Redigera taggar</a></td></tr>
+<tr><td><kbd>F5</kbd></td><td>Läser om mappen.</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Flyttar markerade filer till papperskorgen.</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Ångrar eller gör om senaste steget.</td></tr>
+</table>
+
+<h2 id="avancerad-sokning">Avancerad sökning</h2>
+<p>Med avancerad sökning bygger du upp en sökning i steg, här med filstorlek och ändringsdatum. Varje steg smalnar av eller breddar träfflistan. När villkoren blir många kan du rulla i regeltexten ovanför träffarna.</p>
+<figure><a class="zoom" href="bilder/avancerad-sokning.png" title="Förstora bild"><img width="540" src="bilder/avancerad-sokning.png" alt="Avancerad sökning med Storlek större än 10 MB och Ändrad nyare än 2026-01-31"></a><figcaption>Filer över 10 MB som ändrats från och med 1 februari 2026.</figcaption></figure>
+<ol>
+<li>Öppna fliken <strong>Avancerad sökning</strong>.</li>
+<li>Välj <strong>Villkor</strong>: <strong>Och</strong> (båda ska gälla), <strong>Eller</strong> (något av dem räcker) eller <strong>Inte</strong> (ta bort träffar som matchar nästa steg).</li>
+<li>Välj <strong>Fält</strong>, till exempel Genre, BPM eller Energi.</li>
+<li>Välj <strong>Jämförelse</strong>. Alternativen anpassas efter fältet.</li>
+<li>Skriv ett <strong>Värde</strong> och tryck <kbd>Enter</kbd> eller <strong>Lägg till</strong>.</li>
+</ol>
+<ul>
+<li>För att utesluta remixer, välj <strong>Och → Titel → Innehåller inte → Remix</strong>. Du kan också använda <strong>Inte → Titel → Innehåller → Remix</strong>. Väljer du båda negationerna i samma steg tar de ut varandra.</li>
+<li>Välj <strong>Sökväg</strong> och <strong>Börjar med</strong> för att söka i exempelvis <code>D:\Musik\House\</code>.</li>
+<li>Hitta stora filer med <strong>Storlek → Större än → 10 MB</strong>. Du kan skriva B, kB, MB eller GB. Utan enhet används MB.</li>
+<li>I bilden är den andra regeln <strong>Och → Ändrad → Nyare än → 2026-01-31</strong>. Välj <strong>Ändrad</strong> eller <strong>Skapad</strong> och använd <strong>Kalender</strong> eller skriv <code>2026-01-31</code>. <strong>Nyare än</strong> börjar nästa dag. <strong>Äldre än</strong> slutar dagen före.</li>
+<li>För <strong>Längd</strong> betyder <code>3:30</code> tre minuter och trettio sekunder. Även BPM, år, energi, spårnummer och disknummer kan jämföras med <strong>Större än</strong> och <strong>Mindre än</strong>.</li>
+<li><strong>Ångra steg</strong> tar tillbaka det senaste villkoret för redigering.</li>
+<li><strong>Rensa</strong> tar bort alla villkor.</li>
+<li><strong>Spara</strong> sparar sökningen som en virtuell mapp under Alla Bibliotek, med ett namn som ”Sök 2026-05-01”.</li>
+</ul>
+
+<h2 id="dockning">Dockning</h2>
+<p>Panelerna Bibliotek och Spelare kan döljas, flyttas och läggas i egna fönster så att listan får mer plats.</p>
+<figure><a class="zoom" href="bilder/dockning.png" title="Förstora bild"><img width="500" src="bilder/dockning.png" alt="Bibliotek dolt som en flik vid vänsterkanten och fliken Visa med Nåla fast"></a><figcaption>Bibliotek är dolt till en kantflik.</figcaption></figure>
+<ul>
+<li><strong>Dölj:</strong> Klicka på nålen i panelens rubrik eller välj <strong>Visa → Dölj automatiskt</strong>. Panelen blir en flik vid kanten. Peka eller klicka på fliken för att visa den tillfälligt.</li>
+<li><strong>Fäst:</strong> Klicka på nålen igen eller välj <strong>Visa → Nåla fast</strong>.</li>
+<li><strong>Storlek:</strong> Dra i avdelaren mellan panelerna.</li>
+<li><strong>Flytta:</strong> Dra panelens rubrik och släpp den på en av dockningsmarkeringarna.</li>
+<li>För att få tillbaka <strong>Spelare</strong> under låtlistan, dra fönstrets rubrik över <strong>Musikbibliotek</strong>. Släpp på den nedersta yttre pilen i markeringen mitt över listan när förhandsvisningen ligger under listan.</li>
+<li><strong>Docka av:</strong> Välj <strong>Visa → Frigör mappar</strong> för ett eget fönster, och <strong>Visa → Docka mappar</strong> för att docka tillbaka.</li>
+<li><strong>Stäng och visa igen:</strong> Stänger du Bibliotek visar du det igen med <strong>Visa → Biblioteksmappar</strong>. Spelaren kan inte stängas.</li>
+</ul>
+<p>Temat väljer du under <strong>Visa → Inställningar…</strong>, se <a href="#installningar">Inställningar</a>.</p>
+
+<h2 id="installningar">Inställningar</h2>
+<p><strong>Visa → Inställningar…</strong> samlar programmets inställningar. Välj en kategori till vänster. Ändringar gäller och sparas direkt, så det finns bara en <strong>Stäng</strong>-knapp.</p>
+<figure><a class="zoom" href="bilder/installningar.png" title="Förstora bild"><img width="370" src="bilder/installningar.png" alt="Inställningar med Svenska valt i listan Språk under Utseende"></a><figcaption>Under Utseende väljer du språk, tema och accentfärg.</figcaption></figure>
+<h3 id="sprak">Byta språk</h3>
+<p>Öppna <strong>Visa → Inställningar… → Utseende</strong>. Välj <strong>Språk</strong> och klicka på det språk du vill använda. På spanska heter motsvarande val <strong>Ver → Configuración… → Apariencia → Idioma</strong>.</p>
+<p>Menyer och knappar byter språk direkt. Valet finns kvar nästa gång du startar programmet. Dina filnamn, taggar och sparade sökningar behåller sitt innehåll. I avancerad sökning motsvarar <strong>Och</strong>, <strong>Eller</strong> och <strong>Inte</strong> de engelska valen <strong>And</strong>, <strong>Or</strong> och <strong>Not</strong>.</p>
+<h3 id="ovriga-installningar">Övriga inställningar</h3>
+<ul>
+<li><strong>Utseende:</strong> Välj tema <strong>Ljust</strong>, <strong>Mörkt</strong> eller <strong>Följ Windows</strong> och en <strong>Accentfärg</strong>. <strong>Återställ fönsterlayout</strong> lägger tillbaka panelerna som från början.</li>
+<li><strong>Kolumner:</strong> Välj vilka kolumner listan visar. <strong>Återställ kolumner</strong> återställer bredd, ordning och synlighet.</li>
+<li><strong>Skanning:</strong> <strong>Bakgrundsskanning</strong> och <strong>Undermappar</strong>.</li>
+<li><strong>Filer och mappar:</strong> Öppna datamappen eller loggmappen. Felloggar äldre än valt antal dagar rensas vid start. Under <strong>QuickPlay</strong> kan du välja en annan spelare med <strong>Bläddra…</strong>. Lämna fältet tomt för att använda QuickPlay bredvid MyLibrary. Då visas hela standardsökvägen under fältet.</li>
+<li><strong>Ångra:</strong> <strong>Bekräfta radering</strong>, hur många dagar och hur många MB historik som sparas, <strong>Töm historik</strong>, <strong>Visa historik…</strong> och historikens <strong>Plats</strong>.</li>
+<li><strong>Kortkommandon</strong> låter dig ändra tangenterna för kommandon i låtlistan. Klicka på knappen vid ett kommando och tryck på den nya tangentkombinationen.</li>
+</ul>
+
+<h2 id="dubletter">Sök dubletter</h2>
+<p>Hitta samma låt som ligger på flera ställen, till exempel efter flera nedladdningar. Resultatet blir en virtuell mapp som du granskar i lugn och ro.</p>
+<h3 id="dubletter-steg1">Steg 1: Källa och fält</h3>
+<figure><a class="zoom" href="bilder/dubletter-steg1.png" title="Förstora bild"><img width="340" src="bilder/dubletter-steg1.png" alt="Steg 1 i Sök dubletter med val av källa och fält"></a><figcaption>Här jämförs Artist och Titel i Alla bibliotek.</figcaption></figure>
+<ol>
+<li>Välj <strong>Bibliotek → Sök dubletter…</strong> eller högerklicka på en mapp.</li>
+<li>Välj källa och de fält som ska vara lika, till exempel Artist och Titel, eller Filstorlek. Välj minst ett filfält eller två taggfält. Längd jämför hela sekunder, Mappsökväg jämför mappen utan filnamnet och Läsfel jämför felmeddelanden.</li>
+<li>Klicka på <strong>Nästa</strong>.</li>
+</ol>
+<h3 id="dubletter-steg2">Steg 2: Granska och sök</h3>
+<figure><a class="zoom" href="bilder/dubletter-steg2.png" title="Förstora bild"><img width="340" src="bilder/dubletter-steg2.png" alt="Steg 2 i Sök dubletter med sammanfattning och knapparna Tillbaka, Sök och Avbryt"></a><figcaption>Kontrollera sökningen innan du startar.</figcaption></figure>
+<p>Välj <strong>Sök</strong>. Resultatet sparas och finns sedan som en virtuell mapp i Biblioteket, ”Dublett sök ÅÅÅÅ-MM-DD”.</p>
+<h3 id="dubletter-steg3">Steg 3: Öppna dubletter</h3>
+<figure><a class="zoom" href="bilder/dubletter-granska.png" title="Förstora bild"><img width="540" src="bilder/dubletter-granska.png" alt="Granska dubletter med tre grupper och tre markerade kopior"></a><figcaption>Tre grupper och tre markerade filer. I den första gruppen är Don't Go (Original Mix) - Copy.aif markerad.</figcaption></figure>
+<ol>
+<li>Högerklicka på resultatmappen i Biblioteket och välj <strong>Öppna dubletter…</strong>.</li>
+<li>Välj en fil och lyssna med <strong>Lyssna</strong>, Enter eller dubbelklick. Bredvid sökvägen under listan finns <strong>Lyssna</strong> och <strong>Sök och markera…</strong>.</li>
+<li>Välj en kopia och använd <strong>Markera fil</strong> i högerklicksmenyn eller tryck på <kbd>Mellanslag</kbd>. I kolumnen <strong>Markering</strong> visas <strong>Markerad</strong>. <strong>Sök och markera…</strong> (+ och −) markerar eller avmarkerar många filer på en gång, och <strong>Ångra markering</strong> (Ctrl+Z) tar tillbaka senaste markeringen.</li>
+</ol>
+<p>Välj <strong>Sök och markera…</strong> för att hitta kopior som i bilden. Välj <strong>Filnamn</strong> och <strong>Lägg till markering</strong>. Skriv <code>copy.</code> med punkten och låt <strong>Regex</strong> vara avmarkerat. Klicka på <strong>Förhandsgranska</strong>, kontrollera filerna och välj <strong>Verkställ</strong>.</p>
+<figure><a class="zoom" href="bilder/dubletter-markera.png" title="Förstora bild"><img width="410" src="bilder/dubletter-markera.png" alt="Dialogen Sök och markera dubletter med Filnamn, Lägg till markering och söktexten copy. Förhandsgranskningen visar tre kopior"></a><figcaption>Förhandsgranskningen visar att tre markeringar ändras.</figcaption></figure>
+<ol start="4">
+<li>Knappen visar antalet markerade filer. Välj <strong>Till papperskorgen (3)…</strong> i exemplet eller tryck på <kbd>Delete</kbd> och bekräfta. Filerna flyttas till Windows papperskorg. Om alla filer i en grupp är markerade frågar MyLibrary en extra gång.</li>
+<li>Välj <strong>Stäng</strong>. Markeringarna sparas tills nästa gång du öppnar granskningen.</li>
+</ol>
+
+<p>Du kan även söka och markera efter storlek, längd, datum och läsfel. Skriv värdet som det visas i listan.</p>
+<p>Ångra en radering med <strong>Ctrl+Z</strong> i huvudfönstret. Filen återfår sina länkar i sparade dublettresultat som finns kvar. En grupp syns så snart den har minst två filer igen.</p>
+
+<h2 id="genre-cleanup">Genre Cleanup</h2>
+<p>Du kan slå ihop olika stavningar av samma genre. I bilden har en låt ett extra mellanslag före Dance.</p>
+<figure><a class="zoom" href="bilder/genre-cleanup.png" title="Förstora bild"><img width="540" src="bilder/genre-cleanup.png" alt="Fönstret Genre Cleanup med källgenrer, målgenre och knapparna Förhandsgranska och Verkställ"></a><figcaption>Förhandsgranskningen visar hur ” Dance” ändras till ”Dance” för en låt.</figcaption></figure>
+<ol>
+<li>Markera en eller flera genrer under <strong>Källgenrer</strong>. Antalet låtar står bredvid.</li>
+<li>Välj eller skriv <strong>Målgenre</strong>.</li>
+<li>Välj <strong>Förhandsgranska</strong> och kontrollera vilka filer som ändras.</li>
+<li>Välj <strong>Verkställ</strong>. Taggarna skrivs till filerna.</li>
+<li>Stäng fönstret med krysset.</li>
+</ol>
+<h3 id="genre-tips">Tips</h3>
+<ul>
+<li><strong>Filtrera källgenrer…</strong> krymper listan så att du snabbt hittar alla varianter av ett ord.</li>
+<li><strong>Verkställ</strong> blir ett steg i ångerhistoriken. Tryck <kbd>Ctrl</kbd>+<kbd>Z</kbd> i huvudfönstret, så får filerna tillbaka sina tidigare genrer. Se <a href="#angra">Ångra och gör om</a>.</li>
+<li><strong>Avbryt</strong> stoppar en pågående verkställning efter filen som skrivs just då. Redan ändrade filer behåller sin nya genre.</li>
+<li><kbd>Enter</kbd> förhandsgranskar eller verkställer.</li>
+</ul>
+
+<h2 id="djset">Skapa DJ set</h2>
+<p>Bygg en spellista låt för låt. MyLibrary föreslår låtar som passar efter den senaste låten i Key, BPM, energi och genre.</p>
+<figure><a class="zoom" href="bilder/djset.png" title="Förstora bild"><img width="540" src="bilder/djset.png" alt="Fönstret Skapa DJ set med filterraden och rutan Utan BPM, genrechips, sökresultat, spellista och spelare"></a><figcaption>Med Wukis baslåt på 125 BPM och ett intervall på ±4 % visas 15 låtförslag från ZipDJ.</figcaption></figure>
+<h3 id="djset-nytt">Starta ett nytt set</h3>
+<p>Högerklicka på en låt i listan och välj <strong>Skapa DJ set</strong>. Låten blir första låten och styr de första förslagen.</p>
+<h3 id="djset-filter">Filter</h3>
+<ul>
+<li><strong>Bibliotek:</strong> var förslagen hämtas. Listan visar samma träd som panelen Bibliotek. Fäll ut en gren och välj en undermapp, en virtuell mapp eller en sparad sökning för att bara söka där.</li>
+<li><strong>BPM:</strong> hur stor temposkillnad som tillåts, i stegen ±2, ±4, ±6, ±8, ±16 och ±50 %.</li>
+<li><strong>Halv/dubbel tid:</strong> tar även med låtar i halva eller dubbla tempot.</li>
+<li><strong>Mix-stil:</strong> vilka Camelot-drag som räknas som passande.</li>
+<li><strong>Energi:</strong> önskad energinivå, eller <strong>Följ baslåten</strong> med <strong>±1</strong> (förval), <strong>±2</strong> eller <strong>±3</strong> energisteg. När alla nivåer är valda står det <strong>Energi · Alla</strong>.</li>
+<li><strong>Genre:</strong> välj i listan för att lägga till en genre. Genrerna visas som chips; klicka på × för att ta bort en.</li>
+</ul>
+<p>Vill du lägga till många genrer på en gång skriver du en del av namnet i genrerutan, till exempel <em>house</em>. Välj sedan <strong>Lägg till alla träffar</strong> överst i listan. Alla genrer som matchar läggs till, de du redan valt finns kvar och ingen genre läggs till två gånger.</p>
+<figure><a class="zoom" href="bilder/djset-genre.png" title="Förstora bild"><img width="500" src="bilder/djset-genre.png" alt="Genrerutan i Skapa DJ set med söktexten house och listan Lägg till alla träffar (15) följd av matchande genrer"></a><figcaption>Sökningen på house ger 15 genrer. Välj Lägg till alla träffar (15) för att ta med dem.</figcaption></figure>
+<h3 id="djset-saknas">Låtar som saknar BPM, key eller energi</h3>
+<p>Som standard föreslås bara låtar där BPM, key och energi är ifyllda. Tre rutor tar med de övriga:</p>
+<ul>
+<li><strong>Utan BPM</strong> på filterraden.</li>
+<li><strong>Ta med låtar utan key</strong> under <strong>Mix-stil</strong>. Knappen visar då <strong>+ utan key</strong>.</li>
+<li><strong>Ta med låtar utan energi</strong> under <strong>Energi</strong>. Knappen visar då <strong>+ utan energi</strong>.</li>
+</ul>
+<p>Varje ruta släpper bara igenom låtar som saknar just det värdet. Låtar som har värdet måste fortfarande klara filtret. Saknar en låt både BPM och key behöver båda rutorna vara på. När en skillnad inte går att räkna ut visas <strong>–</strong>. Statusraden visar hur många låtar som inte kom med för att de saknar värden. Saknar baslåten BPM eller key visas inga förslag förrän du slår på motsvarande ruta. Statusraden talar om vilken ruta det gäller.</p>
+<h3 id="djset-resultat">Sökresultat och provlyssning</h3>
+<p>Förslagen visar bland annat mix-stil, BPM-skillnad och energiskillnad. Tryck <kbd>Mellanslag</kbd> för att provlyssna. Längst till vänster i musiklistan, sökresultatet och spellistan visar fyra staplar i accentfärg vilken låt som är laddad i spelaren. Staplarna rör sig när låten spelas och står still när den är pausad. Lägg till en låt med <strong>Lägg till</strong>, dubbelklick eller <kbd>Enter</kbd>.</p>
+<h3 id="djset-spellista">Spellistan</h3>
+<ul>
+<li>Dra i flytta-handtaget för att ändra ordning. Papperskorgen tar bort låten ur listan.</li>
+<li>Under listan står antal låtar och total speltid.</li>
+<li>Markera en låt i spellistan så visas den i spelaren. Tryck <strong>Spela</strong> för att spela den från början, även om en träff spelas just då.</li>
+<li><strong>Den sista låten i spellistan styr förslagen.</strong> Lägger du till, flyttar eller tar bort den sista låten uppdateras sökresultatet.</li>
+</ul>
+<h3 id="djset-spara">Spara, stäng och redigera igen</h3>
+<ol>
+<li>Skriv ett namn i <strong>Spellistans namn</strong> och välj <strong>Spara spellista</strong>.</li>
+<li>Stäng fönstret. Spellistan visas med ♫ i Biblioteket.</li>
+<li>För att fortsätta senare: högerklicka på spellistan och välj <strong>Redigera spellista</strong>.</li>
+</ol>
+
+<h2 id="planera-set">Planera ett bra DJ-set</h2>
+<p>Ett bra set är en planerad resa, inte bara en rad bra låtar. Låtarna ska passa ihop i tonart, tempo och energi.</p>
+<h3 id="planera-key">Key</h3>
+<p>Säkra drag på Camelot-hjulet är samma kod, ett steg upp eller ned (8A → 9A) och byte av bokstav (8A → 8B). Djärvare drag, som två steg eller diagonalt, används med avsikt. Mixa breakdowns och intron när tonarterna inte matchar, och lita på örat.</p>
+<h3 id="planera-bpm">BPM</h3>
+<table>
+<tr><th>Skillnad</th><th>Bedömning</th></tr>
+<tr><td>±2 %</td><td>Perfekt</td></tr>
+<tr><td>±4 %</td><td>Okej</td></tr>
+<tr><td>±6 %</td><td>Gränsfall</td></tr>
+<tr><td>±8 %</td><td>Sista utvägen</td></tr>
+</table>
+<p>Vid större skillnader: använd halv eller dubbel tid, höj tempot gradvis över flera låtar, använd key lock eller gör en hård övergång.</p>
+<h3 id="planera-energi">Energi</h3>
+<p>Ett set behöver toppar och dalar. Exempel på kurvor:</p>
+<ul>
+<li><strong>Uppvärmning:</strong> 5, 5, 6, 6, 7, 6, 6, 7, 8 … – stig långsamt och spela inte över huvudakten.</li>
+<li><strong>Peak time:</strong> 8, 8, 6, 7, 6, 7, 9, 7 … – hög grundnivå med tydliga dalar.</li>
+<li><strong>Avslutning:</strong> 7, 8, 7, 6, 6, 5, 5, 4 … – trappa ned mjukt.</li>
+</ul>
+<h3 id="planera-fraser">Fraser och förberedelser</h3>
+<ul>
+<li>Starta nästa låt vid en frasstart, var 8, 16 eller 32 takt.</li>
+<li>Mixa outro mot intro för en jämn övergång, eller drop mot drop för kraft.</li>
+<li>Sätt cue points vid intro, breakdown, drop och outro.</li>
+<li>Se till att alla låtar har Key, BPM och Energi i MyLibrary, och välj fler låtar än du behöver.</li>
+</ul>
+
+<h2 id="fordjupning">Fördjupning</h2>
+<p>Här sammanfattas några tekniker från Mixed In Key med egna ord. Följ länkarna för originalet.</p>
+
+<h3 id="energy-level">Energy level</h3>
+<p>Varje låt får en energinivå från 1 till 10. Sortera spellistor efter energi och planera setet som en kurva. Stegvisa ändringar på en nivå i taget känns naturliga för publiken.</p>
+<p class="source">Källa: <a href="https://mixedinkey.com/harmonic-mixing-guide/sorting-playlists-by-energy-level/">Mixed In Key – Sorting playlists by energy level</a></p>
+
+<h3 id="camelot">Camelot Wheel och ”spin the wheel”</h3>
+<p>Camelot-hjulet ger varje tonart en siffra 1–12 och bokstaven A (moll) eller B (dur). Låtar med samma kod, en siffra ifrån eller samma siffra med annan bokstav låter bra ihop. ”Spin the wheel” betyder att man med avsikt tar större kliv på hjulet för att byta stämning eller lyfta energin.</p>
+<figure><a class="zoom" href="../../CamelotWheel-Official.webp" title="Förstora bild"><img width="400" src="../../CamelotWheel-Official.webp" alt="Camelot-hjulet med tonarter och koder 1A–12B"></a><figcaption>Camelot Wheel. Bild: Mixed In Key.</figcaption></figure>
+<figure><a class="zoom" href="../../Camelot-Wheel-Chart.webp" title="Förstora bild"><img width="480" src="../../Camelot-Wheel-Chart.webp" alt="Tabell med passande Camelot-koder per startkod: Perfect Mix, −1, +1, Energy Boost, Scale Change, Diagonal Mix, Jaw’s Mix och Mood Shifter"></a><figcaption>Tabell över harmoniska mixar från varje startkod. Bild: Mixed In Key.</figcaption></figure>
+<p class="source">Källa: <a href="https://mixedinkey.com/harmonic-mixing-guide/">Mixed In Key – Harmonic mixing guide</a></p>
+
+<h3 id="energy-boost">Energy boost</h3>
+<p>Gå två steg medurs på hjulet (till exempel 8A → 10A) för en tydlig energihöjning. Använd tricket sparsamt, ungefär var 20–30 minut, så behåller det sin effekt.</p>
+<p class="source">Källa: <a href="https://mixedinkey.com/harmonic-mixing-guide/energy-boost-dj-mixing-tutorial/">Mixed In Key – Energy boost mixing</a></p>
+
+<h3 id="jaws-mix">Jaws mix</h3>
+<p>Ett mörkt, spännande tonartsbyte: gå fem steg nedåt på hjulet (till exempel 8A → 3A). Det ger en dramatisk, nästan hotfull känsla och passar inför ett stort drop.</p>
+<p class="source">Källa: <a href="https://mixedinkey.com/jaws-mix/">Mixed In Key – Jaws mix</a></p>
+
+<h3 id="pay-attention-mix">Pay attention mix</h3>
+<p>Ett tonartsbyte som får publiken att lyssna till: gå tre steg nedåt (eller nio uppåt) på hjulet. Övergången känns ovanlig men fortfarande musikalisk.</p>
+<p class="source">Källa: <a href="https://mixedinkey.com/pay-attention-mix/">Mixed In Key – Pay attention mix</a></p>
+
+<p>För mer info se <a href="https://mixedinkey.com/harmonic-mixing-guide/">https://mixedinkey.com/harmonic-mixing-guide/</a> och <a href="https://mixedinkey.com/camelot-wheel/">https://mixedinkey.com/camelot-wheel/</a></p>
+</main>
+</div>
+</body>
+</html>

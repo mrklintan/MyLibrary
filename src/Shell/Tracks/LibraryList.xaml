@@ -1,12 +1,12 @@
 <UserControl x:Class="MyLibrary.Shell.Tracks.LibraryList"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shell="clr-namespace:MyLibrary.Shell" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
     <DataGrid x:Name="Grid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
         CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
         SelectionMode="Extended" SelectionUnit="FullRow" CanUserResizeRows="False" GridLinesVisibility="None"
         BorderThickness="0" EnableRowVirtualization="True" EnableColumnVirtualization="True"
         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
-        ClipboardCopyMode="None" AutomationProperties.Name="Musikfiler">
+        ClipboardCopyMode="None" AutomationProperties.Name="{Binding [MusicFiles], Source={x:Static shell:UiText.Current}}">
     </DataGrid>
 </UserControl>

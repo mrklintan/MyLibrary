@@ -29,30 +29,30 @@ internal sealed class DjSetWindow : Ui.FluentWindow
     readonly List<DataRow> set=[];
     readonly DataRow? first;
     readonly List<ColumnState> initialColumns;
-    readonly Ui.Button sources=DialogFrame.Secondary("Alla");
+    readonly Ui.Button sources=DialogFrame.Secondary(UiText.Current["All"]);
     readonly Controls.TreeView sourceTree=new(){MinWidth=360,MaxHeight=420};
     // The BPM slider steps through these percentages; the default is ±4 %.
     static readonly int[] TolerancePercents=[2,4,6,8,16,50];
     readonly Controls.Slider tolerance=new(){Minimum=0,Maximum=5,Value=1,Width=132,TickFrequency=1,IsSnapToTickEnabled=true,
         TickPlacement=Primitives.TickPlacement.BottomRight,VerticalAlignment=SW.VerticalAlignment.Center};
     readonly Controls.TextBlock range=Label("");
-    readonly Controls.CheckBox half=new(){Content="Halv/dubbel tid",VerticalAlignment=SW.VerticalAlignment.Center,Margin=new SW.Thickness(8,0,0,0)};
-    readonly Controls.CheckBox noBpm=new(){Content="Utan BPM",ToolTip="Ta med låtar utan BPM",VerticalAlignment=SW.VerticalAlignment.Center,Margin=new SW.Thickness(8,0,0,0)};
-    readonly Ui.Button mixes=DialogFrame.Secondary("Mix-stil");
-    readonly Ui.Button energy=DialogFrame.Secondary("Energi");
+    readonly Controls.CheckBox half=new(){Content=UiText.Current["HalfDoubleTime"],VerticalAlignment=SW.VerticalAlignment.Center,Margin=new SW.Thickness(8,0,0,0)};
+    readonly Controls.CheckBox noBpm=new(){Content=UiText.Current["NoBPM"],ToolTip=UiText.Current["IncludeTracksWithoutBPM"],VerticalAlignment=SW.VerticalAlignment.Center,Margin=new SW.Thickness(8,0,0,0)};
+    readonly Ui.Button mixes=DialogFrame.Secondary(UiText.Current["MixStyle"]);
+    readonly Ui.Button energy=DialogFrame.Secondary(UiText.Current["Energy"]);
     readonly Controls.ComboBox genre=new(){IsEditable=true,IsTextSearchEnabled=false,StaysOpenOnEdit=true,MinWidth=200,VerticalAlignment=SW.VerticalAlignment.Center};
     readonly Controls.WrapPanel chips=new(){VerticalAlignment=SW.VerticalAlignment.Center};
     readonly LibraryList hits=new();
-    readonly Ui.Button add=DialogFrame.Secondary("Lägg till");
-    readonly Ui.Button columns=DialogFrame.Secondary("Kolumner");
-    readonly Ui.Button restart=DialogFrame.Secondary("Återställ startlåten");
+    readonly Ui.Button add=DialogFrame.Secondary(UiText.Current["Add"]);
+    readonly Ui.Button columns=DialogFrame.Secondary(UiText.Current["Columns"]);
+    readonly Ui.Button restart=DialogFrame.Secondary(UiText.Current["ResetToFirstTrack"]);
     readonly Controls.TextBlock message=Label("",16);
     readonly Controls.DataGrid setGrid=new(){IsReadOnly=true,AutoGenerateColumns=false,CanUserAddRows=false,CanUserDeleteRows=false,
         CanUserReorderColumns=false,SelectionMode=Controls.DataGridSelectionMode.Single,SelectionUnit=Controls.DataGridSelectionUnit.FullRow,
         AllowDrop=true};
     readonly Controls.TextBlock total=Label("",0);
-    readonly Ui.TextBox playlistName=new(){PlaceholderText="Spellistans namn",MinWidth=220,Margin=new SW.Thickness(16,0,8,0)};
-    readonly Ui.Button save=DialogFrame.Primary("Spara spellista");
+    readonly Ui.TextBox playlistName=new(){PlaceholderText=UiText.Current["PlaylistName"],MinWidth=220,Margin=new SW.Thickness(16,0,8,0)};
+    readonly Ui.Button save=DialogFrame.Primary(UiText.Current["SavePlaylist"]);
     readonly PreviewPlayer player;
     readonly HashSet<MixStyle> styles=MixStyle.All.Where(s=>s.Basic).ToHashSet();
     readonly HashSet<int> energies=[];
@@ -90,19 +90,21 @@ internal sealed class DjSetWindow : Ui.FluentWindow
     internal bool Ready=>library!=null && hits.IsEnabled;
 
     // folders is the library tree of the main window and selectedKey its selected node.
+    readonly string[] hiddenRoots;
     internal DjSetWindow(ILibrary db,string path,IReadOnlyList<FolderEntry> folders,string selectedKey,AppSettings state,Func<IPreviewAudio> createAudio,long? playlistId=null,string name="")
     {
+        hiddenRoots=state.HiddenLibraries.Where(key=>LibraryScope.Parse(key).Id==null).ToArray();
         this.db=db;initialColumns=[..state.Columns];savedId=playlistId;
         var request=playlistId is long id
             ? Library.InPlaylistOrder(Library.BuildQuery("",false,[],collection:id,media:true,showMissing:true),id)
             : Library.BuildQuery("",true,[],paths:[path],media:true);
         var start=db.Query(request);
-        if(!playlistId.HasValue && start.Rows.Count==0)throw new InvalidOperationException("Låten finns inte längre i indexet.");
+        if(!playlistId.HasValue && start.Rows.Count==0)throw new InvalidOperationException(UiText.Current["TheTrackIsNoLongerIndexed"]);
         set.AddRange(start.AsEnumerable());first=set.FirstOrDefault();
         if(first!=null)genres.UnionWith(DjSetMatcher.Genres(first));
         original=Paths();
         playlistName.Text=name;playlistName.IsReadOnly=playlistId.HasValue;
-        Title=playlistId.HasValue?"Redigera spellista · "+name:"Skapa DJ set";
+        Title=playlistId.HasValue?UiText.Current["EditPlaylistText"]+name:UiText.Current["CreateDJSet"];
         Width=1160;Height=800;MinWidth=790;MinHeight=640;
         WindowStartupLocation=SW.WindowStartupLocation.CenterOwner;
         player=new PreviewPlayer(createAudio());
@@ -112,23 +114,23 @@ internal sealed class DjSetWindow : Ui.FluentWindow
 
         sources.MinWidth=220;sources.MaxWidth=360;sources.HorizontalContentAlignment=SW.HorizontalAlignment.Left;
         ((Controls.TextBlock)sources.Content).TextTrimming=SW.TextTrimming.CharacterEllipsis;
-        SW.Automation.AutomationProperties.SetName(tolerance,"BPM-tolerans");
-        SW.Automation.AutomationProperties.SetName(genre,"Genre");
-        SW.Automation.AutomationProperties.SetName(hits.List,"Sökresultat");
-        SW.Automation.AutomationProperties.SetName(setGrid,"Spellista");
-        SW.Automation.AutomationProperties.SetName(playlistName,"Spellistans namn");
+        SW.Automation.AutomationProperties.SetName(tolerance,UiText.Current["BPMTolerance"]);
+        SW.Automation.AutomationProperties.SetName(genre,UiText.Current["Genre"]);
+        SW.Automation.AutomationProperties.SetName(hits.List,UiText.Current["SearchResults"]);
+        SW.Automation.AutomationProperties.SetName(setGrid,UiText.Current["Playlist"]);
+        SW.Automation.AutomationProperties.SetName(playlistName,UiText.Current["PlaylistName"]);
         SW.Automation.AutomationProperties.SetLiveSetting(message,SW.Automation.AutomationLiveSetting.Polite);
         hits.List.SelectionMode=Controls.DataGridSelectionMode.Single;
         hits.List.IsReadOnly=true;
 
-        var filters=Row(Label("Bibliotek",0),sources,Label("BPM",16),tolerance,range,half,noBpm,Spaced(mixes,16),Spaced(energy,8));
-        var genreBar=Row(Label("Genre",0),genre,chips);
+        var filters=Row(Label(UiText.Current["Library"],0),sources,Label("BPM",16),tolerance,range,half,noBpm,Spaced(mixes,16),Spaced(energy,8));
+        var genreBar=Row(Label(UiText.Current["Genre"],0),genre,chips);
         var actions=Row(add,Spaced(columns,8),Spaced(restart,8),message);
         var footer=Row(total,playlistName,save);
         var body=new Controls.Grid{Margin=new SW.Thickness(16,8,16,8)};
         foreach(var height in new[]{0,0,0,3,0,2,0})
             body.RowDefinitions.Add(new Controls.RowDefinition{Height=height==0?SW.GridLength.Auto:new SW.GridLength(height,SW.GridUnitType.Star)});
-        SW.UIElement[] rows=[filters,genreBar,DialogFrame.Caption("Sökresultat"),hits,actions,setGrid,footer];
+        SW.UIElement[] rows=[filters,genreBar,DialogFrame.Caption(UiText.Current["SearchResults"]),hits,actions,setGrid,footer];
         for(int i=0;i<rows.Length;i++){Controls.Grid.SetRow(rows[i],i);body.Children.Add(rows[i]);}
         genreBar.Margin=actions.Margin=footer.Margin=new SW.Thickness(0,8,0,8);
 
@@ -164,7 +166,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
         setGrid.SelectionChanged+=(_,_)=>{
             cued=setGrid.SelectedItem is SetRow row?(string)set[row.Index]["Sökväg"]:null;
             if(cued==null || player.IsPlaying || string.Equals(player.Track,cued,StringComparison.OrdinalIgnoreCase))return;
-            try{player.LoadTrack(cued);cueFresh=true;}catch(Exception ex){message.Text=ex.Message;}
+            try{player.LoadTrack(cued);cueFresh=true;}catch(Exception ex){message.Text=UiLabels.Diagnostic(ex.Message);}
         };
         player.Playing+=()=>cueFresh=false;
         player.UseTrackSelection(()=>{
@@ -232,7 +234,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
         sourceTree.ItemsSource=roots;
         sourceTree.SetResourceReference(Controls.ItemsControl.ItemTemplateProperty,"ShellFolderTemplate");
         sourceTree.SetResourceReference(Controls.ItemsControl.ItemContainerStyleProperty,"ShellFolderItem");
-        SW.Automation.AutomationProperties.SetName(sourceTree,"Bibliotek");
+        SW.Automation.AutomationProperties.SetName(sourceTree,UiText.Current["Library"]);
         var all=roots[0];
         var tops=all.Children.Where(n=>LibraryScope.Parse(n.Key).Id==null).ToArray();
         var chosen=(PathTo(selectedKey)??[]).Skip(1).Reverse().FirstOrDefault(n=>tops.Contains(n) || LibraryScope.Parse(n.Key) is ({},""));
@@ -270,7 +272,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
         source=node;node.IsSelected=true;
         string hint=node.Hint.Length>0?node.Hint:string.Join("\\",path.Skip(1).Select(n=>n.Name).DefaultIfEmpty(node.Name));
         DialogFrame.Relabel(sources,node.Name+"  ▾");
-        SW.Automation.AutomationProperties.SetName(sources,"Välj bibliotek");
+        SW.Automation.AutomationProperties.SetName(sources,UiText.Current["ChooseLibrary"]);
         SW.Automation.AutomationProperties.SetHelpText(sources,hint);
         sources.ToolTip=hint;
     }
@@ -286,16 +288,16 @@ internal sealed class DjSetWindow : Ui.FluentWindow
     {
         var selected=source;
         int version=++revision;
-        library=null;hits.IsEnabled=false;add.IsEnabled=false;message.Text="Läser biblioteket…";
+        library=null;hits.IsEnabled=false;add.IsEnabled=false;message.Text=UiText.Current["LoadingLibrary"];
         try{
             var (rows,choices)=await Task.Run(()=>{
-                var data=db.Query(LibraryScope.Query(selected.Key,"",true,[],NoIds,NoIds));
+                var data=db.Query(LibraryScope.Query(selected.Key,"",true,[],NoIds,NoIds,hiddenRoots:hiddenRoots));
                 var names=data.AsEnumerable().SelectMany(DjSetMatcher.Genres).Distinct(StringComparer.CurrentCultureIgnoreCase).OrderBy(s=>s).ToArray();
                 return (data,names);
             });
             if(closed || version!=revision)return;
             library=rows;genreChoices=choices;SetGenreChoices("");RefreshMatches();
-        }catch(Exception ex){if(!closed && version==revision)message.Text=ex.Message;}
+        }catch(Exception ex){if(!closed && version==revision)message.Text=UiLabels.Diagnostic(ex.Message);}
     }
 
     void SetGenreChoices(string typed)
@@ -310,7 +312,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
         }finally{updatingGenres=false;}
     }
     // Like Excel's "add current selection to filter": the first choice adds every genre in the filtered list.
-    internal sealed record AllMatches(int Count){public override string ToString()=>$"Lägg till alla träffar ({Count})";}
+    internal sealed record AllMatches(int Count){public override string ToString()=>UiText.Format("AddMatches",Count);}
     void ChooseGenre(object? choice)
     {
         if(choice is not AllMatches){AddGenre(choice as string ?? genre.Text);return;}
@@ -329,7 +331,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
     {
         chips.Children.Clear();
         foreach(var name in genres)
-            chips.Children.Add(DialogFrame.Chip(name,"Ta bort "+name,()=>{genres.Remove(name);RefreshChips();RefreshMatches();}));
+            chips.Children.Add(DialogFrame.Chip(name,UiText.Current["Remove"]+name,()=>{genres.Remove(name);RefreshChips();RefreshMatches();}));
     }
 
     void RefreshSet()
@@ -337,7 +339,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
         setGrid.ItemsSource=set.Select((row,i)=>new SetRow(i,i+1,row["Artist"],row["Titel"],row["BPM"],row["Key"],row["Energi"])).ToList();
         if(setDescending)SortSet(ListSortDirection.Descending);
         long seconds=set.Sum(r=>r["Längd"] is long n?Math.Max(0,n):0);
-        total.Text=$"Spellista · {set.Count} {(set.Count==1?"låt":"låtar")} · {TimeSpan.FromSeconds(seconds):g}";
+        total.Text=set.Count==1?UiText.Format("SingleTrackTotal",TimeSpan.FromSeconds(seconds)):UiText.Format("PlaylistTotal",set.Count,TimeSpan.FromSeconds(seconds));
         restart.Visibility=set.Count==0 && first!=null?SW.Visibility.Visible:SW.Visibility.Collapsed;
         save.IsEnabled=set.Count>0 || savedId.HasValue;
         if(!customEnergy){
@@ -360,8 +362,8 @@ internal sealed class DjSetWindow : Ui.FluentWindow
         decimal bpm=set.Count==0?0:DjSetMatcher.Bpm(set[^1]);
         var include=new DjSetMissing(noBpm.IsChecked==true,noKey,noEnergy);
         range.Text=bpm==0?$"±{percent} %":$"±{percent} % · {bpm*(100-percent)/100:0.#}–{bpm*(100+percent)/100:0.#} BPM";
-        DialogFrame.Relabel(energy,"Energi · "+(energies.Count==10?"Alla":string.Join(", ",energies.Order()))+(include.Energy?" + utan energi":"")+" ▾");
-        DialogFrame.Relabel(mixes,$"Mix-stil · {styles.Count}{(include.Key?" + utan key":"")} ▾");
+        DialogFrame.Relabel(energy,UiText.Current["EnergyText"]+(energies.Count==10?UiText.Current["All"]:string.Join(", ",energies.Order()))+(include.Energy?UiText.Current["NoEnergy"]:"")+" ▾");
+        DialogFrame.Relabel(mixes,UiText.Format("MixCount",styles.Count,include.Key?UiText.Current["NoKey"]:""));
         if(library==null)return;
         var layout=hits.List.Columns.Count>0?hits.CaptureLayout():initialColumns;
         var sort=hits.SortState;
@@ -373,7 +375,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
         var tags=genres.ToHashSet(genres.Comparer);
         bool halfTime=half.IsChecked==true;
         add.IsEnabled=false;
-        message.Text="Söker låtar…";
+        message.Text=UiText.Current["FindingTracks"];
         (DataTable,int) Match(){
             var matches=DjSetMatcher.Match(data,tracks,percent,halfTime,mixStyles,levels,tags,out int skipped,include);
             if(tracks.Length==0)foreach(DataRow row in data.Rows)matches.Rows.Add(row.ItemArray);
@@ -386,7 +388,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
                 var (rows,excluded)=await Task.Run(Match);
                 Apply(rows,excluded);
             }
-        }catch(Exception ex){if(!closed && current==matchRevision && data==library)message.Text=ex.Message;}
+        }catch(Exception ex){if(!closed && current==matchRevision && data==library)message.Text=UiLabels.Diagnostic(ex.Message);}
         void Apply(DataTable rows,int excluded)
         {
             if(closed || current!=matchRevision || data!=library)return;
@@ -402,33 +404,34 @@ internal sealed class DjSetWindow : Ui.FluentWindow
             add.IsEnabled=rows.Rows.Count>0;
             bool keyMissing=set.Count>0 && Camelot.Parse(set[^1]["Key"].ToString())==null,bpmMissing=set.Count>0 && bpm==0;
             bool energyMissing=set.Count>0 && DjSetMatcher.Energy(set[^1])==0;
-            string[] blocked=[..keyMissing && !include.Key?["key – slå på Ta med låtar utan key under Mix-stil"]:Array.Empty<string>(),
-                ..bpmMissing && !include.Bpm?["BPM – slå på Utan BPM"]:Array.Empty<string>()];
-            if(set.Count==0){message.Text="Välj en startlåt.";return;}
-            if(blocked.Length>0){message.Text="Baslåten saknar "+Join(blocked)+".";return;}
-            string[] notCompared=[..keyMissing?["key"]:Array.Empty<string>(),..bpmMissing?["BPM"]:Array.Empty<string>(),..energyMissing?["energi"]:Array.Empty<string>()];
-            string[] strict=[..include.Key?Array.Empty<string>():["key"],..include.Bpm?Array.Empty<string>():["BPM"],..include.Energy?Array.Empty<string>():["energi"]];
-            string status=(rows.Rows.Count==0?"Inga träffar. Prova högre BPM-tolerans eller fler mix-stilar.":$"{rows.Rows.Count} {(rows.Rows.Count==1?"träff":"träffar")}")
-                +(notCompared.Length>0?$"   ·   Baslåten saknar {Join(notCompared)}, jämförs inte":"");
-            message.Text=excluded==0?status:$"{status}   ·   {excluded} {(excluded==1?"utesluten":"uteslutna")} utan {string.Join("/",strict)}";
+            string[] blocked=[..keyMissing && !include.Key?[UiText.Current["KeyEnableIncludeTracksWithoutAKeyUnderMi"]]:Array.Empty<string>(),
+                ..bpmMissing && !include.Bpm?[UiText.Current["BPMEnableNoBPM"]]:Array.Empty<string>()];
+            if(set.Count==0){message.Text=UiText.Current["ChooseAStartingTrack"];return;}
+            if(blocked.Length>0){message.Text=UiText.Current["TheReferenceTrackIsMissing"]+Join(blocked)+".";return;}
+            string[] notCompared=[..keyMissing?[UiText.Current["KeyText"]]:Array.Empty<string>(),..bpmMissing?["BPM"]:Array.Empty<string>(),..energyMissing?[UiText.Current["EnergyTextText"]]:Array.Empty<string>()];
+            string[] strict=[..include.Key?Array.Empty<string>():[UiText.Current["KeyText"]],..include.Bpm?Array.Empty<string>():["BPM"],..include.Energy?Array.Empty<string>():[UiText.Current["EnergyTextText"]]];
+            string status=(rows.Rows.Count==0?UiText.Current["NoMatchesIncreaseBPMToleranceOrSelectMor"]:rows.Rows.Count==1?UiText.Current["SingleMatch"]:UiText.Format("MatchCount",rows.Rows.Count))
+                +(notCompared.Length>0?UiText.Format("NotCompared",Join(notCompared)):"");
+            message.Text=excluded==0?status:excluded==1?UiText.Format("ExcludedTrack",status,string.Join("/",strict))
+                :UiText.Format("ExcludedTracks",status,excluded,string.Join("/",strict));
         }
     }
 
-    static string Join(string[] parts)=>parts.Length<2?string.Concat(parts):string.Join(", ",parts[..^1])+" och "+parts[^1];
+    static string Join(string[] parts)=>parts.Length<2?string.Concat(parts):string.Join(", ",parts[..^1])+UiText.Current["And"]+parts[^1];
     string[] Paths()=>set.Select(row=>(string)row["Sökväg"]).ToArray();
     void SavePlaylist()
     {
-        if(string.IsNullOrWhiteSpace(playlistName.Text)){message.Text="Ange spellistans namn.";playlistName.Focus();return;}
+        if(string.IsNullOrWhiteSpace(playlistName.Text)){message.Text=UiText.Current["EnterAPlaylistName"];playlistName.Focus();return;}
         var tracks=Paths();
         try{
             long id=db.SaveDjPlaylist(playlistName.Text,tracks,savedId,original);
             savedId=id;original=tracks;playlistName.IsReadOnly=true;
-            Title="Redigera spellista · "+playlistName.Text.Trim();
+            Title=UiText.Current["EditPlaylistText"]+playlistName.Text.Trim();
             PlaylistSaved?.Invoke(id);
-            message.Text="Spellistan sparades i Bibliotek.";
+            message.Text=UiText.Current["PlaylistSavedInLibrary"];
         }catch(Microsoft.Data.Sqlite.SqliteException ex) when(ex.SqliteExtendedErrorCode==2067){
-            message.Text="Namnet används redan. Välj ett annat namn.";playlistName.Focus();
-        }catch(Exception ex){message.Text=ex.Message;}
+            message.Text=UiText.Current["NameAlreadyInUseChooseAnother"];playlistName.Focus();
+        }catch(Exception ex){message.Text=UiLabels.Diagnostic(ex.Message);}
     }
     DataRow? SelectedHit=>(hits.List.SelectedItem as DataRowView)?.Row;
     void Append(){if(hits.IsEnabled && library!=null && SelectedHit is {} row){set.Add(row);RefreshSet();}}
@@ -442,7 +445,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
             if(loaded && !cueFresh)player.Toggle();
             else{if(!loaded)player.LoadTrack(path);player.StartAt(.30);}
             cued=null;
-        }catch(Exception ex){message.Text=ex.Message;}
+        }catch(Exception ex){message.Text=UiLabels.Diagnostic(ex.Message);}
     }
 
     void ShowColumns(SW.FrameworkElement owner)
@@ -452,7 +455,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
         int visible=hits.VisibleColumns.Count();
         foreach(var column in hits.List.Columns.OrderBy(c=>c.DisplayIndex)){
             bool shown=column.Visibility==SW.Visibility.Visible;
-            var item=new Controls.MenuItem{Header=LibraryList.Name(column),IsCheckable=true,IsChecked=shown,IsEnabled=!shown || visible>1};
+            var item=new Controls.MenuItem{Header=UiLabels.Label(LibraryList.Name(column)),IsCheckable=true,IsChecked=shown,IsEnabled=!shown || visible>1};
             item.Click+=(_,_)=>column.Visibility=item.IsChecked?SW.Visibility.Visible:SW.Visibility.Collapsed;
             menu.Items.Add(item);
         }
@@ -462,11 +465,11 @@ internal sealed class DjSetWindow : Ui.FluentWindow
     SW.FrameworkElement MixesPanel()
     {
         var body=new Controls.StackPanel{MinWidth=280};
-        body.Children.Add(MissingBox("Ta med låtar utan key",noKey,value=>noKey=value));
+        body.Children.Add(MissingBox(UiText.Current["IncludeTracksWithoutAKey"],noKey,value=>noKey=value));
         var key=set.Count==0?null:Camelot.Parse(set[^1]["Key"].ToString());
         foreach(bool basic in new[]{true,false}){
             var members=MixStyle.All.Where(s=>s.Basic==basic).ToArray();
-            var group=new Controls.CheckBox{Content=basic?"Basic":"Avancerat",IsThreeState=true,Margin=new SW.Thickness(0,4,0,2)};
+            var group=new Controls.CheckBox{Content=basic?UiText.Current["Basic"]:UiText.Current["Advanced"],IsThreeState=true,Margin=new SW.Thickness(0,4,0,2)};
             var boxes=new List<(Controls.CheckBox Box,MixStyle Style)>();
             void Sync(){
                 int count=members.Count(styles.Contains);
@@ -479,9 +482,10 @@ internal sealed class DjSetWindow : Ui.FluentWindow
             };
             body.Children.Add(group);
             foreach(var style in members){
-                var rule=style.Name+" · "+style.Rule;
-                if(style==MixStyle.All[0])rule+=". Flera låtar i samma key i rad ger ett Power Block.";
-                var box=new Controls.CheckBox{Content=style.Name,MinWidth=170,VerticalAlignment=SW.VerticalAlignment.Center};
+                var rule=UiLabels.Label(style.Name)+" · "+string.Join("/",style.Steps.Select(step=>step.ToString("+0;-0;0")))+
+                    (style.Swap?UiText.Current["AndSwitchLetter"]:UiText.Current["WithTheSameLetter"]);
+                if(style==MixStyle.All[0])rule+=UiText.Current["ConsecutiveTracksInTheSameKeyFormAPowerB"];
+                var box=new Controls.CheckBox{Content=UiLabels.Label(style.Name),MinWidth=170,VerticalAlignment=SW.VerticalAlignment.Center};
                 var line=new Controls.StackPanel{Orientation=Controls.Orientation.Horizontal,Margin=new SW.Thickness(24,1,0,1),ToolTip=rule};
                 line.Children.Add(box);
                 if(key is {} from)foreach(var target in style.Targets(from))line.Children.Add(KeyBadge(target));
@@ -509,7 +513,7 @@ internal sealed class DjSetWindow : Ui.FluentWindow
     SW.FrameworkElement EnergyPanel()
     {
         var body=new Controls.StackPanel{MinWidth=160};
-        body.Children.Add(MissingBox("Ta med låtar utan energi",noEnergy,value=>noEnergy=value));
+        body.Children.Add(MissingBox(UiText.Current["IncludeTracksWithoutEnergy"],noEnergy,value=>noEnergy=value));
         var margins=new Controls.StackPanel{Orientation=Controls.Orientation.Horizontal};
         void Mark()
         {
@@ -522,12 +526,12 @@ internal sealed class DjSetWindow : Ui.FluentWindow
             box.Click+=(_,_)=>{customEnergy=true;Mark();if(box.IsChecked==true)energies.Add(value);else energies.Remove(value);RefreshMatches();};
             boxes.Add((box,value));body.Children.Add(box);
         }
-        body.Children.Add(DialogFrame.Caption("Följ baslåten"));
+        body.Children.Add(DialogFrame.Caption(UiText.Current["FollowReferenceTrack"]));
         foreach(int margin in new[]{1,2,3}){
             var reset=DialogFrame.Secondary($"±{margin}");
             reset.Margin=new SW.Thickness(0,0,6,0);
             reset.Tag=margin;
-            SW.Automation.AutomationProperties.SetName(reset,$"Följ baslåten ±{margin}");
+            SW.Automation.AutomationProperties.SetName(reset,UiText.Format("FollowMargin",margin));
             reset.Click+=(_,_)=>{
                 customEnergy=false;energyMargin=margin;RefreshSet();
                 foreach(var (box,value) in boxes)box.IsChecked=energies.Contains(value);
@@ -542,10 +546,9 @@ internal sealed class DjSetWindow : Ui.FluentWindow
 
     void InstallSetList()
     {
-        setGrid.Columns.Add(IconColumn("Flytta",Ui.SymbolRegular.ReOrderDotsVertical24,false));
-        foreach(var (field,header,width) in new[]{(nameof(SetRow.Number),"#",56.0),("Artist","Artist",0),("Titel","Titel",0),("BPM","BPM",75),("Key","Key",75),("Energi","Energi",75)}){
-            var text=new SW.Style(typeof(Controls.TextBlock));
-            text.Setters.Add(new SW.Setter(Controls.TextBlock.TextTrimmingProperty,SW.TextTrimming.CharacterEllipsis));
+        setGrid.Columns.Add(IconColumn(UiText.Current["Move"],Ui.SymbolRegular.ReOrderDotsVertical24,false));
+        foreach(var (field,header,width) in new[]{(nameof(SetRow.Number),"#",56.0),("Artist","Artist",0),("Titel","Titel",0),("BPM","BPM",75),("Key","Key",88),("Energi","Energi",75)}){
+            var text=LibraryList.CellStyle();
             text.Setters.Add(new SW.Setter(SW.FrameworkElement.VerticalAlignmentProperty,SW.VerticalAlignment.Center));
             if(field==nameof(SetRow.Number))text.Setters.Add(new SW.Setter(Controls.TextBlock.TextAlignmentProperty,SW.TextAlignment.Right));
             if(field=="Key"){
@@ -554,11 +557,11 @@ internal sealed class DjSetWindow : Ui.FluentWindow
                 text.Setters.Add(new SW.Setter(Controls.TextBlock.PaddingProperty,new SW.Thickness(6,2,6,2)));
                 text.Setters.Add(new SW.Setter(SW.FrameworkElement.HorizontalAlignmentProperty,SW.HorizontalAlignment.Left));
             }
-            setGrid.Columns.Add(new Controls.DataGridTextColumn{Header=header,Binding=new WData.Binding(field),SortMemberPath=field,
+            setGrid.Columns.Add(new Controls.DataGridTextColumn{Header=UiLabels.Label(header),Binding=new WData.Binding(field),SortMemberPath=field,
                 CanUserSort=field==nameof(SetRow.Number),ElementStyle=text,
                 Width=width==0?new Controls.DataGridLength(1,Controls.DataGridLengthUnitType.Star):new Controls.DataGridLength(width)});
         }
-        setGrid.Columns.Add(IconColumn("Ta bort",Ui.SymbolRegular.Delete24,true));
+        setGrid.Columns.Add(IconColumn(UiText.Current["RemoveText"],Ui.SymbolRegular.Delete24,true));
         setGrid.Sorting+=(_,e)=>{
             e.Handled=true;
             SortSet(e.Column.SortDirection==ListSortDirection.Ascending?ListSortDirection.Descending:ListSortDirection.Ascending);
@@ -596,17 +599,17 @@ internal sealed class DjSetWindow : Ui.FluentWindow
             factory.AppendChild(icon);
             factory.SetValue(Ui.Button.AppearanceProperty,Ui.ControlAppearance.Transparent);
             factory.SetValue(Controls.Control.PaddingProperty,new SW.Thickness(4));
-            factory.SetValue(SW.FrameworkElement.ToolTipProperty,"Ta bort ur spellistan");
-            factory.SetValue(SW.Automation.AutomationProperties.NameProperty,"Ta bort ur spellistan");
+            factory.SetValue(SW.FrameworkElement.ToolTipProperty,UiText.Current["RemoveFromPlaylist"]);
+            factory.SetValue(SW.Automation.AutomationProperties.NameProperty,UiText.Current["RemoveFromPlaylist"]);
             factory.AddHandler(Primitives.ButtonBase.ClickEvent,new SW.RoutedEventHandler((sender,_)=>{
                 if(((SW.FrameworkElement)sender).DataContext is SetRow row)RemoveFromSet(row.Index);
             }));
         }else{
             factory.SetValue(Ui.SymbolIcon.SymbolProperty,symbol);
             factory.SetValue(SW.FrameworkElement.CursorProperty,Input.Cursors.SizeNS);
-            factory.SetValue(SW.FrameworkElement.ToolTipProperty,"Dra för att flytta");
+            factory.SetValue(SW.FrameworkElement.ToolTipProperty,UiText.Current["DragToMove"]);
         }
-        return new Controls.DataGridTemplateColumn{Header=header,Width=64,CellTemplate=new SW.DataTemplate{VisualTree=factory},CanUserSort=false};
+        return new Controls.DataGridTemplateColumn{Header=header,Width=80,CellTemplate=new SW.DataTemplate{VisualTree=factory},CanUserSort=false};
     }
     internal void MoveInSet(int from,int to){var row=set[from];set.RemoveAt(from);set.Insert(Math.Clamp(to,0,set.Count),row);RefreshSet();}
     internal void RemoveFromSet(int index){set.RemoveAt(index);RefreshSet();}

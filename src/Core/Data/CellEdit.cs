@@ -89,7 +89,6 @@ public partial class Library
         Action<Microsoft.Data.Sqlite.SqliteConnection,IReadOnlyList<string>>? record=null)
     {
         var stage = Path.Combine(Path.GetDirectoryName(path)!, $".mylibrary-{Guid.NewGuid():N}.tmp");
-        var rollback = stage + ".bak";
         var columns = changes.Select(change => Engine.Fields[change.Field]).ToArray();
         var mime = "taglib/" + Path.GetExtension(path)[1..].ToLowerInvariant();
         try
@@ -117,22 +116,32 @@ public partial class Library
                 [path,version.Stamp,version.Size,..changes.Select(change => change.Expected)]);
             if (((long)row.ExecuteScalar()! != 1 && (requireIndexed || ContainsFolder(c,Path.GetDirectoryName(path)!))) || FileVersion.Read(path) != version)
                 throw new IOException("Filen eller indexet har ändrats. Läs om listan.");
-            File.Replace(stage,path,rollback);
-            FileVersion updated;
-            try
-            {
-                updated = FileVersion.Read(path);
+            var updated=CommitTagFile(path,stage,tx,version,updated=>{
                 Exec(c,$"UPDATE songs SET {Columns(",",3)},stamp=$p0,size=$p1 WHERE path=$p2",[updated.Stamp,updated.Size,path,..stored]);
                 if (columns.Any(column => column is "artist" or "title" or "album"))
                     Exec(c,"UPDATE songs SET common=norm(name||' '||artist||' '||title||' '||album) WHERE path=$p0",path);
                 record?.Invoke(c,stored);
-                tx.Commit();
-            }
-            catch { File.Replace(rollback,path,null); throw; }
-            File.Delete(rollback);
+            });
             return (stored,updated);
         }
         finally { File.Delete(stage); }
+    }
+
+    static FileVersion CommitTagFile(string path,string stage,
+        Microsoft.Data.Sqlite.SqliteTransaction tx,FileVersion expected,Action<FileVersion> update)
+    {
+        if(FileVersion.Read(path)!=expected)throw new IOException("Filen har ändrats sedan dess.");
+        string rollback=stage+".bak";
+        File.Replace(stage,path,rollback);
+        FileVersion version;
+        try{
+            version=FileVersion.Read(path);
+            update(version);
+            tx.Commit();
+        }
+        catch{File.Replace(rollback,path,null);throw;}
+        File.Delete(rollback);
+        return version;
     }
 
     static IEnumerable<TagLib.Id3v2.UserTextInformationFrame> EnergyFrames(TagLib.Id3v2.Tag tag) =>
@@ -148,7 +157,7 @@ public partial class Library
             "Energi" => tag is TagLib.Id3v2.Tag id3 ? EnergyFrames(id3).FirstOrDefault()?.Text.FirstOrDefault() ?? "" : "",
             "Artist" => string.Join(" / ",tag.Performers), "Titel" => tag.Title ?? "", "Album" => tag.Album ?? "",
             "Albumartist" => string.Join(" / ",tag.AlbumArtists), "Kommentar" => tag.Comment ?? "",
-            "År" => Number(tag.Year), "Genre" => string.Join(" / ",tag.Genres), "Spårnummer" => Number(tag.Track),
+            "År" => Number(tag.Year), "Genre" => string.Join(" / ",tag.Genres), "Spårnummer" => Number(tag.Track), "Disknummer" => Number(tag.Disc),
             "Kompositör" => string.Join(" / ",tag.Composers), "BPM" => Number(tag.BeatsPerMinute),
             _ => throw new ArgumentException("Okänt taggfält.")
         };
@@ -157,7 +166,7 @@ public partial class Library
     /// <summary>The value as the tag stores it: numbers lose leading zeros. Throws <see cref="ArgumentException"/> for an invalid value.</summary>
     public static string NormalizeTag(string field,string value)
     {
-        if(value.Length==0 || field is not ("År" or "Spårnummer" or "BPM" or "Energi"))return value;
+        if(value.Length==0 || field is not ("År" or "Spårnummer" or "Disknummer" or "BPM" or "Energi"))return value;
         bool number=uint.TryParse(value,NumberStyles.None,CultureInfo.InvariantCulture,out var n);
         if(field=="Energi" && (!number || n is <1 or >10))throw new ArgumentException("Energi ska vara ett heltal mellan 1 och 10, eller tomt.");
         if(!number)throw new ArgumentException("Ange ett positivt heltal eller töm fältet.");
@@ -195,6 +204,7 @@ public partial class Library
                 }else t.Genres=genres;
                 break;
             case "Spårnummer": t.Track = Number(); break;
+            case "Disknummer": t.Disc = Number(); break;
             case "Kompositör": t.Composers = Parts(); break;
             case "BPM": t.BeatsPerMinute = Number(); break;
             default: throw new ArgumentException("Okänt taggfält.");

@@ -14,16 +14,16 @@ internal sealed class LinkRepairDialog : Ui.FluentWindow
     readonly IReadOnlyList<string> roots;
     readonly Controls.ComboBox missing=new();
     readonly Controls.ComboBox library=new();
-    readonly Controls.ComboBox standard=new(){ItemsSource=new[]{"Artist + Titel","Titel + Album","Eget val"}};
+    readonly Controls.ComboBox standard=new(){ItemsSource=new[]{UiText.Current["ArtistTitle"],UiText.Current["TitleAlbum"],UiText.Current["Custom"]}};
     readonly List<Controls.CheckBox> fields=[];
     readonly Controls.StackPanel matches=new();
     readonly Controls.TextBlock hint=new(){Margin=new SW.Thickness(0,8,0,8),TextWrapping=SW.TextWrapping.Wrap};
-    readonly Ui.Button preview=DialogFrame.Primary("Förhandsgranska");
-    readonly Ui.Button apply=DialogFrame.Secondary("Reparera markerade");
+    readonly Ui.Button preview=DialogFrame.Primary(UiText.Current["Preview"]);
+    readonly Ui.Button apply=DialogFrame.Secondary(UiText.Current["RepairSelected"]);
     int revision;
     bool preset;
 
-    internal string[] Fields=>fields.Where(f=>f.IsChecked==true).Select(f=>(string)f.Content).ToArray();
+    internal string[] Fields=>fields.Where(f=>f.IsChecked==true).Select(f=>(string)f.Tag).ToArray();
     internal string? Root=>library.SelectedIndex>=0?roots[library.SelectedIndex]:null;
     string[] Checked=>matches.Children.OfType<Controls.CheckBox>().Where(c=>c.IsChecked==true).Select(c=>(string)c.Content).ToArray();
 
@@ -31,24 +31,24 @@ internal sealed class LinkRepairDialog : Ui.FluentWindow
     {
         this.db=db;this.node=node;
         roots=db.Paths("roots");
-        Title="Reparera döda länkar";
+        Title=UiText.Current["RepairBrokenLinksText"];
         Width=870;Height=600;MinWidth=620;MinHeight=520;
         library.ItemsSource=roots.Select(root=>$"{state.RootNames.GetValueOrDefault(root,Path.GetFileName(root))}  —  {root}").ToArray();
         if(roots.Count>0)library.SelectedIndex=Math.Max(0,roots.ToList().IndexOf(state.RepairRoot));
         var fieldPanel=new Controls.WrapPanel();
         foreach(string field in Library.RepairFields){
-            var check=new Controls.CheckBox{Content=field,MinWidth=142,IsChecked=state.RepairFields.Contains(field)};
+            var check=new Controls.CheckBox{Tag=field,Content=UiLabels.Label(field),MinWidth=142,IsChecked=state.RepairFields.Contains(field)};
             DialogFrame.OnToggle(check,()=>{if(!preset)standard.SelectedIndex=2;ClearPreview();});
             fields.Add(check);fieldPanel.Children.Add(check);
         }
         var chosen=state.RepairFields.ToHashSet();
         standard.SelectedIndex=chosen.SetEquals(["Artist","Titel"])?0:chosen.SetEquals(["Titel","Album"])?1:2;
-        SW.Automation.AutomationProperties.SetName(missing,"Död länk");
-        SW.Automation.AutomationProperties.SetName(library,"Sök i fysiskt bibliotek");
-        SW.Automation.AutomationProperties.SetName(standard,"Matcha alla valda fält");
+        SW.Automation.AutomationProperties.SetName(missing,UiText.Current["BrokenLink"]);
+        SW.Automation.AutomationProperties.SetName(library,UiText.Current["SearchPhysicalLibrary"]);
+        SW.Automation.AutomationProperties.SetName(standard,UiText.Current["MatchAllSelectedFields"]);
         SW.Automation.AutomationProperties.SetLiveSetting(hint,SW.Automation.AutomationLiveSetting.Polite);
         var top=new Controls.StackPanel();
-        foreach(var (caption,control) in new (string,SW.UIElement)[]{("Död länk",missing),("Sök i fysiskt bibliotek",library),("Matcha alla valda fält",standard)}){
+        foreach(var (caption,control) in new (string,SW.UIElement)[]{(UiText.Current["BrokenLink"],missing),(UiText.Current["SearchPhysicalLibrary"],library),(UiText.Current["MatchAllSelectedFields"],standard)}){
             top.Children.Add(DialogFrame.Caption(caption));top.Children.Add(control);
         }
         top.Children.Add(new Controls.ScrollViewer{Content=fieldPanel,MaxHeight=100,Margin=new SW.Thickness(0,8,0,0),
@@ -60,11 +60,11 @@ internal sealed class LinkRepairDialog : Ui.FluentWindow
         body.Children.Add(new Controls.ScrollViewer{Content=matches,VerticalScrollBarVisibility=Controls.ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility=Controls.ScrollBarVisibility.Auto});
         apply.IsEnabled=false;
-        DialogFrame.Compose(this,body,true,preview,apply,DialogFrame.Secondary("Stäng",true));
+        DialogFrame.Compose(this,body,true,preview,apply,DialogFrame.Secondary(UiText.Current["Close"],true));
         standard.SelectionChanged+=(_,_)=>{
             if(standard.SelectedIndex==2)return;
             preset=true;
-            try{foreach(var check in fields)check.IsChecked=(string)check.Content=="Titel" || (string)check.Content==(standard.SelectedIndex==0?"Artist":"Album");}
+            try{foreach(var check in fields)check.IsChecked=(string)check.Tag=="Titel" || (string)check.Tag==(standard.SelectedIndex==0?"Artist":"Album");}
             finally{preset=false;}
             ClearPreview();
         };
@@ -74,7 +74,7 @@ internal sealed class LinkRepairDialog : Ui.FluentWindow
         apply.Click+=(_,_)=>{
             if(missing.SelectedItem is not Library.MissingLink link || Root is not {} root)return;
             try{db.RepairLink(link,root,Fields,Checked);LoadLinks();}
-            catch(Exception ex){ClearPreview();hint.Text=ex.Message;}
+            catch(Exception ex){ClearPreview();hint.Text=UiLabels.Diagnostic(ex.Message);}
         };
         LoadLinks();
         if(initialPath!=null && ((IEnumerable<Library.MissingLink>)missing.ItemsSource).FirstOrDefault(l=>StringComparer.OrdinalIgnoreCase.Equals(l.Path,initialPath)) is {} item)
@@ -85,7 +85,7 @@ internal sealed class LinkRepairDialog : Ui.FluentWindow
     {
         revision++;matches.Children.Clear();apply.IsEnabled=false;
         preview.IsEnabled=missing.SelectedItem!=null && library.SelectedIndex>=0;
-        hint.Text=missing.SelectedItem==null?"Inga döda länkar i mappen eller dess undermappar.":"Förhandsgranska för att hitta ersättningsfiler.";
+        hint.Text=missing.SelectedItem==null?UiText.Current["NoBrokenLinksInThisFolderOrItsSubfolders"]:UiText.Current["PreviewToFindReplacementFiles"];
     }
 
     void LoadLinks()
@@ -102,7 +102,7 @@ internal sealed class LinkRepairDialog : Ui.FluentWindow
         if(missing.SelectedItem is not Library.MissingLink link || Root is not {} root)return;
         ClearPreview();int version=revision;var selected=Fields;
         try{
-            hint.Text="Söker…";
+            hint.Text=UiText.Current["Searching"];
             var found=await Task.Run(()=>db.RepairCandidates(link,root,selected));
             if(!IsVisible || version!=revision)return;
             foreach(string path in found){
@@ -112,8 +112,8 @@ internal sealed class LinkRepairDialog : Ui.FluentWindow
             }
             apply.IsEnabled=Checked.Length>0;
             if(found.Count>0)matches.Children[0].Focus();
-            hint.Text=found.Count==0?"Inga träffar. Prova andra fält eller ett annat bibliotek.":$"{found.Count} träffar. Markera ersättningsfiler med mellanslag.";
-        }catch(Exception ex){if(IsVisible && version==revision)hint.Text=ex.Message;}
+            hint.Text=found.Count==0?UiText.Current["NoMatchesTryOtherFieldsOrAnotherLibrary"]:UiText.Format("RepairMatches",found.Count);
+        }catch(Exception ex){if(IsVisible && version==revision)hint.Text=UiLabels.Diagnostic(ex.Message);}
     }
 
     internal static (string[] Fields,string? Root) Run(nint owner,bool dark,ILibrary db,long node,string? initialPath,App.Settings state)

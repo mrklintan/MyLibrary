@@ -33,14 +33,14 @@ public static class LibraryScope
 
     // The simple search text is added as an "Alla vanliga" rule, the same way the PowerShell module combines -Text with rules.
     public static Library.SearchQuery Query(string key,string text,bool recursive,IEnumerable<Rule> rules,
-        IReadOnlySet<long> playlists,IReadOnlySet<long> duplicateViews,IReadOnlyCollection<string>? paths=null,bool showMissing=false)
+        IReadOnlySet<long> playlists,IReadOnlySet<long> duplicateViews,IReadOnlyCollection<string>? paths=null,bool showMissing=false,IReadOnlyCollection<string>? hiddenRoots=null)
     {
         var scope=Parse(key);
         var all=rules.ToList();
         if(!string.IsNullOrWhiteSpace(text))all.Add(new("Alla vanliga","Innehåller",text,"OCH"));
         bool playlist=IsPlaylist(key,playlists);
         var request=Library.BuildQuery(scope.Dir,!playlist && recursive,all,paths,scope.Id is >0 ? scope.Id : null,
-            scope.Id.HasValue && duplicateViews.Contains(scope.Id.Value),media:true,collection:scope.Id is <0 ? -scope.Id : null,showMissing:showMissing);
+            scope.Id.HasValue && duplicateViews.Contains(scope.Id.Value),media:true,collection:scope.Id is <0 ? -scope.Id : null,showMissing:showMissing,hiddenRoots:hiddenRoots);
         return playlist ? Library.InPlaylistOrder(request,-scope.Id!.Value,showNumber:true) : request;
     }
 }

@@ -7,6 +7,7 @@ internal sealed partial class FolderNode(FolderEntry entry,string selected) : Ob
 {
     public string Key { get; }=entry.Key;
     public string Name { get; }=entry.Name;
+    public string Icon { get; }=entry.Icon;
     public string Hint { get; }=entry.Hint;
     public IReadOnlyList<FolderNode> Children { get; }=entry.Children.Select(child=>new FolderNode(child,selected)).ToArray();
     [ObservableProperty] bool isExpanded=entry.Expanded;

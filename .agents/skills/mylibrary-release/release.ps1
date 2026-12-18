@@ -1,4 +1,4 @@
-﻿# Bygger en verifierad MyLibrary-release för Windows x64 till Release\. Avbryter vid första fel. Kör med pwsh.
+# Bygger en verifierad MyLibrary-release för Windows x64 till Release\. Avbryter vid första fel. Kör med pwsh.
 param([string]$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path)
 $ErrorActionPreference = 'Stop'
 $release = Join-Path $Root 'Release'
@@ -23,15 +23,35 @@ function Test-DocPaths {
     Write-Host "Dokumentkontroll: $missing saknade sökvägar"
 }
 
-function Test-Start($exe) {
+$books = [ordered]@{ en='handbook_en.html'; es='Manual_es.html'; sv='Handbok_sv.html' }
+
+function Test-Handbooks {
+    $reference = $null
+    foreach ($lang in $books.Keys) {
+        $path = Join-Path $Root "Doc/$($books[$lang])"
+        $html = [IO.File]::ReadAllText($path)
+        $ids = [regex]::Matches($html, '<h[23] id="([^"]+)"') | ForEach-Object { $_.Groups[1].Value }
+        if (!$ids -or !$html.Contains("<html lang=`"$lang`">") -or $html -match '<img [^>]*src="(?!data:image/)|<link |<script src=') {
+            throw "Fel språk eller ofullständig offlinefil: $path"
+        }
+        if ($null -ne $reference -and ($ids -join ',') -cne $reference) { throw "Avsnitten skiljer sig i $path" }
+        $reference = $ids -join ','
+        Write-Host "$lang $($books[$lang]) – $($ids.Count) avsnitt"
+    }
+}
+
+function Test-Start($exe, $language, $title) {
     $data = Join-Path ([IO.Path]::GetTempPath()) ('mylibrary-start-' + [guid]::NewGuid())
-    $current = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MyLibrary'
-    if (Test-Path $current) { Copy-Item $current $data -Recurse } else { New-Item $data -ItemType Directory | Out-Null }
+    New-Item $data -ItemType Directory | Out-Null
+    $settings = @{ BackgroundScan = $false }
+    if ($language -ne 'en') { $settings.UiLanguage = $language }
+    $settings | ConvertTo-Json | Set-Content (Join-Path $data 'settings.json') -Encoding utf8
     $process = Start-Process $exe -ArgumentList "--data-directory `"$data`"" -PassThru
     try {
         $watch = [Diagnostics.Stopwatch]::StartNew()
-        while (!$process.HasExited -and $process.MainWindowHandle -eq 0 -and $watch.Elapsed.TotalSeconds -lt 60) { Start-Sleep -Milliseconds 250; $process.Refresh() }
+        while (!$process.HasExited -and ($process.MainWindowHandle -eq 0 -or $process.MainWindowTitle -cne $title) -and $watch.Elapsed.TotalSeconds -lt 60) { Start-Sleep -Milliseconds 250; $process.Refresh() }
         if ($process.HasExited -or $process.MainWindowHandle -eq 0) { throw 'Releasen visade inget huvudfönster.' }
+        if ($process.MainWindowTitle -cne $title) { throw "Fel fönstertitel för $language – $($process.MainWindowTitle)" }
         Write-Host "Startade på $([math]::Round($watch.Elapsed.TotalSeconds, 1)) s: $($process.MainWindowTitle)"
     } finally {
         if (!$process.HasExited) { $process.CloseMainWindow() | Out-Null; if (!$process.WaitForExit(15000)) { Stop-Process -Id $process.Id } }
@@ -43,6 +63,7 @@ Push-Location $Root
 try {
     Step 'Dokument'
     Test-DocPaths
+    Test-Handbooks
 
     Step 'Hela C#-sviten'
     Native dotnet run --project src/Checks/Checks.csproj -c Release -- --all
@@ -51,13 +72,17 @@ try {
     Native dotnet publish src/MyLibrary.csproj -c Release -r win-x64 --self-contained true -o $stage -nologo `
         -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=embedded
 
-    Step 'Byt ut Release\ (QuickPlay\ behålls, Handbok.html kopieras)'
+    Step 'Byt ut Release\ (QuickPlay\ behålls, tre handböcker kopieras)'
     New-Item $release -ItemType Directory -Force | Out-Null
     Get-ChildItem $release -Force | Where-Object Name -ne 'QuickPlay' | Remove-Item -Recurse -Force
     Copy-Item (Join-Path $stage '*') $release -Recurse -Force
-    $handbok = Join-Path $Root 'Doc\Handbok.html'
-    Copy-Item $handbok $release -Force
-    if ((Get-FileHash $handbok).Hash -ne (Get-FileHash (Join-Path $release 'Handbok.html')).Hash) { throw 'Release\Handbok.html stämmer inte med Doc\Handbok.html.' }
+    foreach ($name in $books.Values) {
+        $source = Join-Path $Root "Doc/$name"
+        $destination = Join-Path $release $name
+        Copy-Item -LiteralPath $source -Destination $destination -Force
+        if ((Get-FileHash $source).Hash -ne (Get-FileHash $destination).Hash) { throw "Fel kontrollsumma för $name" }
+        Write-Host "SHA-256 OK $name"
+    }
     if (!(Test-Path (Join-Path $release 'QuickPlay\QuickPlay.WinUI.exe'))) { Write-Warning 'Release\QuickPlay saknas. Publicera QuickPlay från C:\Git\QuickPlay för att Spela i QuickPlay ska fungera.' }
 
     Step 'PowerShell-modulen'
@@ -66,7 +91,12 @@ try {
     Native pwsh -NoProfile -File src/Checks/SearchModule.ps1 -ModulePath $module
 
     Step 'Start av releasen'
-    Test-Start (Join-Path $release 'MyLibrary.exe')
+    foreach ($lang in $books.Keys) {
+        $resource = if ($lang -eq 'en') { 'Strings.resx' } else { "Strings.$lang.resx" }
+        $labels = [xml][IO.File]::ReadAllText((Join-Path $Root "src/Shell/Localization/$resource"))
+        $title = ($labels.root.data | Where-Object name -eq 'MyLibraryMusicLibrary').value
+        Test-Start (Join-Path $release 'MyLibrary.exe') $lang $title
+    }
 
     Get-ChildItem $release -Force | ForEach-Object { if ($_.PSIsContainer) { "{0,14}  {1}\" -f '', $_.Name } else { '{0,14:N0}  {1}' -f $_.Length, $_.Name } }
     Write-Host 'Releasen är klar.' -ForegroundColor Green

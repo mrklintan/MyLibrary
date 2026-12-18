@@ -1,0 +1,730 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="View" xml:space="preserve"><value>Visa</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Utseende</value></data>
+  <data name="Settings" xml:space="preserve"><value>Inställningar</value></data>
+  <data name="OpenSettings" xml:space="preserve"><value>Inställningar…</value></data>
+  <data name="Language" xml:space="preserve"><value>Språk</value></data>
+  <data name="Close" xml:space="preserve"><value>Stäng</value></data>
+  <data name="StartupTitle" xml:space="preserve"><value>MyLibrary – kunde inte starta</value></data>
+  <data name="StartupMessage" xml:space="preserve"><value>MyLibrary kunde inte starta</value></data>
+  <data name="SaveError" xml:space="preserve"><value>Kunde inte spara inställningarna. {0}</value></data>
+  <data name="JoinAnd" xml:space="preserve"><value>Och</value></data>
+  <data name="JoinOr" xml:space="preserve"><value>Eller</value></data>
+  <data name="JoinNot" xml:space="preserve"><value>Inte</value></data>
+  <data name="CommonFields" xml:space="preserve"><value>Alla vanliga</value></data>
+  <data name="FileName" xml:space="preserve"><value>Filnamn</value></data>
+  <data name="Artist" xml:space="preserve"><value>Artist</value></data>
+  <data name="Title" xml:space="preserve"><value>Titel</value></data>
+  <data name="Album" xml:space="preserve"><value>Album</value></data>
+  <data name="AlbumArtist" xml:space="preserve"><value>Albumartist</value></data>
+  <data name="Comment" xml:space="preserve"><value>Kommentar</value></data>
+  <data name="Year" xml:space="preserve"><value>År</value></data>
+  <data name="Genre" xml:space="preserve"><value>Genre</value></data>
+  <data name="DiscNumber" xml:space="preserve"><value>Disknummer</value></data>
+  <data name="TrackNumber" xml:space="preserve"><value>Spårnummer</value></data>
+  <data name="Composer" xml:space="preserve"><value>Kompositör</value></data>
+  <data name="BPM" xml:space="preserve"><value>BPM</value></data>
+  <data name="Key" xml:space="preserve"><value>Key</value></data>
+  <data name="Energy" xml:space="preserve"><value>Energi</value></data>
+  <data name="Path" xml:space="preserve"><value>Sökväg</value></data>
+  <data name="Size" xml:space="preserve"><value>Storlek</value></data>
+  <data name="Duration" xml:space="preserve"><value>Längd</value></data>
+  <data name="Modified" xml:space="preserve"><value>Ändrad</value></data>
+  <data name="Created" xml:space="preserve"><value>Skapad</value></data>
+  <data name="ReadError" xml:space="preserve"><value>Läsfel</value></data>
+  <data name="Contains" xml:space="preserve"><value>Innehåller</value></data>
+  <data name="DoesNotContain" xml:space="preserve"><value>Innehåller inte</value></data>
+  <data name="StartsWith" xml:space="preserve"><value>Börjar med</value></data>
+  <data name="IsExactly" xml:space="preserve"><value>Är exakt</value></data>
+  <data name="GreaterThan" xml:space="preserve"><value>Större än</value></data>
+  <data name="LessThan" xml:space="preserve"><value>Mindre än</value></data>
+  <data name="NewerThan" xml:space="preserve"><value>Nyare än</value></data>
+  <data name="OlderThan" xml:space="preserve"><value>Äldre än</value></data>
+  <data name="DuplicateGroup" xml:space="preserve"><value>Dublettgrupp</value></data>
+  <data name="MixStyle" xml:space="preserve"><value>Mix-stil</value></data>
+  <data name="BPMDifference" xml:space="preserve"><value>BPM-skillnad</value></data>
+  <data name="EnergyDifference" xml:space="preserve"><value>Energiskillnad</value></data>
+  <data name="BrokenLink" xml:space="preserve"><value>Död länk</value></data>
+  <data name="Selection" xml:space="preserve"><value>Markering</value></data>
+  <data name="Bytes" xml:space="preserve"><value>Byte</value></data>
+  <data name="ValueMB" xml:space="preserve"><value>Värde (MB)</value></data>
+  <data name="TimeMSs" xml:space="preserve"><value>Tid (m:ss)</value></data>
+  <data name="YYYYMMDD" xml:space="preserve"><value>ÅÅÅÅ-MM-DD</value></data>
+  <data name="Value" xml:space="preserve"><value>Värde</value></data>
+  <data name="SizeHint" xml:space="preserve"><value>Skriv t.ex. 10,5 MB, 500 kB eller 1 GB. Utan enhet används MB.</value></data>
+  <data name="DurationHint" xml:space="preserve"><value>Skriv sekunder, minuter och sekunder (3:30) eller timmar (1:02:30).</value></data>
+  <data name="DateHint" xml:space="preserve"><value>Välj i kalendern eller skriv ÅÅÅÅ-MM-DD. Jämförelsen gäller hela dagen.</value></data>
+  <data name="PathHint" xml:space="preserve"><value>Ange hela sökvägen eller en del av den, inklusive eventuella mappavgränsare.</value></data>
+  <data name="NumberHint" xml:space="preserve"><value>Ange ett heltal från noll och uppåt.</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Skriv sökvärdet och tryck Enter.</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>Skriv TOM för att söka efter tomma värden. Med Innehåller inte hittar du ifyllda värden.</value></data>
+  <data name="AdvancedSearch" xml:space="preserve"><value>Avancerad sökning</value></data>
+  <data name="SearchCriteria" xml:space="preserve"><value>Sökvillkor</value></data>
+  <data name="Operator" xml:space="preserve"><value>Villkor</value></data>
+  <data name="Field" xml:space="preserve"><value>Fält</value></data>
+  <data name="Comparison" xml:space="preserve"><value>Jämförelse</value></data>
+  <data name="Calendar" xml:space="preserve"><value>Kalender</value></data>
+  <data name="Add" xml:space="preserve"><value>Lägg till</value></data>
+  <data name="Search" xml:space="preserve"><value>Sökning</value></data>
+  <data name="UndoStep" xml:space="preserve"><value>Ångra steg</value></data>
+  <data name="Clear" xml:space="preserve"><value>Rensa</value></data>
+  <data name="Save" xml:space="preserve"><value>Spara</value></data>
+  <data name="ActiveSearchRules" xml:space="preserve"><value>Aktiva sökregler</value></data>
+  <data name="MyLibraryMusicLibrary" xml:space="preserve"><value>MyLibrary · Musikbibliotek</value></data>
+  <data name="Undo" xml:space="preserve"><value>Ångra</value></data>
+  <data name="Library" xml:space="preserve"><value>Bibliotek</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Lägg till mapp</value></data>
+  <data name="NewLibrary" xml:space="preserve"><value>Nytt bibliotek…</value></data>
+  <data name="Scanning" xml:space="preserve"><value>Skanning</value></data>
+  <data name="BackgroundScanning" xml:space="preserve"><value>Bakgrundsskanning</value></data>
+  <data name="Tools" xml:space="preserve"><value>Verktyg</value></data>
+  <data name="FindDuplicates" xml:space="preserve"><value>Sök dubletter…</value></data>
+  <data name="GenreCleanup" xml:space="preserve"><value>Genre Cleanup…</value></data>
+  <data name="TagsAndFileNames" xml:space="preserve"><value>Taggar och filnamn</value></data>
+  <data name="RenameFilesFromTags" xml:space="preserve"><value>Döp om filer från taggar…</value></data>
+  <data name="ReadTagsFromFileNames" xml:space="preserve"><value>Läs taggar från filnamn…</value></data>
+  <data name="Panels" xml:space="preserve"><value>Paneler</value></data>
+  <data name="LibraryFolders" xml:space="preserve"><value>Biblioteksmappar</value></data>
+  <data name="Columns" xml:space="preserve"><value>Kolumner</value></data>
+  <data name="SearchFileNameArtistTitleAlbum" xml:space="preserve"><value>Sök filnamn, artist, titel, album</value></data>
+  <data name="SearchLibrary" xml:space="preserve"><value>Sök i biblioteket</value></data>
+  <data name="IncludeSubfolders" xml:space="preserve"><value>Inkludera undermappar</value></data>
+  <data name="FileCount" xml:space="preserve"><value>Antal filer</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="SavingSearchResults" xml:space="preserve"><value>Sparar sökresultat …</value></data>
+  <data name="ScanningFiles" xml:space="preserve"><value>Skannar</value></data>
+  <data name="Pin" xml:space="preserve"><value>Nåla fast</value></data>
+  <data name="AutoHide" xml:space="preserve"><value>Dölj automatiskt</value></data>
+  <data name="DockFolders" xml:space="preserve"><value>Docka mappar</value></data>
+  <data name="FloatFolders" xml:space="preserve"><value>Frigör mappar</value></data>
+  <data name="Player" xml:space="preserve"><value>Spelare</value></data>
+  <data name="MusicLibrary" xml:space="preserve"><value>Musikbibliotek</value></data>
+  <data name="MusicFiles" xml:space="preserve"><value>Musikfiler</value></data>
+  <data name="DJPlaylist" xml:space="preserve"><value>DJ-spellista</value></data>
+  <data name="CustomLibrary" xml:space="preserve"><value>Eget bibliotek</value></data>
+  <data name="VirtualFolder" xml:space="preserve"><value>Virtuell mapp</value></data>
+  <data name="NewLibraryText" xml:space="preserve"><value>Nytt bibliotek</value></data>
+  <data name="NewFolder" xml:space="preserve"><value>Ny mapp</value></data>
+  <data name="EditPlaylist" xml:space="preserve"><value>Redigera spellista</value></data>
+  <data name="NewFolderText" xml:space="preserve"><value>Ny mapp…</value></data>
+  <data name="RenamePlaylist" xml:space="preserve"><value>Döp om spellista…</value></data>
+  <data name="RenameLibrary" xml:space="preserve"><value>Döp om bibliotek…</value></data>
+  <data name="RenameFolder" xml:space="preserve"><value>Döp om mapp…</value></data>
+  <data name="Rename" xml:space="preserve"><value>Döp om</value></data>
+  <data name="RepairBrokenLinks" xml:space="preserve"><value>Reparera döda länkar…</value></data>
+  <data name="DeletePlaylist" xml:space="preserve"><value>Ta bort spellista…</value></data>
+  <data name="RemoveLibrary" xml:space="preserve"><value>Ta bort bibliotek…</value></data>
+  <data name="RemoveFolder" xml:space="preserve"><value>Ta bort mapp…</value></data>
+  <data name="RemoveLibraryText" xml:space="preserve"><value>Ta bort bibliotek…  </value></data>
+  <data name="OpenFileExplorer" xml:space="preserve"><value>Öppna Explorer</value></data>
+  <data name="OpenWithQuickPlay" xml:space="preserve"><value>Öppna med Quick Play</value></data>
+  <data name="RenameLibraryFolder" xml:space="preserve"><value>Döp om biblioteksmapp…</value></data>
+  <data name="RenameFolderOnDisk" xml:space="preserve"><value>Döp om mapp på disken…</value></data>
+  <data name="RepairBrokenLink" xml:space="preserve"><value>Reparera död länk…</value></data>
+  <data name="SaveSearch" xml:space="preserve"><value>Spara sökning</value></data>
+  <data name="AllLibraries" xml:space="preserve"><value>Alla bibliotek</value></data>
+  <data name="AllLibrariesText" xml:space="preserve"><value>Alla Bibliotek</value></data>
+  <data name="OpenDuplicates" xml:space="preserve"><value>Öppna dubletter…</value></data>
+  <data name="RemoveLibraryTextText" xml:space="preserve"><value>Ta bort bibliotek</value></data>
+  <data name="RenameLibraryText" xml:space="preserve"><value>Döp om bibliotek</value></data>
+  <data name="RenameLibraryFolderText" xml:space="preserve"><value>Döp om biblioteksmapp</value></data>
+  <data name="ChooseALibraryFolder" xml:space="preserve"><value>Välj en biblioteksmapp</value></data>
+  <data name="Light" xml:space="preserve"><value>Ljust</value></data>
+  <data name="Dark" xml:space="preserve"><value>Mörkt</value></data>
+  <data name="UseWindowsTheme" xml:space="preserve"><value>Följ Windows</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="AccentColor" xml:space="preserve"><value>Accentfärg</value></data>
+  <data name="ResetWindowLayout" xml:space="preserve"><value>Återställ fönsterlayout</value></data>
+  <data name="WindowsAccentColor" xml:space="preserve"><value>Windows accentfärg</value></data>
+  <data name="Blue" xml:space="preserve"><value>Blå</value></data>
+  <data name="Green" xml:space="preserve"><value>Grön</value></data>
+  <data name="Purple" xml:space="preserve"><value>Lila</value></data>
+  <data name="Red" xml:space="preserve"><value>Röd</value></data>
+  <data name="Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Teal" xml:space="preserve"><value>Blågrön</value></data>
+  <data name="ResetColumns" xml:space="preserve"><value>Återställ kolumner</value></data>
+  <data name="ShowColumns" xml:space="preserve"><value>Visa kolumner</value></data>
+  <data name="Subfolders" xml:space="preserve"><value>Undermappar</value></data>
+  <data name="FilesAndFolders" xml:space="preserve"><value>Filer och mappar</value></data>
+  <data name="FileNotFound" xml:space="preserve"><value>Filen finns inte.</value></data>
+  <data name="ChooseQuickPlay" xml:space="preserve"><value>Välj QuickPlay</value></data>
+  <data name="DeleteOlderErrorLogsDays" xml:space="preserve"><value>Rensa felloggar äldre än, dagar</value></data>
+  <data name="DataFolder" xml:space="preserve"><value>Datamapp</value></data>
+  <data name="Open" xml:space="preserve"><value>Öppna</value></data>
+  <data name="OpenDataFolder" xml:space="preserve"><value>Öppna datamappen</value></data>
+  <data name="LogFolder" xml:space="preserve"><value>Loggmapp</value></data>
+  <data name="OpenLogFolder" xml:space="preserve"><value>Öppna loggmappen</value></data>
+  <data name="DeleteErrorLogsOlderThanDays" xml:space="preserve"><value>Rensa felloggar äldre än (dagar)</value></data>
+  <data name="Browse" xml:space="preserve"><value>Bläddra…</value></data>
+  <data name="BrowseForQuickPlay" xml:space="preserve"><value>Bläddra efter QuickPlay</value></data>
+  <data name="LeaveBlankToUseQuickPlayNextToMyLibrary" xml:space="preserve"><value>Tomt fält använder QuickPlay bredvid MyLibrary.</value></data>
+  <data name="ChooseUndoHistoryFolder" xml:space="preserve"><value>Välj mapp för ångerhistoriken</value></data>
+  <data name="ShowHistory" xml:space="preserve"><value>Visa historik…</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>Töm historik</value></data>
+  <data name="ConfirmDeletion" xml:space="preserve"><value>Bekräfta radering</value></data>
+  <data name="KeepHistoryForDays" xml:space="preserve"><value>Spara historik i (dagar)</value></data>
+  <data name="KeepHistoryDays" xml:space="preserve"><value>Spara historik i, dagar</value></data>
+  <data name="MaximumSizeMB" xml:space="preserve"><value>Största storlek (MB)</value></data>
+  <data name="MaximumSizeMBText" xml:space="preserve"><value>Största storlek, MB</value></data>
+  <data name="HistorySize" xml:space="preserve"><value>Historikens storlek</value></data>
+  <data name="Location" xml:space="preserve"><value>Plats</value></data>
+  <data name="UndoHistoryLocation" xml:space="preserve"><value>Plats för ångerhistoriken</value></data>
+  <data name="OpenUndoHistoryFolder" xml:space="preserve"><value>Öppna mappen med ångerhistoriken</value></data>
+  <data name="Change" xml:space="preserve"><value>Ändra…</value></data>
+  <data name="ChangeUndoHistoryLocation" xml:space="preserve"><value>Ändra plats för ångerhistoriken</value></data>
+  <data name="Categories" xml:space="preserve"><value>Kategorier</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Kortkommandon</value></data>
+  <data name="ForTheMusicLibraryTrackListClickAButtonA" xml:space="preserve"><value>Gäller låtlistan i Musikbibliotek. Klicka på en knapp och tryck önskade tangenter. Backsteg tar bort genvägen. Esc avbryter.</value></data>
+  <data name="ResetShortcuts" xml:space="preserve"><value>Återställ kortkommandon</value></data>
+  <data name="None" xml:space="preserve"><value>Ingen</value></data>
+  <data name="PressKeys" xml:space="preserve"><value>Tryck tangenter…</value></data>
+  <data name="ChooseALetterDigitF1F12SpaceEnterOrDelet" xml:space="preserve"><value>Välj en bokstav, siffra, F1–F12, Mellanslag, Enter eller Delete, med eller utan Ctrl och Shift.</value></data>
+  <data name="ThisKeyIsReservedOrUnsupportedChooseAnot" xml:space="preserve"><value>Tangenten är reserverad eller stöds inte. Välj en annan.</value></data>
+  <data name="Listen" xml:space="preserve"><value>Lyssna</value></data>
+  <data name="CreateDJSet" xml:space="preserve"><value>Skapa DJ set</value></data>
+  <data name="Copy" xml:space="preserve"><value>Kopiera</value></data>
+  <data name="Edit" xml:space="preserve"><value>Redigera</value></data>
+  <data name="ShowInFileExplorer" xml:space="preserve"><value>Visa i Explorer</value></data>
+  <data name="RenameText" xml:space="preserve"><value>Döp om…</value></data>
+  <data name="DeleteRecycleBin" xml:space="preserve"><value>Radera (till papperskorgen)</value></data>
+  <data name="RemoveFileLinkFromThisFolder" xml:space="preserve"><value>Ta bort fillänk från denna mapp</value></data>
+  <data name="ReviewDuplicateGroup" xml:space="preserve"><value>Granska dublettgrupp…</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Uppdatera</value></data>
+  <data name="Space" xml:space="preserve"><value>Mellanslag</value></data>
+  <data name="TheColumnNoLongerExists" xml:space="preserve"><value>Kolumnen finns inte längre.</value></data>
+  <data name="AtLeastOneColumnMustBeVisible" xml:space="preserve"><value>Minst en kolumn måste vara synlig.</value></data>
+  <data name="HistorySizeSummary" xml:space="preserve"><value>{0:N0} steg, {1:N1} MB</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>{0} används redan för {1}. Välj en annan kombination.</value></data>
+  <data name="Ready" xml:space="preserve"><value>Klar</value></data>
+  <data name="Text1File" xml:space="preserve"><value>1 fil</value></data>
+  <data name="ScanningPaused" xml:space="preserve"><value>Skanningen är pausad.</value></data>
+  <data name="ScanCanceled" xml:space="preserve"><value>Skanningen avbröts.</value></data>
+  <data name="ScanningLibrary" xml:space="preserve"><value>Skannar biblioteket …</value></data>
+  <data name="ChooseAddFolderToGetStarted" xml:space="preserve"><value>Välj Lägg till mapp för att börja.</value></data>
+  <data name="ResumeScan" xml:space="preserve"><value>Återuppta skanning</value></data>
+  <data name="PauseScan" xml:space="preserve"><value>Pausa skanning</value></data>
+  <data name="ScanNow" xml:space="preserve"><value>Skanna nu</value></data>
+  <data name="TheFileNoLongerExists" xml:space="preserve"><value>Filen finns inte längre.</value></data>
+  <data name="QuickPlayIsMissingFromTheQuickPlaySubfol" xml:space="preserve"><value>QuickPlay saknas i programmets undermapp QuickPlay.</value></data>
+  <data name="QuickPlayWasNotFoundAtThePathInSettings" xml:space="preserve"><value>QuickPlay finns inte på den sökväg som angetts i Inställningar.</value></data>
+  <data name="RemoveFolderText" xml:space="preserve"><value>Ta bort mapp</value></data>
+  <data name="TheFolderHasAlreadyBeenRemovedFromTheLib" xml:space="preserve"><value>Mappen har redan tagits bort från biblioteket.</value></data>
+  <data name="MusicFilesWillRemainOnDisk" xml:space="preserve"><value> Musikfilerna ligger kvar på disken.</value></data>
+  <data name="ConfirmRemoval" xml:space="preserve"><value>Bekräfta borttagning</value></data>
+  <data name="ArtistTitle" xml:space="preserve"><value>Artist + Titel</value></data>
+  <data name="TitleAlbum" xml:space="preserve"><value>Titel + Album</value></data>
+  <data name="Custom" xml:space="preserve"><value>Eget val</value></data>
+  <data name="RepairSelected" xml:space="preserve"><value>Reparera markerade</value></data>
+  <data name="RepairBrokenLinksText" xml:space="preserve"><value>Reparera döda länkar</value></data>
+  <data name="SearchPhysicalLibrary" xml:space="preserve"><value>Sök i fysiskt bibliotek</value></data>
+  <data name="MatchAllSelectedFields" xml:space="preserve"><value>Matcha alla valda fält</value></data>
+  <data name="NoBrokenLinksInThisFolderOrItsSubfolders" xml:space="preserve"><value>Inga döda länkar i mappen eller dess undermappar.</value></data>
+  <data name="PreviewToFindReplacementFiles" xml:space="preserve"><value>Förhandsgranska för att hitta ersättningsfiler.</value></data>
+  <data name="Searching" xml:space="preserve"><value>Söker…</value></data>
+  <data name="NoMatchesTryOtherFieldsOrAnotherLibrary" xml:space="preserve"><value>Inga träffar. Prova andra fält eller ett annat bibliotek.</value></data>
+  <data name="Preview" xml:space="preserve"><value>Förhandsgranska</value></data>
+  <data name="Yes" xml:space="preserve"><value>Ja</value></data>
+  <data name="No" xml:space="preserve"><value>Nej</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="RecycleBin" xml:space="preserve"><value>Papperskorgen</value></data>
+  <data name="Undone" xml:space="preserve"><value>Ångrad</value></data>
+  <data name="PartiallyUndone" xml:space="preserve"><value>Delvis ångrad</value></data>
+  <data name="Completed" xml:space="preserve"><value>Utförd</value></data>
+  <data name="FilterByFileName" xml:space="preserve"><value>Filtrera på filnamn</value></data>
+  <data name="UndoStepText" xml:space="preserve"><value>Ångra steget</value></data>
+  <data name="RemoveFromHistory" xml:space="preserve"><value>Ta bort ur historiken</value></data>
+  <data name="UndoHistory" xml:space="preserve"><value>Ångerhistorik</value></data>
+  <data name="Step" xml:space="preserve"><value>Steg</value></data>
+  <data name="Date" xml:space="preserve"><value>Datum</value></data>
+  <data name="Select" xml:space="preserve"><value>Välj</value></data>
+  <data name="File" xml:space="preserve"><value>Fil</value></data>
+  <data name="Before" xml:space="preserve"><value>Före</value></data>
+  <data name="After" xml:space="preserve"><value>Efter</value></data>
+  <data name="FilesInThisStep" xml:space="preserve"><value>Filer i steget</value></data>
+  <data name="RedoStep" xml:space="preserve"><value>Gör om steget</value></data>
+  <data name="HistoryIsEmpty" xml:space="preserve"><value>Historiken är tom.</value></data>
+  <data name="SelectFilesToUndoOrRedoOnlyThoseFilesLea" xml:space="preserve"><value>Markera filer för att bara ångra eller göra om dem. Utan markering gäller hela steget.</value></data>
+  <data name="Redo" xml:space="preserve"><value>Gör om</value></data>
+  <data name="CouldNotSaveUndoHistory" xml:space="preserve"><value>Ångerhistoriken kunde inte sparas. </value></data>
+  <data name="NothingToUndo" xml:space="preserve"><value>Inget att ångra</value></data>
+  <data name="NothingToRedo" xml:space="preserve"><value>Inget att göra om</value></data>
+  <data name="Undid" xml:space="preserve"><value>Ångrade</value></data>
+  <data name="Redid" xml:space="preserve"><value>Gjorde om</value></data>
+  <data name="ClearAllUndoHistoryFilesWillStayUnchange" xml:space="preserve"><value>Ta bort hela ångerhistoriken? Filerna ändras inte.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Radera</value></data>
+  <data name="MovingToRecycleBin" xml:space="preserve"><value>Flyttar till papperskorgen</value></data>
+  <data name="FileCountText" xml:space="preserve"><value>{0:N0} filer</value></data>
+  <data name="ScanSummary" xml:space="preserve"><value>Senaste skanning {0:t}   ·   {1} ändringar   ·   {2} läsfel   {3}</value></data>
+  <data name="ScanProgress" xml:space="preserve"><value>Skannar {0}</value></data>
+  <data name="ScanError" xml:space="preserve"><value>Skanning: {0}</value></data>
+  <data name="RepairMatches" xml:space="preserve"><value>{0} träffar. Markera ersättningsfiler med mellanslag.</value></data>
+  <data name="ConfirmRemoveTree" xml:space="preserve"><value>Ta bort {0} med ALLA undermappar och deras fillänkar?</value></data>
+  <data name="ConfirmRemoveFolder" xml:space="preserve"><value>Ta bort {0} och dess {1} fillänkar?</value></data>
+  <data name="ConfirmRemoveLibrary" xml:space="preserve"><value>Ta bort biblioteket {0} med alla resultatmappar? Musikfilerna ligger kvar.</value></data>
+  <data name="ConfirmRemoveRoot" xml:space="preserve"><value>Vill du ta bort den här mappen från biblioteket?&#10;&#10;{0}&#10;&#10;Mappen och filerna ligger kvar på disken.</value></data>
+  <data name="RemovedRoot" xml:space="preserve"><value>Tog bort {0} från biblioteket.</value></data>
+  <data name="LinkedFiles" xml:space="preserve"><value>Länkade {0} till {1}.</value></data>
+  <data name="UndoAction" xml:space="preserve"><value>Ångra: {0} (Ctrl+Z)</value></data>
+  <data name="RedoAction" xml:space="preserve"><value>Gör om: {0} (Ctrl+Y)</value></data>
+  <data name="AskRedo" xml:space="preserve"><value>Gör om '{0}'?</value></data>
+  <data name="AskUndo" xml:space="preserve"><value>Ångra '{0}'?</value></data>
+  <data name="RemoveHistoryStep" xml:space="preserve"><value>Ta bort '{0}' ur historiken? Filerna ändras inte.</value></data>
+  <data name="AskDeleteFile" xml:space="preserve"><value>Flytta filen till papperskorgen?&#10;&#10;{0}</value></data>
+  <data name="AskDeleteFiles" xml:space="preserve"><value>Flytta {0:N0} filer till papperskorgen?</value></data>
+  <data name="DeletedCount" xml:space="preserve"><value>Raderade {0}. Ctrl+Z ångrar.</value></data>
+  <data name="MoveFailure" xml:space="preserve"><value>{0:N0} av {1:N0} filer flyttades.&#10;{2}</value></data>
+  <data name="MoveProgress" xml:space="preserve"><value>{0:N0} av {1:N0} filer flyttade</value></data>
+  <data name="AppliesToFiles" xml:space="preserve"><value>&#10;&#10;Gäller {0:N0} markerade filer.</value></data>
+  <data name="AppliesToFile" xml:space="preserve"><value>&#10;&#10;Gäller 1 markerad fil.</value></data>
+  <data name="SelectedFiles" xml:space="preserve"><value>{0:N0} filer markerade.</value></data>
+  <data name="SelectedFile" xml:space="preserve"><value>1 fil markerad.</value></data>
+  <data name="HistoryFolderMissing" xml:space="preserve"><value>Mappen för ångerhistoriken finns inte:&#10;{0}&#10;&#10;Historiken sparas i stället i datamappen.</value></data>
+  <data name="HistoryInterrupted" xml:space="preserve"><value>{0} avbröts. Ångerhistoriken kan visa fel läge för filer som hann ändras.&#10;&#10;{1}</value></data>
+  <data name="FileSize" xml:space="preserve"><value>Filstorlek</value></data>
+  <data name="CreationDate" xml:space="preserve"><value>Skapandedatum</value></data>
+  <data name="ModificationDate" xml:space="preserve"><value>Ändringsdatum</value></data>
+  <data name="LowerQuality" xml:space="preserve"><value>Lägre kvalitet</value></data>
+  <data name="HigherQuality" xml:space="preserve"><value>Bättre kvalitet</value></data>
+  <data name="Marked" xml:space="preserve"><value>● Markerad</value></data>
+  <data name="FindAndMark" xml:space="preserve"><value>Sök och markera…</value></data>
+  <data name="UndoMarking" xml:space="preserve"><value>Ångra markering</value></data>
+  <data name="MoveToRecycleBin" xml:space="preserve"><value>Till papperskorgen…</value></data>
+  <data name="ReviewDuplicates" xml:space="preserve"><value>Granska dubletter</value></data>
+  <data name="DuplicateGroupCount" xml:space="preserve"><value>Grupp {0}   ·   {1} filer</value></data>
+  <data name="ShowInFileExplorerText" xml:space="preserve"><value>Visa i Utforskaren</value></data>
+  <data name="UnmarkFile" xml:space="preserve"><value>Avmarkera fil</value></data>
+  <data name="MarkFile" xml:space="preserve"><value>Markera fil</value></data>
+  <data name="FindAndMarkFiles" xml:space="preserve"><value>Sök och lägg till markeringar…</value></data>
+  <data name="FindAndUnmarkFiles" xml:space="preserve"><value>Sök och ta bort markeringar…</value></data>
+  <data name="MoveSelectedFileToRecycleBin" xml:space="preserve"><value>Flytta vald fil till papperskorgen…</value></data>
+  <data name="FullyMarkedGroups" xml:space="preserve"><value>Helt markerade grupper</value></data>
+  <data name="NNMoveTheLastCopyInEachOfTheseGroupsToTh" xml:space="preserve"><value>&#10;&#10;Vill du flytta även den sista kopian i varje sådan grupp till papperskorgen?</value></data>
+  <data name="ConfirmMovingEntireGroups" xml:space="preserve"><value>Bekräfta flytt av hela grupper</value></data>
+  <data name="UnableToSaveMarksTheyRemainInThisWindowN" xml:space="preserve"><value>Markeringarna kunde inte sparas. De finns kvar i fönstret.&#10;</value></data>
+  <data name="Text1ChooseSourceAndFieldsToCompare" xml:space="preserve"><value>1. Välj källa och fält att jämföra</value></data>
+  <data name="ChooseAtLeastOneFileFieldOrTwoID3Fields" xml:space="preserve"><value>Välj minst ett filfält eller två ID3-fält.</value></data>
+  <data name="FindDuplicatesText" xml:space="preserve"><value>Sök dubletter</value></data>
+  <data name="SearchInLibrary" xml:space="preserve"><value>Sök i bibliotek</value></data>
+  <data name="Back" xml:space="preserve"><value>Tillbaka</value></data>
+  <data name="Next" xml:space="preserve"><value>Nästa</value></data>
+  <data name="Text2ReviewSearch" xml:space="preserve"><value>2. Granska sökningen</value></data>
+  <data name="MatchesAreSavedInAVirtualFolder" xml:space="preserve"><value>Träffarna sparas i en virtuell mapp.</value></data>
+  <data name="Find" xml:space="preserve"><value>Sök</value></data>
+  <data name="FilesMatchingAllSelectedFieldsAreGrouped" xml:space="preserve"><value>Filer där alla valda fält matchar hamnar i samma dublettgrupp.</value></data>
+  <data name="SelectSourceGenresAndATargetGenreToPrevi" xml:space="preserve"><value>Välj källgenrer och målgenre för att förhandsgranska låtarna.</value></data>
+  <data name="FilterSourceGenres" xml:space="preserve"><value>Filtrera källgenrer…</value></data>
+  <data name="ShowQuotes" xml:space="preserve"><value>Visa med citat</value></data>
+  <data name="LoadingGenres" xml:space="preserve"><value>Läser genrer…</value></data>
+  <data name="Apply" xml:space="preserve"><value>Verkställ</value></data>
+  <data name="GenreCleanupText" xml:space="preserve"><value>Genre Cleanup</value></data>
+  <data name="FilterSourceGenresText" xml:space="preserve"><value>Filtrera källgenrer</value></data>
+  <data name="SourceGenres" xml:space="preserve"><value>Källgenrer</value></data>
+  <data name="TargetGenre" xml:space="preserve"><value>Målgenre</value></data>
+  <data name="TracksInPreview" xml:space="preserve"><value>Låtar i förhandsvisningen</value></data>
+  <data name="PreviousGenre" xml:space="preserve"><value>Genre före</value></data>
+  <data name="NewGenre" xml:space="preserve"><value>Genre efter</value></data>
+  <data name="SourceGenresTracks" xml:space="preserve"><value>Källgenrer · antal låtar</value></data>
+  <data name="Source" xml:space="preserve"><value>Källa</value></data>
+  <data name="NNTheGenreListHasBeenUpdated" xml:space="preserve"><value>&#10;&#10;Genrelistan har uppdaterats.</value></data>
+  <data name="GenreCleanupUpdatedList" xml:space="preserve"><value>Genre Cleanup – uppdaterad genrelista</value></data>
+  <data name="TheSelectedTracksAlreadyHaveTheTargetGen" xml:space="preserve"><value>De valda låtarna har redan målgenren.</value></data>
+  <data name="PreviewToSeeWhichFilesWillChange" xml:space="preserve"><value>Förhandsgranska för att se vilka filer som ändras.</value></data>
+  <data name="SearchTermOrRegularExpression" xml:space="preserve"><value>Söktext eller reguljärt uttryck</value></data>
+  <data name="FindAndMarkDuplicates" xml:space="preserve"><value>Sök och markera dubletter</value></data>
+  <data name="AddMarks" xml:space="preserve"><value>Lägg till markering</value></data>
+  <data name="RemoveMarks" xml:space="preserve"><value>Ta bort markering</value></data>
+  <data name="SearchText" xml:space="preserve"><value>Söktext</value></data>
+  <data name="ComparingFilesInEachGroup" xml:space="preserve"><value>Jämför filer i varje grupp…</value></data>
+  <data name="ExpressionTimedOutNarrowTheSearch" xml:space="preserve"><value>Uttrycket tog för lång tid. Begränsa sökningen.</value></data>
+  <data name="MarkChanges" xml:space="preserve"><value>{0} markeringar ändras.</value></data>
+  <data name="RecycleCount" xml:space="preserve"><value>Till papperskorgen ({0})…</value></data>
+  <data name="MarkedSummary" xml:space="preserve"><value>{0} grupper · {1} markerade</value></data>
+  <data name="RecycleMarked" xml:space="preserve"><value>Flytta {0} markerade till papperskorgen…</value></data>
+  <data name="FullGroup" xml:space="preserve"><value>Alla filer i grupp {0} är markerade.</value></data>
+  <data name="FullGroups" xml:space="preserve"><value>Alla filer i grupperna {0} är markerade.</value></data>
+  <data name="MarkedInGroups" xml:space="preserve"><value>{0} markerade filer i {1} grupper</value></data>
+  <data name="ConfirmRecycle" xml:space="preserve"><value>Flytta till papperskorgen?&#10;&#10;{0}</value></data>
+  <data name="GenreTracks" xml:space="preserve"><value>{0:N0} låtar i förhandsvisningen.</value></data>
+  <data name="GenreTrack" xml:space="preserve"><value>1 låt i förhandsvisningen.</value></data>
+  <data name="MoreFiles" xml:space="preserve"><value>&#10;… och ytterligare {0} filer.</value></data>
+  <data name="GenreResult" xml:space="preserve"><value>Ändrade {0:N0} av {1:N0} låtar. Fel: {2:N0}.</value></data>
+  <data name="Export" xml:space="preserve"><value>Exportera</value></data>
+  <data name="M3UPlaylist" xml:space="preserve"><value>M3U-spellista…</value></data>
+  <data name="CSVWithTags" xml:space="preserve"><value>CSV med taggar…</value></data>
+  <data name="CopyToFolder" xml:space="preserve"><value>Kopiera till mapp…</value></data>
+  <data name="CopyToFolderText" xml:space="preserve"><value>Kopiera till mapp</value></data>
+  <data name="Exporting" xml:space="preserve"><value>Exporterar </value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>Exporten misslyckades. </value></data>
+  <data name="M3UExport" xml:space="preserve"><value>M3U-export</value></data>
+  <data name="CSVExport" xml:space="preserve"><value>CSV-export</value></data>
+  <data name="ExportText" xml:space="preserve"><value>Export</value></data>
+  <data name="NNOpenThePlaylistInQuickPlay" xml:space="preserve"><value>&#10;&#10;Vill du öppna spellistan i QuickPlay?</value></data>
+  <data name="M3UExportComplete" xml:space="preserve"><value>M3U-export klar</value></data>
+  <data name="RenameFiles" xml:space="preserve"><value>Döp om filer</value></data>
+  <data name="PreviewNewNames" xml:space="preserve"><value>Förhandsvisning av nya namn</value></data>
+  <data name="FileNameAndSubfolders" xml:space="preserve"><value>Filnamn och undermappar</value></data>
+  <data name="DestinationFolder" xml:space="preserve"><value>Målmapp</value></data>
+  <data name="NewPath" xml:space="preserve"><value>Ny sökväg</value></data>
+  <data name="ChooseDestinationFolder" xml:space="preserve"><value>Välj målmapp</value></data>
+  <data name="ChooseADestinationFolder" xml:space="preserve"><value>Välj en målmapp.</value></data>
+  <data name="EnterTheFullDestinationPath" xml:space="preserve"><value>Ange en fullständig sökväg till målmappen.</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>Mappen finns inte.</value></data>
+  <data name="RenameFilesFromTagsText" xml:space="preserve"><value>Döp om filer från taggar</value></data>
+  <data name="ReadTagsFromFileNamesText" xml:space="preserve"><value>Läs taggar från filnamn</value></data>
+  <data name="FileNameTemplate" xml:space="preserve"><value>Filnamnets mall</value></data>
+  <data name="PreviewTags" xml:space="preserve"><value>Förhandsvisning av taggar</value></data>
+  <data name="NewName" xml:space="preserve"><value>Nytt namn</value></data>
+  <data name="WriteTags" xml:space="preserve"><value>Skriv taggar</value></data>
+  <data name="AddField" xml:space="preserve"><value>Lägg till fält</value></data>
+  <data name="FieldText" xml:space="preserve"><value>Fält </value></data>
+  <data name="DragTheFieldOrPressCtrlLeftOrCtrlRightTo" xml:space="preserve"><value>Dra fältet eller tryck Ctrl+Vänster eller Ctrl+Höger för att flytta det</value></data>
+  <data name="LeadingText" xml:space="preserve"><value>Text i början</value></data>
+  <data name="TextAfter" xml:space="preserve"><value>Text efter </value></data>
+  <data name="RenameFolderText" xml:space="preserve"><value>Döp om mapp</value></data>
+  <data name="RenameFile" xml:space="preserve"><value>Döp om fil</value></data>
+  <data name="NewNameText" xml:space="preserve"><value>Nytt namn: </value></data>
+  <data name="EditCell" xml:space="preserve"><value>Redigera cell</value></data>
+  <data name="PressCtrlZToUndo" xml:space="preserve"><value>. Ctrl+Z ångrar.</value></data>
+  <data name="Note" xml:space="preserve"><value>Anmärkning</value></data>
+  <data name="Playlist" xml:space="preserve"><value>Spellista</value></data>
+  <data name="NoText" xml:space="preserve"><value>Nr</value></data>
+  <data name="Ignore" xml:space="preserve"><value>Ignorera</value></data>
+  <data name="TheTemplateIsEmpty" xml:space="preserve"><value>Mallen är tom.</value></data>
+  <data name="AddAtLeastOneTagField" xml:space="preserve"><value>Lägg till minst ett taggfält.</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>Oförändrad.</value></data>
+  <data name="WAVFilesHaveNoWritableTags" xml:space="preserve"><value>WAV-filer har inga taggar att skriva.</value></data>
+  <data name="ReadErrorTheFileIsMissingFromTheIndex" xml:space="preserve"><value>Filen har ett läsfel och saknas i indexet.</value></data>
+  <data name="TheFileIsReadOnly" xml:space="preserve"><value>Filen är skrivskyddad.</value></data>
+  <data name="FileNameDoesNotMatchTheTemplate" xml:space="preserve"><value>Filnamnet följer inte mallen.</value></data>
+  <data name="TheTemplateMatchesTheFileNameInSeveralWa" xml:space="preserve"><value>Tvetydig: filnamnet kan delas på flera sätt enligt mallen.</value></data>
+  <data name="FoldersAndAreNotAllowedInTemplates" xml:space="preserve"><value>Mappdelarna . och .. är inte tillåtna i mallen.</value></data>
+  <data name="CopyTemplateHelp" xml:space="preserve"><value>Skriv fri text mellan fälten. Ett \ i mallen skapar en undermapp under målmappen. Filändelsen behålls.</value></data>
+  <data name="RenameTemplateHelp" xml:space="preserve"><value>Skriv fri text mellan fälten. Ett \ i mallen skapar en undermapp under filens mapp. Filändelsen behålls.</value></data>
+  <data name="ImportTemplateHelp" xml:space="preserve"><value>Skriv den fria text som skiljer fälten åt i namnet. Ett \ i mallen matchar mappen ovanför. Ignorera hoppar över en del av namnet. Bara fälten i mallen skrivs.</value></data>
+  <data name="CellSaved" xml:space="preserve"><value>Sparade {0}. Ctrl+Z ångrar.</value></data>
+  <data name="ExportSummary" xml:space="preserve"><value>Exporterade {0} till {1}.</value></data>
+  <data name="SkippedCount" xml:space="preserve"><value>&#10;{0:N0} överhoppade.</value></data>
+  <data name="CopyConflicts" xml:space="preserve"><value>&#10;Kopierade med nytt namn vid namnkrock: {0:N0}.&#10;{1}</value></data>
+  <data name="LogPrompt" xml:space="preserve"><value>&#10;&#10;Detaljer finns i loggen:&#10;{0}&#10;&#10;Vill du öppna loggen i Anteckningar?</value></data>
+  <data name="RenameProgress" xml:space="preserve"><value>Döper om {0:N0} av {1:N0}…</value></data>
+  <data name="TagProgress" xml:space="preserve"><value>Skriver taggar {0:N0} av {1:N0}…</value></data>
+  <data name="RenamedCount" xml:space="preserve"><value>Döpte om {0}</value></data>
+  <data name="ImportedCount" xml:space="preserve"><value>Skrev taggar från filnamn i {0}</value></data>
+  <data name="All" xml:space="preserve"><value>Alla</value></data>
+  <data name="HalfDoubleTime" xml:space="preserve"><value>Halv/dubbel tid</value></data>
+  <data name="NoBPM" xml:space="preserve"><value>Utan BPM</value></data>
+  <data name="IncludeTracksWithoutBPM" xml:space="preserve"><value>Ta med låtar utan BPM</value></data>
+  <data name="ResetToFirstTrack" xml:space="preserve"><value>Återställ startlåten</value></data>
+  <data name="PlaylistName" xml:space="preserve"><value>Spellistans namn</value></data>
+  <data name="SavePlaylist" xml:space="preserve"><value>Spara spellista</value></data>
+  <data name="TheTrackIsNoLongerIndexed" xml:space="preserve"><value>Låten finns inte längre i indexet.</value></data>
+  <data name="EditPlaylistText" xml:space="preserve"><value>Redigera spellista · </value></data>
+  <data name="BPMTolerance" xml:space="preserve"><value>BPM-tolerans</value></data>
+  <data name="SearchResults" xml:space="preserve"><value>Sökresultat</value></data>
+  <data name="ChooseLibrary" xml:space="preserve"><value>Välj bibliotek</value></data>
+  <data name="LoadingLibrary" xml:space="preserve"><value>Läser biblioteket…</value></data>
+  <data name="Remove" xml:space="preserve"><value>Ta bort </value></data>
+  <data name="EnergyText" xml:space="preserve"><value>Energi · </value></data>
+  <data name="NoEnergy" xml:space="preserve"><value> + utan energi</value></data>
+  <data name="NoKey" xml:space="preserve"><value> + utan key</value></data>
+  <data name="FindingTracks" xml:space="preserve"><value>Söker låtar…</value></data>
+  <data name="KeyEnableIncludeTracksWithoutAKeyUnderMi" xml:space="preserve"><value>key – slå på Ta med låtar utan key under Mix-stil</value></data>
+  <data name="BPMEnableNoBPM" xml:space="preserve"><value>BPM – slå på Utan BPM</value></data>
+  <data name="ChooseAStartingTrack" xml:space="preserve"><value>Välj en startlåt.</value></data>
+  <data name="TheReferenceTrackIsMissing" xml:space="preserve"><value>Baslåten saknar </value></data>
+  <data name="KeyText" xml:space="preserve"><value>key</value></data>
+  <data name="EnergyTextText" xml:space="preserve"><value>energi</value></data>
+  <data name="NoMatchesIncreaseBPMToleranceOrSelectMor" xml:space="preserve"><value>Inga träffar. Prova högre BPM-tolerans eller fler mix-stilar.</value></data>
+  <data name="And" xml:space="preserve"><value> och </value></data>
+  <data name="EnterAPlaylistName" xml:space="preserve"><value>Ange spellistans namn.</value></data>
+  <data name="PlaylistSavedInLibrary" xml:space="preserve"><value>Spellistan sparades i Bibliotek.</value></data>
+  <data name="NameAlreadyInUseChooseAnother" xml:space="preserve"><value>Namnet används redan. Välj ett annat namn.</value></data>
+  <data name="IncludeTracksWithoutAKey" xml:space="preserve"><value>Ta med låtar utan key</value></data>
+  <data name="Basic" xml:space="preserve"><value>Basic</value></data>
+  <data name="Advanced" xml:space="preserve"><value>Avancerat</value></data>
+  <data name="ConsecutiveTracksInTheSameKeyFormAPowerB" xml:space="preserve"><value>. Flera låtar i samma key i rad ger ett Power Block.</value></data>
+  <data name="IncludeTracksWithoutEnergy" xml:space="preserve"><value>Ta med låtar utan energi</value></data>
+  <data name="FollowReferenceTrack" xml:space="preserve"><value>Följ baslåten</value></data>
+  <data name="Move" xml:space="preserve"><value>Flytta</value></data>
+  <data name="RemoveText" xml:space="preserve"><value>Ta bort</value></data>
+  <data name="RemoveFromPlaylist" xml:space="preserve"><value>Ta bort ur spellistan</value></data>
+  <data name="DragToMove" xml:space="preserve"><value>Dra för att flytta</value></data>
+  <data name="Playing" xml:space="preserve"><value>Spelar</value></data>
+  <data name="Paused" xml:space="preserve"><value>Pausad</value></data>
+  <data name="PlaySpace" xml:space="preserve"><value>Spela (Mellanslag)</value></data>
+  <data name="StopAndUnloadTrack" xml:space="preserve"><value>Stoppa och ta bort låten</value></data>
+  <data name="NoTrackSelected" xml:space="preserve"><value>Ingen låt vald</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pausa</value></data>
+  <data name="Play" xml:space="preserve"><value>Spela</value></data>
+  <data name="Waveform" xml:space="preserve"><value>Vågform</value></data>
+  <data name="ClickToSeekAndSkip15SecondsRightClickFor" xml:space="preserve"><value>Klicka för att söka. ← och → spolar 15 s. Högerklicka för ljudenhet.</value></data>
+  <data name="WindowsDefaultAudioDevice" xml:space="preserve"><value>Windows standardljudenhet</value></data>
+  <data name="PerfectMatch" xml:space="preserve"><value>Perfekt match</value></data>
+  <data name="RelativeMajorMinor" xml:space="preserve"><value>Relativ dur/moll</value></data>
+  <data name="OneStepDown" xml:space="preserve"><value>Ett steg ned</value></data>
+  <data name="OneStepUp" xml:space="preserve"><value>Ett steg upp</value></data>
+  <data name="AndSwitchLetter" xml:space="preserve"><value> och byt bokstav</value></data>
+  <data name="WithTheSameLetter" xml:space="preserve"><value> med samma bokstav</value></data>
+  <data name="AddMatches" xml:space="preserve"><value>Lägg till alla träffar ({0})</value></data>
+  <data name="SingleTrackTotal" xml:space="preserve"><value>Spellista · 1 låt · {0:g}</value></data>
+  <data name="PlaylistTotal" xml:space="preserve"><value>Spellista · {0} låtar · {1:g}</value></data>
+  <data name="MixCount" xml:space="preserve"><value>Mix-stil · {0}{1} ▾</value></data>
+  <data name="SingleMatch" xml:space="preserve"><value>1 träff</value></data>
+  <data name="MatchCount" xml:space="preserve"><value>{0} träffar</value></data>
+  <data name="NotCompared" xml:space="preserve"><value>   ·   Baslåten saknar {0}, jämförs inte</value></data>
+  <data name="ExcludedTracks" xml:space="preserve"><value>{0}   ·   {1} uteslutna utan {2}</value></data>
+  <data name="ExcludedTrack" xml:space="preserve"><value>{0}   ·   1 utesluten utan {1}</value></data>
+  <data name="FollowMargin" xml:space="preserve"><value>Följ baslåten ±{0}</value></data>
+  <data name="Folder" xml:space="preserve"><value>Mapp</value></data>
+  <data name="InvalidSavedWindowPosition" xml:space="preserve"><value>Den sparade fönsterplaceringen är ogiltig.</value></data>
+  <data name="CouldNotReadTheScreenWorkArea" xml:space="preserve"><value>Skärmens arbetsyta kunde inte läsas.</value></data>
+  <data name="UnknownPanelInSavedWindowLayout" xml:space="preserve"><value>Den sparade fönsterlayouten innehåller en okänd panel.</value></data>
+  <data name="MusicLibraryIsMissingFromTheSavedLayout" xml:space="preserve"><value>Musikbiblioteket saknas i den sparade layouten.</value></data>
+  <data name="LibraryPanel" xml:space="preserve"><value>Bibliotekspanelen</value></data>
+  <data name="PlayerPanel" xml:space="preserve"><value>Spelarpanelen</value></data>
+  <data name="MissingPanel" xml:space="preserve"><value>{0} saknas i den sparade layouten.</value></data>
+  <data name="HistoryTags" xml:space="preserve"><value>Ändrade taggar</value></data>
+  <data name="HistoryMove" xml:space="preserve"><value>Flyttade filer</value></data>
+  <data name="HistoryRename" xml:space="preserve"><value>Döpte om filer</value></data>
+  <data name="HistoryFolder" xml:space="preserve"><value>Döpte om mapp</value></data>
+  <data name="HistoryCopies" xml:space="preserve"><value>Kopierade filer</value></data>
+  <data name="HistoryRecycle" xml:space="preserve"><value>Flyttade till papperskorgen</value></data>
+  <data name="HistoryGenres" xml:space="preserve"><value>Ändrade genrer</value></data>
+  <data name="UndoFailures" xml:space="preserve"><value>{0}. {1:N0} filer kunde inte ångras.</value></data>
+  <data name="RedoFailures" xml:space="preserve"><value>{0}. {1:N0} filer kunde inte göras om.</value></data>
+  <data name="ChangeFailures" xml:space="preserve"><value>{0:N0} filer kunde inte ändras.&#10;&#10;{1}&#10;{2}</value></data>
+  <data name="ChangeFailure" xml:space="preserve"><value>1 fil kunde inte ändras.&#10;&#10;{0}&#10;{1}</value></data>
+  <data name="MissingTemplateField" xml:space="preserve"><value>{0} saknas och utelämnades.</value></data>
+  <data name="MissingImportField" xml:space="preserve"><value>{0} saknas och lämnas orörd.</value></data>
+  <data name="RepeatedField" xml:space="preserve"><value>{0} finns två gånger i mallen.</value></data>
+  <data name="SeparateFields" xml:space="preserve"><value>Skriv text mellan {0} och {1}, så att filnamnet kan delas.</value></data>
+  <data name="EmptyPart" xml:space="preserve"><value>Mallen har en tom del. Ta bort extra \ i början, i slutet eller i följd.</value></data>
+  <data name="OriginalName" xml:space="preserve"><value>Mallen gav inget namn, så originalnamnet användes.</value></data>
+  <data name="WindowsName" xml:space="preserve"><value>Reserverat Windows-namn fick _ framför.</value></data>
+  <data name="EnterAPositiveInteger" xml:space="preserve"><value>Ange ett positivt heltal.</value></data>
+  <data name="TheTemplateProducedNoNameAndTheOriginalN" xml:space="preserve"><value>Mallen gav inget namn och originalnamnet är inte heller giltigt.</value></data>
+  <data name="TheAudioDeviceIsInUse" xml:space="preserve"><value>Ljudenheten används redan.</value></data>
+  <data name="NoTrackIsLoaded" xml:space="preserve"><value>Ingen låt är inläst.</value></data>
+  <data name="DirectoryPath" xml:space="preserve"><value>Mappsökväg</value></data>
+  <data name="HideLibrary" xml:space="preserve"><value>Dölj bibliotek</value></data>
+  <data name="HiddenLibraries" xml:space="preserve"><value>Dolda bibliotek</value></data>
+  <data name="IssueNameRequired" xml:space="preserve"><value>Ange ett namn.</value></data>
+  <data name="IssueCannotCreate" xml:space="preserve"><value>Kan inte skapa ID3-taggen.</value></data>
+  <data name="IssueMissingTrack" xml:space="preserve"><value>Filen finns inte i indexet: {0}</value></data>
+  <data name="IssuePositive" xml:space="preserve"><value>Ange ett positivt heltal eller töm fältet.</value></data>
+  <data name="IssueInvalidValue" xml:space="preserve"><value>Ogiltigt värde för {0}.</value></data>
+  <data name="IssueChildren" xml:space="preserve"><value>Mappen innehåller undermappar.</value></data>
+  <data name="IssueLinks" xml:space="preserve"><value>Mappen innehåller fillänkar.</value></data>
+  <data name="IssueTagField" xml:space="preserve"><value>Välj ett ID3-fält på en indexerad MP3- eller AIF-fil.</value></data>
+  <data name="IssueReadError" xml:space="preserve"><value>Filen saknas i indexet eller har ett läsfel.</value></data>
+  <data name="IssueIndexChanged" xml:space="preserve"><value>Filen eller indexet har ändrats. Läs om listan.</value></data>
+  <data name="IssueUnknownTag" xml:space="preserve"><value>Okänt taggfält.</value></data>
+  <data name="IssueEnergy" xml:space="preserve"><value>Energi ska vara ett heltal mellan 1 och 10, eller tomt.</value></data>
+  <data name="IssueTagChanged" xml:space="preserve"><value>Taggen har ändrats. Läs om listan.</value></data>
+  <data name="IssuePreviewChanged" xml:space="preserve"><value>Taggen har ändrats sedan förhandsvisningen.</value></data>
+  <data name="IssueCycle" xml:space="preserve"><value>Välj en mapp utanför det flyttade underträdet.</value></data>
+  <data name="IssueFolderGone" xml:space="preserve"><value>Biblioteket eller mappen finns inte längre.</value></data>
+  <data name="IssueMissingLink" xml:space="preserve"><value>Filen saknar en direkt länk i mappen. Välj mappen där länken ligger: {0}</value></data>
+  <data name="IssueInvalidMode" xml:space="preserve"><value>Ogiltig jämförelse för {0}.</value></data>
+  <data name="IssuePlaceholder" xml:space="preserve"><value>Platshållaren saknar avslutande %.</value></data>
+  <data name="IssueUnknownField" xml:space="preserve"><value>Okänt fält: %{0}%.</value></data>
+  <data name="IssueIgnore" xml:space="preserve"><value>Ignorera kan bara användas i Läs taggar från filnamn.</value></data>
+  <data name="IssueNonTag" xml:space="preserve"><value>{0} är inte en tagg och kan inte läsas från filnamnet.</value></data>
+  <data name="IssueReservedFolder" xml:space="preserve"><value>Reserverat Windows-namn på mappen fick _ framför.</value></data>
+  <data name="IssueShortFolder" xml:space="preserve"><value>Mappnamnet kortades till {0} tecken.</value></data>
+  <data name="IssueShortFile" xml:space="preserve"><value>Namnet kortades till {0} tecken.</value></data>
+  <data name="IssueSuffix" xml:space="preserve"><value>Namnet fanns redan och fick tillägget ({0}).</value></data>
+  <data name="IssueNoFolder" xml:space="preserve"><value>Undermappen får inget giltigt namn.</value></data>
+  <data name="IssueMissingFolderFields" xml:space="preserve"><value>{0} saknas för undermappen.</value></data>
+  <data name="IssueInvalidFolder" xml:space="preserve"><value>Undermappen blir "{0}", som inte är ett giltigt mappnamn.</value></data>
+  <data name="IssueBlockingFile" xml:space="preserve"><value>Filen {0} blockerar undermappen.</value></data>
+  <data name="IssueLinkedFolder" xml:space="preserve"><value>Undermappen {0} är en länk och används inte som mål.</value></data>
+  <data name="IssueOutside" xml:space="preserve"><value>Målet hamnar utanför den valda målmappen.</value></data>
+  <data name="IssueHistory" xml:space="preserve"><value>Mappen har redan en ångerhistorik: {0}</value></data>
+  <data name="IssueHashMissing" xml:space="preserve"><value>Kopian saknar kontrollsumma i äldre historik. Kopiera filen på nytt.</value></data>
+  <data name="IssueHashMismatch" xml:space="preserve"><value>Kopians innehåll stämmer inte. Filen lämnas kvar.</value></data>
+  <data name="IssueSourceChanged" xml:space="preserve"><value>Källfilens innehåll har ändrats sedan kopieringen.</value></data>
+  <data name="IssueNotEmpty" xml:space="preserve"><value>Mappen är inte tom.</value></data>
+  <data name="IssueUnknownChange" xml:space="preserve"><value>Okänd ändring: {0}</value></data>
+  <data name="IssueAlreadyThere" xml:space="preserve"><value>Filen ligger redan i målmappen</value></data>
+  <data name="IssuePlaylist" xml:space="preserve"><value>En spellista behöver minst en låt och varje låt får förekomma en gång.</value></data>
+  <data name="IssuePlaylistRemoved" xml:space="preserve"><value>Spellistan har tagits bort.</value></data>
+  <data name="IssuePlaylistChanged" xml:space="preserve"><value>Spellistan har ändrats i biblioteket. Öppna den på nytt för att fortsätta.</value></data>
+  <data name="IssueMissingSong" xml:space="preserve"><value>Filen finns inte längre i biblioteket: {0}</value></data>
+  <data name="IssueCell" xml:space="preserve"><value>Cellen kan inte redigeras.</value></data>
+  <data name="IssueRepair" xml:space="preserve"><value>Markera minst en ersättningsfil.</value></data>
+  <data name="IssueRepairFields" xml:space="preserve"><value>Välj giltiga matchningsfält.</value></data>
+  <data name="IssueRepairChanged" xml:space="preserve"><value>Länken har ändrats. Öppna förhandsgranskningen igen.</value></data>
+  <data name="IssueReplacement" xml:space="preserve"><value>Ersättningsfilen saknas eller har ändrats: {0}</value></data>
+  <data name="IssueDrive" xml:space="preserve"><value>En enhet kan inte döpas om.</value></data>
+  <data name="IssueExtension" xml:space="preserve"><value>Behåll filens ursprungliga filändelse.</value></data>
+  <data name="IssueRename" xml:space="preserve"><value>Namnbytet lyckades på disken men indexet kunde inte sparas. Ny sökväg: {0}</value></data>
+  <data name="IssueDeleteSource" xml:space="preserve"><value>Källfilen kunde inte tas bort.</value></data>
+  <data name="IssueStillThere" xml:space="preserve"><value>Filen ligger fortfarande kvar på sin plats.</value></data>
+  <data name="IssueFileChanged" xml:space="preserve"><value>Filen har ändrats sedan dess.</value></data>
+  <data name="IssueFileRead" xml:space="preserve"><value>Filen har ändrats sedan den lästes. Läs om listan.</value></data>
+  <data name="IssueFileRescan" xml:space="preserve"><value>Filen har ändrats. Skanna biblioteket och granska gruppen igen.</value></data>
+  <data name="IssueNameChanged" xml:space="preserve"><value>Filnamnet har ändrats.</value></data>
+  <data name="IssueFullPath" xml:space="preserve"><value>Ange den fullständiga sökvägen till en befintlig mapp.</value></data>
+  <data name="IssueFolderMissing" xml:space="preserve"><value>Mappen finns inte: {0}</value></data>
+  <data name="IssueFolderRemoved" xml:space="preserve"><value>Mappen finns inte längre: {0}</value></data>
+  <data name="IssueFileNotInBin" xml:space="preserve"><value>Filen finns inte i papperskorgen.</value></data>
+  <data name="IssueOccupied" xml:space="preserve"><value>Det finns redan en fil på den ursprungliga platsen.</value></data>
+  <data name="IssueWindowsName" xml:space="preserve"><value>Ange ett giltigt Windows-namn.</value></data>
+  <data name="IssueChooseExtension" xml:space="preserve"><value>Välj en fil med ändelsen {0}.</value></data>
+  <data name="IssueChooseFields" xml:space="preserve"><value>Välj minst två ID3-fält eller minst ett filfält.</value></data>
+  <data name="IssueGenre" xml:space="preserve"><value>Välj en enda målgenre.</value></data>
+  <data name="IssueGenreMismatch" xml:space="preserve"><value>Filens genre motsvarar inte förhandsvisningen.</value></data>
+  <data name="IssueGenreChanged" xml:space="preserve"><value>Genren har ändrats: {0}</value></data>
+  <data name="IssueFileGone" xml:space="preserve"><value>Filen finns inte längre i indexet: {0}</value></data>
+  <data name="IssueMissingFile" xml:space="preserve"><value>Filen finns inte: {0}</value></data>
+  <data name="IssueRead" xml:space="preserve"><value>Kunde inte läsa filen: {0}</value></data>
+  <data name="IssueCheck" xml:space="preserve"><value>Kunde inte kontrollera filen: {0}</value></data>
+  <data name="IssueOffline" xml:space="preserve"><value>Biblioteket kan inte nås: {0}</value></data>
+  <data name="IssueEmptySettings" xml:space="preserve"><value>Inställningsfilen är tom.</value></data>
+  <data name="IssueIllegalCharacters" xml:space="preserve"><value>Mallens text innehåller tecken som inte är tillåtna i filnamn, till exempel : / * ? " &lt; &gt; |.</value></data>
+  <data name="DockWindow" xml:space="preserve"><value>Fönster</value></data>
+  <data name="NumberDefault" xml:space="preserve"><value>Automatisk</value></data>
+  <data name="NumberAny" xml:space="preserve"><value>Valfritt antal siffror</value></data>
+  <data name="NumberCustom" xml:space="preserve"><value>Eget mönster</value></data>
+  <data name="NumberRemove" xml:space="preserve"><value>Ta bort fält</value></data>
+  <data name="NumberBad" xml:space="preserve"><value>Ogiltigt nummermönster eller bredd.</value></data>
+  <data name="RegexMode" xml:space="preserve"><value>Reguljärt uttryck</value></data>
+  <data name="FromSimple" xml:space="preserve"><value>Konvertera mall</value></data>
+  <data name="RegexGuide" xml:space="preserve"><value>Markera en del av namnet och välj ett fält. Övrig text måste matcha exakt.</value></data>
+  <data name="RegexMap" xml:space="preserve"><value>Välj olika taggar för grupperna eller ignorera dem.</value></data>
+  <data name="RegexInvalid" xml:space="preserve"><value>Ogiltigt reguljärt uttryck.</value></data>
+  <data name="RegexTimeout" xml:space="preserve"><value>Tidsgränsen för regex överskreds. Förenkla uttrycket.</value></data>
+  <data name="RegexTools" xml:space="preserve"><value>Infoga mönster</value></data>
+  <data name="RegexOptions" xml:space="preserve"><value>Fast text|Valfri text|Siffror|Exakt antal siffror|Mellanslag|Valfritt avsnitt|Ignorera|Start|Slut</value></data>
+  <data name="TemplateList" xml:space="preserve"><value>Mina mallar</value></data>
+  <data name="TemplateNew" xml:space="preserve"><value>Spara som…</value></data>
+  <data name="TemplateRename" xml:space="preserve"><value>Döp om mall…</value></data>
+  <data name="PlanFilter" xml:space="preserve"><value>Alla filer|Ändrade|Oförändrade|Ingen träff|Fel och tvetydiga träffar</value></data>
+  <data name="TemplateExists" xml:space="preserve"><value>Namnet används redan.</value></data>
+  <data name="ReplaceUnderscores" xml:space="preserve"><value>Ersätt understreck med mellanslag</value></data>
+  <data name="ReplaceUnderscoresHelp" xml:space="preserve"><value>Gäller de inlästa värdena efter matchning. Befintliga &amp;-tecken, apostrofer och parenteser behålls när texten i övrigt stämmer.</value></data>
+  <data name="ImportUpdate" xml:space="preserve"><value>Uppdateras</value></data>
+  <data name="ImportSame" xml:space="preserve"><value>Taggarna stämmer</value></data>
+  <data name="ImportSkipName" xml:space="preserve"><value>Hoppas över – ingen träff</value></data>
+  <data name="ImportNoWrites" xml:space="preserve"><value>Inga taggar ändrades.</value></data>
+  <data name="ImportEmpty" xml:space="preserve"><value>Hoppas över – inga värden</value></data>
+  <data name="BatchEdit" xml:space="preserve"><value>Redigera…</value></data>
+  <data name="BatchTitle" xml:space="preserve"><value>Redigera taggar</value></data>
+  <data name="BatchLoading" xml:space="preserve"><value>Läser taggar · {0} / {1}</value></data>
+  <data name="BatchSearch" xml:space="preserve"><value>Sök tagg…</value></data>
+  <data name="BatchTag" xml:space="preserve"><value>Tagg</value></data>
+  <data name="BatchAction" xml:space="preserve"><value>Åtgärd</value></data>
+  <data name="BatchMixed" xml:space="preserve"><value>&lt;olika värden&gt;</value></data>
+  <data name="BatchTracks" xml:space="preserve"><value>Totalt antal spår</value></data>
+  <data name="BatchDiscs" xml:space="preserve"><value>Totalt antal diskar</value></data>
+  <data name="BatchActions" xml:space="preserve"><value>Ersätt|Lägg till före|Lägg till efter|Rensa tagg</value></data>
+  <data name="BatchStatus" xml:space="preserve"><value>Valda taggar {0} · Ändras {1} · Oförändrade {2} · Hoppas över {3}</value></data>
+  <data name="BatchHidden" xml:space="preserve"><value> · Dolda val {0}</value></data>
+  <data name="BatchProtected" xml:space="preserve"><value>Skrivskyddad · Sammansatt ram eller format utan skrivstöd</value></data>
+  <data name="BatchInvalid" xml:space="preserve"><value>Kontrollera värdet för {0}.</value></data>
+  <data name="BatchAdd" xml:space="preserve"><value>+ Lägg till tagg</value></data>
+  <data name="BatchNew" xml:space="preserve"><value>Ny tagg</value></data>
+  <data name="BatchName" xml:space="preserve"><value>Taggnamn</value></data>
+  <data name="BatchBlank" xml:space="preserve"><value>Ange namn och värde.</value></data>
+  <data name="BatchReset" xml:space="preserve"><value>Återställ</value></data>
+  <data name="BatchNumber" xml:space="preserve"><value>{0} · Ange ett positivt heltal.</value></data>
+  <data name="BatchEnergy" xml:space="preserve"><value>Ange energi från 1 till 10.</value></data>
+  <data name="BatchYear" xml:space="preserve"><value>Ange ett år från 1 till 9999.</value></data>
+  <data name="BatchTotal" xml:space="preserve"><value>{0} · Numret överstiger totalantalet.</value></data>
+  <data name="BatchPart" xml:space="preserve"><value>{0} · Ta bort tomma värden.</value></data>
+  <data name="BatchDone" xml:space="preserve"><value>Ändrade {0} · Oförändrade {1} · Överhoppade {2}.</value></data>
+  <data name="BatchVerify" xml:space="preserve"><value>Taggarna kunde inte verifieras.</value></data>
+  <data name="BatchUnreadable" xml:space="preserve"><value>Kunde inte läsa filen.</value></data>
+  <data name="Id3GEOB" xml:space="preserve"><value>Inbäddat objekt</value></data>
+  <data name="Id3APIC" xml:space="preserve"><value>Omslagsbild</value></data>
+  <data name="Id3TIT1" xml:space="preserve"><value>Gruppering</value></data>
+  <data name="Id3TIT3" xml:space="preserve"><value>Undertitel</value></data>
+  <data name="Id3TPUB" xml:space="preserve"><value>Utgivare</value></data>
+  <data name="Id3TCOP" xml:space="preserve"><value>Upphovsrätt</value></data>
+  <data name="Id3TSRC" xml:space="preserve"><value>Inspelningskod</value></data>
+  <data name="Id3TPE4" xml:space="preserve"><value>Remixare</value></data>
+  <data name="Id3TEXT" xml:space="preserve"><value>Textförfattare</value></data>
+  <data name="Id3TPE3" xml:space="preserve"><value>Dirigent</value></data>
+  <data name="Id3TENC" xml:space="preserve"><value>Kodad av</value></data>
+  <data name="Id3TSSE" xml:space="preserve"><value>Kodningsprogram</value></data>
+  <data name="Id3TLEN" xml:space="preserve"><value>Speltid</value></data>
+  <data name="Id3TLAN" xml:space="preserve"><value>Språk</value></data>
+  <data name="Id3TMOO" xml:space="preserve"><value>Stämning</value></data>
+  <data name="Id3TMED" xml:space="preserve"><value>Medietyp</value></data>
+  <data name="Id3TFLT" xml:space="preserve"><value>Filtyp</value></data>
+  <data name="Id3TOWN" xml:space="preserve"><value>Filägare</value></data>
+  <data name="Id3TOAL" xml:space="preserve"><value>Originalalbum</value></data>
+  <data name="Id3TOFN" xml:space="preserve"><value>Ursprungligt filnamn</value></data>
+  <data name="Id3TOLY" xml:space="preserve"><value>Ursprunglig textförfattare</value></data>
+  <data name="Id3TOPE" xml:space="preserve"><value>Originalartist</value></data>
+  <data name="Id3TDOR" xml:space="preserve"><value>Ursprungligt utgivningsdatum</value></data>
+  <data name="Id3TORY" xml:space="preserve"><value>Ursprungligt utgivningsår</value></data>
+  <data name="Id3TDRL" xml:space="preserve"><value>Utgivningsdatum</value></data>
+  <data name="Id3TDEN" xml:space="preserve"><value>Kodningsdatum</value></data>
+  <data name="Id3TDTG" xml:space="preserve"><value>Taggningsdatum</value></data>
+  <data name="Id3TDLY" xml:space="preserve"><value>Fördröjning i spellista</value></data>
+  <data name="Id3TDAT" xml:space="preserve"><value>Inspelningsdatum</value></data>
+  <data name="Id3TIME" xml:space="preserve"><value>Inspelningstid</value></data>
+  <data name="Id3TRDA" xml:space="preserve"><value>Inspelningsdatum</value></data>
+  <data name="Id3TSIZ" xml:space="preserve"><value>Filstorlek</value></data>
+  <data name="Id3TMCL" xml:space="preserve"><value>Musiker</value></data>
+  <data name="Id3TIPL" xml:space="preserve"><value>Medverkande</value></data>
+  <data name="Id3IPLS" xml:space="preserve"><value>Medverkande</value></data>
+  <data name="Id3TPRO" xml:space="preserve"><value>Produktionsuppgift</value></data>
+  <data name="Id3TRSN" xml:space="preserve"><value>Radiostation</value></data>
+  <data name="Id3TRSO" xml:space="preserve"><value>Radiostationens ägare</value></data>
+  <data name="Id3TSST" xml:space="preserve"><value>Diskens undertitel</value></data>
+  <data name="Id3TSOA" xml:space="preserve"><value>Sorteringsnamn för album</value></data>
+  <data name="Id3TSOP" xml:space="preserve"><value>Sorteringsnamn för artist</value></data>
+  <data name="Id3TSOT" xml:space="preserve"><value>Sorteringsnamn för titel</value></data>
+  <data name="Id3TSO2" xml:space="preserve"><value>Sorteringsnamn för albumartist</value></data>
+  <data name="Id3TSOC" xml:space="preserve"><value>Sorteringsnamn för kompositör</value></data>
+  <data name="Id3TCMP" xml:space="preserve"><value>Samlingsalbum</value></data>
+  <data name="Id3GRP1" xml:space="preserve"><value>Gruppering</value></data>
+  <data name="Id3USLT" xml:space="preserve"><value>Låttext</value></data>
+  <data name="Id3SYLT" xml:space="preserve"><value>Synkroniserad låttext</value></data>
+  <data name="Id3SYTC" xml:space="preserve"><value>Synkroniserat tempo</value></data>
+  <data name="Id3PCNT" xml:space="preserve"><value>Antal spelningar</value></data>
+  <data name="Id3POPM" xml:space="preserve"><value>Betyg och antal spelningar</value></data>
+  <data name="Id3PRIV" xml:space="preserve"><value>Privata data</value></data>
+  <data name="Id3UFID" xml:space="preserve"><value>Unikt fil-ID</value></data>
+  <data name="Id3USER" xml:space="preserve"><value>Användningsvillkor</value></data>
+  <data name="Id3MCDI" xml:space="preserve"><value>Musik-CD-ID</value></data>
+  <data name="Id3RVA2" xml:space="preserve"><value>Volymjustering</value></data>
+  <data name="Id3RVAD" xml:space="preserve"><value>Volymjustering</value></data>
+  <data name="Id3EQU2" xml:space="preserve"><value>Frekvensjustering</value></data>
+  <data name="Id3EQUA" xml:space="preserve"><value>Frekvensjustering</value></data>
+  <data name="Id3RVRB" xml:space="preserve"><value>Efterklang</value></data>
+  <data name="Id3AENC" xml:space="preserve"><value>Ljudkryptering</value></data>
+  <data name="Id3ASPI" xml:space="preserve"><value>Sökindex för ljud</value></data>
+  <data name="Id3COMR" xml:space="preserve"><value>Kommersiell information</value></data>
+  <data name="Id3ENCR" xml:space="preserve"><value>Krypteringsmetod</value></data>
+  <data name="Id3ETCO" xml:space="preserve"><value>Tidskoder för händelser</value></data>
+  <data name="Id3GRID" xml:space="preserve"><value>Grupp-ID</value></data>
+  <data name="Id3LINK" xml:space="preserve"><value>Länkad information</value></data>
+  <data name="Id3MLLT" xml:space="preserve"><value>Positionstabell för MPEG</value></data>
+  <data name="Id3OWNE" xml:space="preserve"><value>Ägarinformation</value></data>
+  <data name="Id3POSS" xml:space="preserve"><value>Uppspelningsposition</value></data>
+  <data name="Id3RBUF" xml:space="preserve"><value>Buffertstorlek</value></data>
+  <data name="Id3SEEK" xml:space="preserve"><value>Nästa taggposition</value></data>
+  <data name="Id3SIGN" xml:space="preserve"><value>Signatur</value></data>
+  <data name="Id3WCOM" xml:space="preserve"><value>Kommersiell länk</value></data>
+  <data name="Id3WCOP" xml:space="preserve"><value>Länk till upphovsrätt</value></data>
+  <data name="Id3WOAF" xml:space="preserve"><value>Ljudfilens webbplats</value></data>
+  <data name="Id3WOAR" xml:space="preserve"><value>Artistens webbplats</value></data>
+  <data name="Id3WOAS" xml:space="preserve"><value>Ljudkällans webbplats</value></data>
+  <data name="Id3WORS" xml:space="preserve"><value>Radiostationens webbplats</value></data>
+  <data name="Id3WPAY" xml:space="preserve"><value>Betalningslänk</value></data>
+  <data name="Id3WPUB" xml:space="preserve"><value>Utgivarens webbplats</value></data>
+  <data name="Id3WXXX" xml:space="preserve"><value>Egen länk</value></data>
+  <data name="Id3CHAP" xml:space="preserve"><value>Kapitel</value></data>
+  <data name="Id3CTOC" xml:space="preserve"><value>Innehållsförteckning</value></data>
+  <data name="Id3TXXX" xml:space="preserve"><value>Egen text</value></data>
+  <data name="UndoRedoMenu" xml:space="preserve"><value>Ångra och gör om</value></data>
+</root>

@@ -18,11 +18,11 @@ public static partial class Engine
         ["Kommentar"] = "comment",
         ["År"] = "year",
         ["Genre"] = "genre",
-        ["Spårnummer"] = "track",
+        ["Spårnummer"] = "track", ["Disknummer"] = "disc",
         ["Kompositör"] = "composer",
         ["BPM"] = "bpm", ["Key"] = "musical_key", ["Energi"] = "energy"
     };
-    // Extra search fields must not become editable tags, duplicate criteria or repair fields.
+    // Extra search fields must not become editable tags or repair fields.
     public static readonly IReadOnlyDictionary<string,string> SearchFields = new Dictionary<string,string>(Fields)
     {
         ["Sökväg"]="songs.path", ["Storlek"]="size", ["Längd"]="duration",
@@ -37,7 +37,7 @@ public static partial class Engine
     public static IReadOnlyList<string> Modes(string field)=>field switch {
         "Skapad" or "Ändrad"=>DateModes,
         "Storlek" or "Längd"=>NumberModes,
-        "År" or "Spårnummer" or "BPM" or "Energi"=>TagModes,
+        "År" or "Spårnummer" or "Disknummer" or "BPM" or "Energi"=>TagModes,
         _=>TextModes
     };
 
@@ -212,14 +212,19 @@ public static partial class Engine
         }
         return parts.Count==0?"0":string.Join(" AND ",parts);
     }
-    public static string Preview(IEnumerable<Rule> rules)
+    public static string Preview(IEnumerable<Rule> rules)=>Preview(rules,null);
+
+    public static string Preview(IEnumerable<Rule> rules,Func<string,string>? display)
     {
         string s = "";
         foreach (var r in rules)
         {
-            var term = $"[{r.Field}] {r.Mode.ToUpperInvariant()} '{r.Value.Replace("'", "''")}'";
-            if(r.Join=="INTE")term=$"INTE ({term})";
+            var field=display?.Invoke(r.Field)??r.Field;
+            var mode=display?.Invoke(r.Mode)??r.Mode.ToUpperInvariant();
+            var term = $"[{field}] {mode} '{r.Value.Replace("'", "''")}'";
+            if(r.Join=="INTE")term=$"{display?.Invoke("INTE")??"INTE"} ({term})";
             var join=r.Join=="ELLER"?"ELLER":"OCH";
+            join=display?.Invoke(join)??join;
             s = s == "" ? term : $"({s} {join} {term})";
         }
         return s;

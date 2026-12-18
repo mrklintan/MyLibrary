@@ -14,6 +14,7 @@ with sqlite3.connect(sys.argv[1]) as c:
     c.executemany("INSERT INTO songs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [
         ("a.mp3","Alice ft. Bob","Sommarnatt","Skiva",None,"","","","","","",r"C:\Musik\a.mp3","",r"C:\Musik","a mp3 alice bob sommarnatt skiva"),
         ("b.aif","Anna","Natt","Album","2025","","","","","","",r"C:\Musik\Sub\b.aif","",r"C:\Musik\Sub","b aif anna natt album")])
+    c.execute("ALTER TABLE songs ADD COLUMN disc TEXT DEFAULT '2'")
     for column in ("stamp","created","duration","size"):
         c.execute("ALTER TABLE songs ADD COLUMN "+column+" INTEGER")
     c.execute("UPDATE songs SET stamp=638713296000000000,created=638713296000000000,duration=210,size=1572864 WHERE name='a.mp3'")
@@ -22,7 +23,99 @@ with sqlite3.connect(sys.argv[1]) as c:
     if($LASTEXITCODE){throw 'Kunde inte skapa testbibliotek'}
     'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute("ALTER TABLE songs ADD COLUMN musical_key TEXT DEFAULT ''8A''"); c.execute("ALTER TABLE songs ADD COLUMN energy TEXT DEFAULT ''7''"); c.commit()' | python - $db
     if($LASTEXITCODE){throw 'Kunde inte skapa DJ-kolumner'}
-    @{RootNames=@{'C:\Musik'='Dans';'C:\Musik\Sub'='Remixer'}} | ConvertTo-Json | Set-Content (Join-Path $dir 'settings.json') -Encoding UTF8
+    # Redirect the module's default lookup as well as -Database to disposable data.
+    $settings=Join-Path $dir 'settings.json'
+    $appSettings=Join-Path $dir 'app-settings.json'
+    $module=Get-Module MyLibrary
+    $previousSettings=& $module { $script:AppSettings }
+    $messages=Import-PowerShellDataFile -LiteralPath (Join-Path $module.ModuleBase 'Messages.psd1')
+    foreach($entry in $messages.Values){
+        if($entry -eq $messages.Labels){continue}
+        foreach($code in 'en','es','sv'){
+            if(!$entry[$code] -or ([regex]::Matches($entry[$code],'\{0\}').Count -ne [regex]::Matches($entry.sv,'\{0\}').Count)){
+                throw "Incomplete message for $code / $($entry.sv)"
+            }
+        }
+    }
+    & $module { param($file) $script:AppSettings=$file } $appSettings
+    try {
+        foreach($json in @($null,'{bad','{}','{"UiLanguage":"xx"}','{"UiLanguage":"sv"}','{"UiLanguage":"es"}')){
+            if($null -ne $json){[IO.File]::WriteAllText($appSettings,$json)}
+            $expect=if($json -match '"sv"'){'Ange ett sökvärde'}elseif($json -match '"es"'){'Escribe un valor'}else{'Enter a search'}
+            try {New-MyLibraryRule Titel ' ';throw 'Blank rule was accepted'}
+            catch {if(!$_.Exception.Message.StartsWith($expect)){throw}}
+        }
+        try {Remove-MyLibraryVirtualFolder -Database $db -Id 99 -WhatIf; throw 'Missing folder was accepted'}
+        catch {if($_.Exception.Message -notlike '*carpeta no existe*'){throw}}
+        $baseline=$null
+        foreach($case in @(
+            @('en','does not exist','Invalid value for Modified','Title','Contains','And','Path','Parameters','Subfolders','Before'),
+            @('es','no existe','Valor no válido para Modificado','Título','Contiene','Y','Ruta','Parámetros','Subcarpetas','Antes'),
+            @('sv','finns inte','Ogiltigt värde för Ändrad','Titel','Innehåller','Och','Sökväg','Parametrar','Undermappar','Före')
+        )){
+            $code,$missing,$invalid,$title,$mode,$join,$pathLabel,$parameters,$children,$beforeLabel=$case
+            [IO.File]::WriteAllText($settings,(@{UiLanguage=$code}|ConvertTo-Json))
+            $before=[IO.File]::ReadAllText($settings)
+            # Deliberately disagree with the database to check precedence.
+            [IO.File]::WriteAllText($appSettings,'{"UiLanguage":"es"}')
+            $rootView=Get-MyLibraryRoot -Database $db | Out-String -Width 300
+            if(!$rootView.Contains($pathLabel)){throw "Wrong settings file for $code"}
+            [IO.File]::WriteAllText($appSettings,$before)
+            foreach($property in 'Field','Mode','Join'){
+                $valid=((Get-Command New-MyLibraryRule).Parameters[$property].Attributes |
+                    Where-Object {$_ -is [System.Management.Automation.ValidateSetAttribute]}).ValidValues
+                foreach($key in $valid){
+                    $arguments=@{Field='Titel';Value='OCH'}
+                    $arguments[$property]=$key
+                    $view=New-MyLibraryRule @arguments | Out-String -Width 300
+                    $caption=$messages.Labels[$key][$code]
+                    if(!$caption -or !$view.Contains($caption)){throw "Missing $code label for $key / $view"}
+                }
+            }
+            $rule=New-MyLibraryRule Titel 'OCH'
+            $formatted=$rule | Out-String -Width 300
+            foreach($expected in @($title,$mode,$join,'OCH')){
+                if($formatted -cnotmatch ('(?<!\S)'+[regex]::Escape($expected)+'(?!\S)')){throw "Rule $code / $expected / $formatted"}
+            }
+            if($rule.Field -cne 'Titel' -or $rule.Value -cne 'OCH' -or $rule.Mode -cne 'Innehåller' -or $rule.Join -cne 'OCH'){
+                throw "Rule data $code"
+            }
+            $combined=@((New-MyLibraryRule Titel natt),(New-MyLibraryRule Artist Anna -Join INTE))
+            $query=New-MyLibraryQuery -Database $db -Rule $combined
+            $track=Find-MyLibraryTrack -Database $db -Rule $combined
+            $list=$track | Out-String -Width 300
+            $table=$track | Format-Table | Out-String -Width 300
+            if(!$list.Contains($title) -or !$list.Contains($pathLabel) -or !$table.Contains($title) -or
+                $track.Titel -cne 'Sommarnatt' -or $track.Sökväg -cne 'C:\Musik\a.mp3' -or $track.Storlek -is [string]){
+                throw "Track $code / $list / $table"
+            }
+            if(!($query | Out-String -Width 300).Contains($parameters) -or
+                !(Get-MyLibraryRoot -Database $db | Out-String -Width 300).Contains($pathLabel)){throw "Query or roots $code"}
+            $data=ConvertTo-Json -Compress -Depth 6 -InputObject @($rule,$query,$track)
+            if($null -eq $baseline){$baseline=$data}elseif($data -cne $baseline){throw "Pipeline data changed for $code"}
+            $folder=New-MyLibraryVirtualFolder -Database $db -Name "OCH $code"
+            if(!(Get-MyLibraryVirtualFolder -Database $db | Out-String -Width 300).Contains($children) -or
+                $folder.Name -cne "OCH $code"){throw "Folder $code"}
+            Remove-MyLibraryVirtualFolder -Database $db -Id $folder.Id -Force
+            $tag=[pscustomobject]@{Path='a.mp3';Field='Titel';Before='OCH';After='INTE';Version=1}
+            $tag.PSObject.TypeNames.Insert(0,"MyLibrary.Tag.$code")
+            $formatted=$tag | Out-String -Width 300
+            if(!$formatted.Contains($beforeLabel) -or !$formatted.Contains($title) -or !$formatted.Contains('OCH')){throw "Tag $code"}
+            try {Find-MyLibraryTrack -Database $db -Library "OCH 'x' {0}"; throw 'Missing library was accepted'}
+            catch {if(!$_.Exception.Message.Contains($missing) -or !$_.Exception.Message.Contains("OCH 'x' {0}")){throw}}
+            try {New-MyLibraryQuery -Database $db -Rule (New-MyLibraryRule Ändrad 2025-02-29); throw 'Invalid date was accepted'}
+            catch {if(!$_.Exception.Message.Contains($invalid)){throw}}
+            Set-MyLibraryTag -Database $db -Path (Join-Path $dir 'test.mp3') -Field Titel -Value 'OCH' -WhatIf
+            if([IO.File]::ReadAllText($settings) -cne $before){throw 'Module changed settings.json'}
+        }
+        [IO.File]::WriteAllText($settings,'{invalid')
+        try {Get-MyLibraryVirtualFolder -Database (Join-Path $dir 'missing.sqlite');throw 'Missing database was accepted'}
+        catch {if($_.Exception.Message -notlike '*Library index not found*'){throw}}
+    } finally {
+        & $module { param($file) $script:AppSettings=$file } $previousSettings
+        [IO.File]::Delete($appSettings)
+    }
+    @{UiLanguage="sv";RootNames=@{'C:\Musik'='Dans';'C:\Musik\Sub'='Remixer'}} | ConvertTo-Json | Set-Content (Join-Path $dir 'settings.json') -Encoding UTF8
     $roots=@(Get-MyLibraryRoot -Database $db)
     if($roots.Count -ne 3 -or $roots[0].Name -ne 'Dans' -or $roots[0].Path -ne 'C:\Musik'){throw 'Registrerade bibliotek'}
     if(@(Find-MyLibraryTrack -Database $db -Library Alla).Count -ne 2){throw 'Alla bibliotek'}
@@ -34,6 +127,8 @@ with sqlite3.connect(sys.argv[1]) as c:
     if((New-MyLibraryQuery -Database $db -Library Dans).Parameters.'$root' -ne 'C:\Musik'){throw 'SQL för valt bibliotek'}
     try { Find-MyLibraryTrack -Database $db -Library Saknas -ErrorAction Stop; throw 'Okänt bibliotek accepterades' }
     catch { if($_.Exception.Message -notlike '*finns inte*'){throw} }
+    $discs=@(Find-MyLibraryTrack -Rule (New-MyLibraryRule Disknummer 1 -Mode 'Större än') -Database $db)
+    if($discs.Count -ne 2 -or $discs[0].Disknummer -ne '2'){throw 'Disknummer'}
     $dj=@(Find-MyLibraryTrack -Rule @((New-MyLibraryRule Key 8A -Mode 'Är exakt'),(New-MyLibraryRule Energi 7 -Mode 'Är exakt')) -Database $db)
     if($dj.Count -ne 2 -or $dj[0].Energi -ne '7' -or $dj[0].Key -ne '8A'){throw 'DJ-fält'}
     $fileRules=@((New-MyLibraryRule Sökväg 'C:\Musik\' -Mode 'Börjar med'),
@@ -118,6 +213,7 @@ with sqlite3.connect(sys.argv[1]) as c:
     if($LASTEXITCODE){throw 'Kunde inte skapa temporär MP3'}
     Set-MyLibraryTag @v -Path $track -Field Genre -Value 'Prov' -WhatIf
     $write=Set-MyLibraryTag @v -Path $track -Field genre -Value 'Hårdrock / House'
+    if(!($write | Out-String -Width 300).Contains('Före')){throw 'Taggvisning efter skrivning'}
     if($write.Before -ne '' -or $write.After -cne 'Hårdrock / House'){throw 'ID3, WhatIf eller UTF-8'}
     $row=Find-MyLibraryTrack @v -Rule (New-MyLibraryRule Genre 'Hårdrock / House' -Mode 'Är exakt')
     if($row.Sökväg -ne $track){throw 'Index efter taggredigering'}

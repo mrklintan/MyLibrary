@@ -21,8 +21,8 @@ internal sealed class RecycleProgress : Ui.FluentWindow
     {
         this.paths=paths;
         this.move=move;
-        Title="Flyttar till papperskorgen";
-        Width=560;MinHeight=0;SizeToContent=SW.SizeToContent.Height;ResizeMode=SW.ResizeMode.NoResize;
+        Title=UiText.Current["MovingToRecycleBin"];
+        Width=560;MinHeight=152;SizeToContent=SW.SizeToContent.Height;
         bar.Maximum=paths.Length;
         SW.Automation.AutomationProperties.SetName(bar,Title);
         SW.Automation.AutomationProperties.SetLiveSetting(count,SW.Automation.AutomationLiveSetting.Polite);
@@ -38,7 +38,7 @@ internal sealed class RecycleProgress : Ui.FluentWindow
     {
         Completed=completed;
         bar.Value=completed;
-        count.Text=$"{completed:N0} av {paths.Length:N0} filer flyttade";
+        count.Text=UiText.Format("MoveProgress",completed,paths.Length);
         if(completed<paths.Length){current.Text=paths[completed];current.ToolTip=paths[completed];}
     }
 

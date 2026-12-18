@@ -5,7 +5,8 @@
     xmlns:fluent="urn:fluent-ribbon"
     xmlns:ad="clr-namespace:AvalonDock;assembly=AvalonDock"
     xmlns:workspace="clr-namespace:MyLibrary.Shell.Workspace"
-    Title="MyLibrary · Musikbibliotek" Width="1220" Height="760" MinWidth="820" MinHeight="520"
+    xmlns:shell="clr-namespace:MyLibrary.Shell"
+    Title="{Binding [MyLibraryMusicLibrary], Source={x:Static shell:UiText.Current}}" Width="1220" Height="760" MinWidth="820" MinHeight="520"
     ExtendsContentIntoTitleBar="True" WindowBackdropType="None">
     <!-- Text boxes keep their own Ctrl+Z; the key reaches the window only from the list, the tree and the ribbon. -->
     <ui:FluentWindow.InputBindings>
@@ -22,110 +23,141 @@
             <RowDefinition />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <ui:TitleBar Title="MyLibrary · Musikbibliotek">
+        <ui:TitleBar Title="{Binding [MyLibraryMusicLibrary], Source={x:Static shell:UiText.Current}}">
             <ui:TitleBar.Icon><ui:SymbolIcon Symbol="MusicNote224" /></ui:TitleBar.Icon>
-            <!-- The button stays usable while only Gör om is left; a click with nothing to undo does nothing. -->
             <ui:TitleBar.Header>
-                <ui:SplitButton x:Name="UndoButton" Margin="12,0,0,0" Padding="8,3" Appearance="Transparent"
-                    Click="OnUndoClick" IsEnabled="{Binding HasHistory}" ToolTip="{Binding UndoLabel}"
-                    ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Ångra"
-                    AutomationProperties.HelpText="{Binding UndoLabel}">
-                    <ui:SymbolIcon Symbol="ArrowUndo24" Opacity="{Binding UndoOpacity}" />
-                    <ui:SplitButton.Flyout>
-                        <ContextMenu>
-                            <MenuItem Header="{Binding RedoLabel}" Command="{Binding RedoCommand}">
-                                <MenuItem.Icon><ui:SymbolIcon Symbol="ArrowRedo24" /></MenuItem.Icon>
-                            </MenuItem>
-                        </ContextMenu>
-                    </ui:SplitButton.Flyout>
-                </ui:SplitButton>
+                <StackPanel Orientation="Horizontal" Margin="12,0,0,0">
+                    <ui:Button x:Name="UndoButton" Padding="8,3" Appearance="Transparent" Command="{Binding UndoCommand}"
+                        ToolTip="{Binding UndoLabel}" ToolTipService.ShowOnDisabled="True"
+                        AutomationProperties.Name="{Binding [Undo], Source={x:Static shell:UiText.Current}}"
+                        AutomationProperties.HelpText="{Binding UndoLabel}">
+                        <ui:SymbolIcon Symbol="ArrowUndo24" />
+                    </ui:Button>
+                    <ui:Button x:Name="HistoryArrow" Padding="5,3" Appearance="Transparent" Click="OpenHistoryMenu"
+                        IsEnabled="{Binding HasHistory}" ToolTipService.ShowOnDisabled="True"
+                        AutomationProperties.Name="{Binding [UndoRedoMenu], Source={x:Static shell:UiText.Current}}">
+                        <ui:Button.ToolTip>
+                            <StackPanel>
+                                <TextBlock Text="{Binding UndoLabel}" />
+                                <TextBlock Text="{Binding RedoLabel}" />
+                            </StackPanel>
+                        </ui:Button.ToolTip>
+                        <ui:SymbolIcon Symbol="ChevronDown16" />
+                        <ui:Button.ContextMenu>
+                            <ContextMenu Placement="Bottom" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                <MenuItem Header="{Binding UndoLabel}" Command="{Binding UndoCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="ArrowUndo24" /></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="{Binding RedoLabel}" Command="{Binding RedoCommand}">
+                                    <MenuItem.Icon><ui:SymbolIcon Symbol="ArrowRedo24" /></MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </ui:Button.ContextMenu>
+                    </ui:Button>
+                </StackPanel>
             </ui:TitleBar.Header>
         </ui:TitleBar>
         <fluent:Ribbon x:Name="Commands" Grid.Row="1" AutomaticStateManagement="False"
             IsQuickAccessToolBarVisible="False" CanUseSimplified="False" CanMinimize="True"
             SelectedTabIndex="{Binding Tab,Mode=TwoWay}" IsMinimized="{Binding RibbonMinimized,Mode=TwoWay}">
-            <fluent:RibbonTabItem Header="Bibliotek" KeyTip="B">
-                <fluent:RibbonGroupBox Header="Bibliotek" IsLauncherVisible="False">
-                    <fluent:Button Header="Lägg till mapp" KeyTip="L" Command="{Binding ExecuteWorkspaceCommand}"
+            <fluent:RibbonTabItem Header="{Binding [Library], Source={x:Static shell:UiText.Current}}" KeyTip="B">
+                <fluent:RibbonGroupBox Header="{Binding [Library], Source={x:Static shell:UiText.Current}}" IsLauncherVisible="False">
+                    <fluent:Button Header="{Binding [AddFolder], Source={x:Static shell:UiText.Current}}" KeyTip="L" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.AddRoot}">
                         <fluent:Button.LargeIcon><ui:SymbolIcon Symbol="FolderAdd24" FontSize="28" /></fluent:Button.LargeIcon>
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="FolderAdd24" /></fluent:Button.Icon>
                     </fluent:Button>
-                    <fluent:Button Header="Nytt bibliotek…" KeyTip="N" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                    <fluent:Button Header="{Binding [NewLibrary], Source={x:Static shell:UiText.Current}}" KeyTip="N" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.NewCollection}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Add24" /></fluent:Button.Icon>
                     </fluent:Button>
                 </fluent:RibbonGroupBox>
-                <fluent:RibbonGroupBox Header="Skanning" IsLauncherVisible="False">
+                <fluent:RibbonGroupBox Header="{Binding [Scanning], Source={x:Static shell:UiText.Current}}" IsLauncherVisible="False">
                     <fluent:Button x:Name="ScanButton" Header="{Binding ScanLabel}" KeyTip="S" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.Scan}">
                         <fluent:Button.LargeIcon><ui:SymbolIcon Symbol="ArrowSync24" FontSize="28" /></fluent:Button.LargeIcon>
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="ArrowSync24" /></fluent:Button.Icon>
                     </fluent:Button>
-                    <fluent:CheckBox Header="Bakgrundsskanning" KeyTip="G" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" IsChecked="{Binding BackgroundScan,Mode=TwoWay}" />
+                    <fluent:CheckBox Header="{Binding [BackgroundScanning], Source={x:Static shell:UiText.Current}}" KeyTip="G" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" IsChecked="{Binding BackgroundScan,Mode=TwoWay}" />
                 </fluent:RibbonGroupBox>
-                <fluent:RibbonGroupBox Header="Verktyg" IsLauncherVisible="False">
-                    <fluent:Button Header="Sök dubletter…" KeyTip="D" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                <fluent:RibbonGroupBox Header="{Binding [Tools], Source={x:Static shell:UiText.Current}}" IsLauncherVisible="False">
+                    <fluent:Button Header="{Binding [FindDuplicates], Source={x:Static shell:UiText.Current}}" KeyTip="D" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.Duplicates}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Search24" /></fluent:Button.Icon>
                     </fluent:Button>
-                    <fluent:Button Header="Genre Cleanup…" KeyTip="C" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                    <fluent:Button Header="{Binding [GenreCleanup], Source={x:Static shell:UiText.Current}}" KeyTip="C" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.GenreCleanup}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Filter24" /></fluent:Button.Icon>
                     </fluent:Button>
                 </fluent:RibbonGroupBox>
-                <fluent:RibbonGroupBox Header="Taggar och filnamn" IsLauncherVisible="False">
-                    <fluent:Button Header="Döp om filer från taggar…" KeyTip="T" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                <fluent:RibbonGroupBox Header="{Binding [TagsAndFileNames], Source={x:Static shell:UiText.Current}}" IsLauncherVisible="False">
+                    <fluent:Button Header="{Binding [BatchEdit], Source={x:Static shell:UiText.Current}}" KeyTip="E" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                        CommandParameter="{x:Static workspace:WorkspaceCommand.BatchEdit}">
+                        <fluent:Button.Icon><ui:SymbolIcon Symbol="Edit24" /></fluent:Button.Icon>
+                    </fluent:Button>
+                    <fluent:Button Header="{Binding [RenameFilesFromTags], Source={x:Static shell:UiText.Current}}" KeyTip="T" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.RenameFromTag}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="TextEditStyle24" /></fluent:Button.Icon>
                     </fluent:Button>
-                    <fluent:Button Header="Läs taggar från filnamn…" KeyTip="F" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                    <fluent:Button Header="{Binding [ReadTagsFromFileNames], Source={x:Static shell:UiText.Current}}" KeyTip="F" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.ImportFromName}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="TagSearch24" /></fluent:Button.Icon>
                     </fluent:Button>
                 </fluent:RibbonGroupBox>
             </fluent:RibbonTabItem>
-            <fluent:RibbonTabItem Header="Avancerad sökning" KeyTip="A">
-                <fluent:RibbonGroupBox Header="Sökvillkor" IsLauncherVisible="False">
-                    <fluent:ComboBox Header="Villkor" MinWidth="180" ItemsSource="{Binding RuleJoins}"
-                        SelectedItem="{Binding RuleJoin,Mode=TwoWay}" KeyTip="V" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
-                    <fluent:ComboBox Header="Fält" MinWidth="180" ItemsSource="{Binding RuleFields}"
-                        SelectedItem="{Binding RuleField,Mode=TwoWay}" KeyTip="F" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
-                    <fluent:ComboBox Header="Jämförelse" MinWidth="215" ItemsSource="{Binding RuleModes}"
-                        SelectedItem="{Binding RuleMode,Mode=TwoWay}" KeyTip="J" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
+            <fluent:RibbonTabItem Header="{Binding [AdvancedSearch], Source={x:Static shell:UiText.Current}}" KeyTip="A">
+                <fluent:RibbonGroupBox Header="{Binding [SearchCriteria], Source={x:Static shell:UiText.Current}}" IsLauncherVisible="False">
+                    <fluent:ComboBox Header="{Binding [Operator], Source={x:Static shell:UiText.Current}}" MinWidth="180" ItemsSource="{Binding JoinChoices}" SelectedValuePath="Key" DisplayMemberPath="Label"
+                        Text="{Binding SelectedItem.Label,RelativeSource={RelativeSource Self},Mode=OneWay}"
+                        SelectedValue="{Binding RuleJoin,Mode=TwoWay}" KeyTip="V" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
+                    <fluent:ComboBox Header="{Binding [Field], Source={x:Static shell:UiText.Current}}" MinWidth="180" ItemsSource="{Binding FieldChoices}" SelectedValuePath="Key" DisplayMemberPath="Label"
+                        Text="{Binding SelectedItem.Label,RelativeSource={RelativeSource Self},Mode=OneWay}"
+                        SelectedValue="{Binding RuleField,Mode=TwoWay}" KeyTip="F" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
+                    <fluent:ComboBox Header="{Binding [Comparison], Source={x:Static shell:UiText.Current}}" MinWidth="215" ItemsSource="{Binding ModeChoices}" SelectedValuePath="Key" DisplayMemberPath="Label"
+                        Text="{Binding SelectedItem.Label,RelativeSource={RelativeSource Self},Mode=OneWay}"
+                        SelectedValue="{Binding RuleMode,Mode=TwoWay}" KeyTip="J" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
                     <fluent:TextBox Header="{Binding ValueLabel}" ToolTip="{Binding RuleHintWithEmpty}" MinWidth="245" MaxWidth="400" Text="{Binding RuleValue,UpdateSourceTrigger=PropertyChanged}"
                         KeyDown="OnRuleKeyDown" KeyTip="R" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Right" fluent:KeyTip.VerticalAlignment="Center" />
-                    <fluent:DropDownButton x:Name="DateMenu" Header="Kalender" KeyTip="D" SizeDefinition="Middle"
+                    <fluent:DropDownButton x:Name="DateMenu" Header="{Binding [Calendar], Source={x:Static shell:UiText.Current}}" KeyTip="D" SizeDefinition="Middle"
                         Visibility="{Binding DateRule,Converter={StaticResource BoolToVisibility}}">
                         <fluent:DropDownButton.Icon><ui:SymbolIcon Symbol="Calendar24" /></fluent:DropDownButton.Icon>
-                        <Calendar FirstDayOfWeek="Monday" Language="sv-SE" SelectedDatesChanged="OnRuleDateSelected" />
+                        <Calendar FirstDayOfWeek="Monday" Language="{Binding CultureName, ConverterCulture=en-US, Source={x:Static shell:UiText.Current}}" SelectedDatesChanged="OnRuleDateSelected" />
                     </fluent:DropDownButton>
-                    <fluent:Button Header="Lägg till" KeyTip="L" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                    <fluent:Button Header="{Binding [Add], Source={x:Static shell:UiText.Current}}" KeyTip="L" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.AddRule}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Add24" /></fluent:Button.Icon>
                     </fluent:Button>
                 </fluent:RibbonGroupBox>
-                <fluent:RibbonGroupBox Header="Sökning" IsLauncherVisible="False">
-                    <fluent:Button Header="Ångra steg" KeyTip="Z" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                <fluent:RibbonGroupBox Header="{Binding [Search], Source={x:Static shell:UiText.Current}}" IsLauncherVisible="False">
+                    <fluent:Button Header="{Binding [UndoStep], Source={x:Static shell:UiText.Current}}" KeyTip="Z" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.UndoRule}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="ArrowUndo24" /></fluent:Button.Icon>
                     </fluent:Button>
-                    <fluent:Button Header="Rensa" KeyTip="C" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                    <fluent:Button Header="{Binding [Clear], Source={x:Static shell:UiText.Current}}" KeyTip="C" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.ClearRules}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Delete24" /></fluent:Button.Icon>
                     </fluent:Button>
-                    <fluent:Button Header="Spara" KeyTip="S" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
+                    <fluent:Button Header="{Binding [Save], Source={x:Static shell:UiText.Current}}" KeyTip="S" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ExecuteWorkspaceCommand}"
                         CommandParameter="{x:Static workspace:WorkspaceCommand.SaveSearch}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Save24" /></fluent:Button.Icon>
                     </fluent:Button>
                 </fluent:RibbonGroupBox>
             </fluent:RibbonTabItem>
-            <fluent:RibbonTabItem Header="Visa" KeyTip="V">
-                <fluent:RibbonGroupBox Header="Paneler" IsLauncherVisible="False">
-                    <fluent:Button Header="Biblioteksmappar" KeyTip="B" Command="{Binding ShowFoldersCommand}">
+            <fluent:RibbonTabItem Header="{Binding [View], Source={x:Static shell:UiText.Current}}" KeyTip="V">
+                <fluent:RibbonGroupBox Header="{Binding [Panels], Source={x:Static shell:UiText.Current}}" IsLauncherVisible="False">
+                    <fluent:Button Header="{Binding [LibraryFolders], Source={x:Static shell:UiText.Current}}" KeyTip="B" Command="{Binding ShowFoldersCommand}">
                         <fluent:Button.LargeIcon><ui:SymbolIcon Symbol="Folder24" FontSize="28" /></fluent:Button.LargeIcon>
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Folder24" /></fluent:Button.Icon>
                     </fluent:Button>
+                    <fluent:DropDownButton Header="{Binding [HiddenLibraries], Source={x:Static shell:UiText.Current}}" KeyTip="D" SizeDefinition="Middle"
+                        IsEnabled="{Binding HasHiddenLibraries}" ItemsSource="{Binding HiddenLibraries}">
+                        <fluent:DropDownButton.Icon><ui:SymbolIcon Symbol="Eye24" /></fluent:DropDownButton.Icon>
+                        <fluent:DropDownButton.ItemTemplate>
+                            <DataTemplate>
+                                <fluent:MenuItem Header="{Binding Title}" Click="OnShowLibrary" />
+                            </DataTemplate>
+                        </fluent:DropDownButton.ItemTemplate>
+                    </fluent:DropDownButton>
                     <fluent:Button Header="{Binding PanelModeLabel}" KeyTip="N" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" Command="{Binding ToggleAutoHideCommand}">
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Pin24" /></fluent:Button.Icon>
                     </fluent:Button>
@@ -133,16 +165,16 @@
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Window24" /></fluent:Button.Icon>
                     </fluent:Button>
                 </fluent:RibbonGroupBox>
-                <fluent:RibbonGroupBox Header="Utseende" IsLauncherVisible="False">
-                    <fluent:Button Header="Inställningar…" KeyTip="I" Command="{Binding OpenSettingsCommand}">
+                <fluent:RibbonGroupBox Header="{Binding [Appearance], Source={x:Static shell:UiText.Current}}" IsLauncherVisible="False">
+                    <fluent:Button Header="{Binding [OpenSettings], Source={x:Static shell:UiText.Current}}" KeyTip="I" Command="{Binding OpenSettingsCommand}">
                         <fluent:Button.LargeIcon><ui:SymbolIcon Symbol="Settings24" FontSize="28" /></fluent:Button.LargeIcon>
                         <fluent:Button.Icon><ui:SymbolIcon Symbol="Settings24" /></fluent:Button.Icon>
                     </fluent:Button>
-                    <fluent:DropDownButton Header="Kolumner" KeyTip="K" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" ItemsSource="{Binding Columns}">
+                    <fluent:DropDownButton Header="{Binding [Columns], Source={x:Static shell:UiText.Current}}" KeyTip="K" SizeDefinition="Middle" fluent:KeyTip.AutoPlacement="False" fluent:KeyTip.HorizontalAlignment="Left" fluent:KeyTip.VerticalAlignment="Center" ItemsSource="{Binding Columns}">
                         <fluent:DropDownButton.Icon><ui:SymbolIcon Symbol="ColumnTriple24" Margin="0,0,4,0" /></fluent:DropDownButton.Icon>
                         <fluent:DropDownButton.ItemTemplate>
                             <DataTemplate>
-                                <fluent:MenuItem Header="{Binding Name}" IsCheckable="True"
+                                <fluent:MenuItem Header="{Binding Label}" IsCheckable="True"
                                     IsChecked="{Binding Visible,Mode=TwoWay}" IsEnabled="{Binding CanToggle}" />
                             </DataTemplate>
                         </fluent:DropDownButton.ItemTemplate>
@@ -151,7 +183,7 @@
             </fluent:RibbonTabItem>
         </fluent:Ribbon>
         <StackPanel Grid.Row="2">
-            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Margin="8,0" />
+            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Margin="8,0" Style="{StaticResource HideWhenEmpty}" />
             <TextBlock Text="{Binding RuleWarning}" Style="{StaticResource HideWhenEmpty}" TextWrapping="Wrap" Margin="12,2" />
         </StackPanel>
         <Grid Grid.Row="3" Margin="8,8,8,4">
@@ -160,18 +192,21 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <ui:TextBox x:Name="SearchBox" PlaceholderText="Sök filnamn, artist, titel, album" ClearButtonEnabled="True"
-                Text="{Binding SearchText,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Sök i biblioteket">
+            <ui:TextBox x:Name="SearchBox" PlaceholderText="{Binding [SearchFileNameArtistTitleAlbum], Source={x:Static shell:UiText.Current}}" ClearButtonEnabled="True"
+                Text="{Binding SearchText,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding [SearchLibrary], Source={x:Static shell:UiText.Current}}">
                 <ui:TextBox.Icon><ui:SymbolIcon Symbol="Search24" /></ui:TextBox.Icon>
             </ui:TextBox>
-            <CheckBox Grid.Column="1" Content="Inkludera undermappar" IsChecked="{Binding Recursive,Mode=TwoWay}"
+            <CheckBox Grid.Column="1" Content="{Binding [IncludeSubfolders], Source={x:Static shell:UiText.Current}}" IsChecked="{Binding Recursive,Mode=TwoWay}"
                 Margin="16,0,0,0" VerticalAlignment="Center" />
             <TextBlock Grid.Column="2" Text="{Binding Count}" Margin="16,0,4,0" VerticalAlignment="Center"
-                Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.Name="Antal filer" />
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.Name="{Binding [FileCount], Source={x:Static shell:UiText.Current}}" />
         </Grid>
-        <TextBlock Grid.Row="4" Text="{Binding RulePreview}" TextWrapping="Wrap" Margin="12,0,12,6"
-            Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.Name="Aktiva sökregler"
-            Style="{StaticResource HideWhenEmpty}" />
+        <ScrollViewer Grid.Row="4" x:Name="RuleScroll" MaxHeight="40" Margin="12,0,12,4"
+            Visibility="{Binding Visibility,ElementName=RuleText}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+            AutomationProperties.Name="{Binding [ActiveSearchRules], Source={x:Static shell:UiText.Current}}">
+            <TextBlock x:Name="RuleText" Text="{Binding RulePreview}" TextWrapping="Wrap" Margin="0,0,16,0"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}" Style="{StaticResource HideWhenEmpty}" />
+        </ScrollViewer>
         <ad:DockingManager x:Name="Docking" Grid.Row="5" />
         <Border x:Name="StatusBar" Grid.Row="6" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
             Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}">
@@ -182,11 +217,11 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                    ToolTip="{Binding Status}" AutomationProperties.Name="Status" AutomationProperties.LiveSetting="Polite" />
-                <TextBlock Grid.Column="1" Text="Sparar sökresultat …" Margin="16,0,0,0" VerticalAlignment="Center"
+                    ToolTip="{Binding Status}" AutomationProperties.Name="{Binding [Status], Source={x:Static shell:UiText.Current}}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Grid.Column="1" Text="{Binding [SavingSearchResults], Source={x:Static shell:UiText.Current}}" Margin="16,0,0,0" VerticalAlignment="Center"
                     Visibility="{Binding Saving,Converter={StaticResource BoolToVisibility}}" />
                 <ProgressBar Grid.Column="2" IsIndeterminate="True" Width="120" Margin="16,0,0,0" VerticalAlignment="Center"
-                    Visibility="{Binding Scanning,Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="Skannar" />
+                    Visibility="{Binding Scanning,Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="{Binding [ScanningFiles], Source={x:Static shell:UiText.Current}}" />
             </Grid>
         </Border>
     </Grid>

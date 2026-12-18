@@ -3,7 +3,7 @@ using System.ComponentModel;
 namespace MyLibrary.TagFileNames;
 
 /// <summary>A file to name. <paramref name="Tags"/> is keyed by field id; Nr, Filnamn and Spellista come from the planner.</summary>
-public sealed record TagFileSource(string Path,int Number,IReadOnlyDictionary<string,string?> Tags);
+public sealed record TagFileSource(string Path,int Number,IReadOnlyDictionary<string,string?> Tags,int TrackWidth=2);
 
 /// <summary>A planned target relative to the caller's base folder, with notes on adjusted names, or the reason the file is skipped.</summary>
 public sealed record TagFilePlan(TagFileSource Source,string? RelativePath,IReadOnlyList<string> Notes,string? Error,bool NameConflict=false);
@@ -40,11 +40,20 @@ public static class TagToFile
         var planned=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var plans=new List<TagFilePlan>();
         foreach(var source in sources){
-            string? Value(string id)=>id switch{
-                TagFields.Number=>source.Number.ToString().PadLeft(digits,'0'),
+            string? Value(TemplatePart part)
+            {
+                string id=part.Value;
+                if(TagFields.Numeric(id)){
+                    string? raw=id==TagFields.Number?source.Number.ToString():source.Tags.GetValueOrDefault(id);
+                    int width=int.TryParse(part.Option,out int chosen)?chosen:id switch{
+                        TagFields.Number=>digits,"spårnummer"=>source.TrackWidth,_=>1};
+                    return uint.TryParse(raw,out var number) && number>0?number.ToString().PadLeft(width,'0'):null;
+                }
+                return id switch{
                 TagFields.FileName=>Path.GetFileNameWithoutExtension(source.Path),
                 TagFields.Playlist=>playlist,
                 _=>source.Tags.GetValueOrDefault(id)};
+            }
             var notes=new List<string>();
             var folders=new List<string>();
             string? failure=null;
@@ -104,12 +113,12 @@ public static class TagToFile
 
     // A missing field is dropped with the separator text next to it, so "01 - <Artist> - Intro" becomes "01 - Intro".
     // Separators inside tag values and other literal text are left as they are.
-    static string Build(IReadOnlyList<TemplatePart> segment,Func<string,string?> value,List<string> missing)
+    static string Build(IReadOnlyList<TemplatePart> segment,Func<TemplatePart,string?> value,List<string> missing)
     {
         var items=new List<(bool Text,string? Value)>();
         foreach(var part in segment){
             if(part.Kind==PartKind.Text){items.Add((true,part.Value));continue;}
-            string? text=value(part.Value);
+            string? text=value(part);
             if(string.IsNullOrWhiteSpace(text)){missing.Add(TagFields.Name(part.Value)!);items.Add((false,null));}
             else items.Add((false,FileNames.Replace(text.Trim())));
         }

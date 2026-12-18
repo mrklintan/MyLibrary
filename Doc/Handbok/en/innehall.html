@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyLibrary – User guide</title>
+<link rel="stylesheet" href="../handbok.css">
+<script defer src="../handbok.js"></script>
+</head>
+<body>
+<a class="skip" href="#innehall">Skip to content</a>
+<div class="layout">
+<nav aria-label="Table of contents">
+<h2>Contents</h2>
+<ul>
+<li><a href="#oversikt">Overview</a>
+</li>
+<li><a href="#huvudfonstret">Main window</a>
+</li>
+<li><a href="#bibliotek">Library</a>
+  <ul>
+    <li><a href="#dolj-bibliotek">Hide a library</a></li>
+    <li><a href="#lagg-till-mapp">Add a music folder</a></li>
+    <li><a href="#virtuella-mappar">Custom libraries and virtual folders</a></li>
+    <li><a href="#dopa-om-ta-bort">Rename and remove</a></li>
+    <li><a href="#exportera">Export and copy to a folder</a></li>
+    <li><a href="#skanning">Scanning</a></li>
+  </ul>
+</li>
+<li><a href="#musikbibliotek">Music library</a>
+  <ul>
+    <li><a href="#kolumner">Columns</a></li>
+    <li><a href="#snabbsok">Quick search and subfolders</a></li>
+    <li><a href="#cellredigering">Edit a cell</a></li>
+    <li><a href="#batch">Edit tags</a></li>
+    <li><a href="#taggar-filnamn">Tags and file names</a></li>
+    <li><a href="#angra">Undo and redo</a></li>
+    <li><a href="#tangenter">Track list shortcuts</a></li>
+  </ul>
+</li>
+<li><a href="#avancerad-sokning">Advanced search</a>
+</li>
+<li><a href="#dockning">Docking panels</a>
+</li>
+<li><a href="#installningar">Settings</a>
+  <ul>
+    <li><a href="#sprak">Change language</a></li>
+    <li><a href="#ovriga-installningar">Other settings</a></li>
+  </ul>
+</li>
+<li><a href="#dubletter">Find duplicates</a>
+  <ul>
+    <li><a href="#dubletter-steg1">Step 1 · Source and fields</a></li>
+    <li><a href="#dubletter-steg2">Step 2 · Review and search</a></li>
+    <li><a href="#dubletter-steg3">Step 3 · Open duplicates</a></li>
+  </ul>
+</li>
+<li><a href="#genre-cleanup">Genre Cleanup</a>
+  <ul>
+    <li><a href="#genre-tips">Tips</a></li>
+  </ul>
+</li>
+<li><a href="#djset">Create DJ set</a>
+  <ul>
+    <li><a href="#djset-nytt">Start a set</a></li>
+    <li><a href="#djset-filter">Filters</a></li>
+    <li><a href="#djset-saknas">Tracks missing BPM, key or energy</a></li>
+    <li><a href="#djset-resultat">Results and preview playback</a></li>
+    <li><a href="#djset-spellista">Playlist</a></li>
+    <li><a href="#djset-spara">Save, close and edit again</a></li>
+  </ul>
+</li>
+<li><a href="#planera-set">Plan a DJ set</a>
+  <ul>
+    <li><a href="#planera-key">Key</a></li>
+    <li><a href="#planera-bpm">BPM</a></li>
+    <li><a href="#planera-energi">Energy</a></li>
+    <li><a href="#planera-fraser">Phrasing and preparation</a></li>
+  </ul>
+</li>
+<li><a href="#fordjupning">Further reading</a>
+  <ul>
+    <li><a href="#energy-level">Energy level</a></li>
+    <li><a href="#camelot">Camelot Wheel and “spin the wheel”</a></li>
+    <li><a href="#energy-boost">Energy boost</a></li>
+    <li><a href="#jaws-mix">Jaws mix</a></li>
+    <li><a href="#pay-attention-mix">Pay attention mix</a></li>
+  </ul>
+</li>
+</ul>
+</nav>
+<main id="innehall">
+<h1><span>MyLibrary</span> User guide</h1>
+<p class="note"><strong>Choose your language</strong> MyLibrary starts in English. Open <strong>View</strong> → <strong>Settings…</strong> → <strong>Appearance</strong> and choose English, Español or Svenska under <strong>Language</strong>. <a href="#sprak">Language settings</a></p>
+<h2 id="oversikt">Overview</h2>
+<p>MyLibrary helps DJs organise MP3, AIF and WAV files. Search, sort and edit tags from a single track list.</p>
+<ul>
+<li>Browse music folders and find tracks by artist, title, album or file name.</li>
+<li>Combine search rules for BPM, key, energy, genre and other fields.</li>
+<li>Organise tracks into custom libraries without copying files.</li>
+<li>Find duplicates, clean up genres and plan harmonically compatible sets.</li>
+<li>Preview a track in the built-in player.</li>
+</ul>
+<figure><a class="zoom" href="bilder/oversikt.png" title="Enlarge image"><img width="520" src="bilder/oversikt.png" alt="Library tree on the left, DJ Library track list on the right and player below"></a><figcaption>The main window in dark mode. This image shows an earlier Library tab. The Tags and file names group now also includes <strong>Edit…</strong>.</figcaption></figure>
+<h2 id="huvudfonstret">Main window</h2>
+<p>Move or hide panels to suit the way you work.</p>
+<p>Scroll sideways over the folder tree or track list. With a standard wheel, hold <kbd>Shift</kbd> and scroll down to move right or up to move left.</p>
+<p>For more room in a dialog, click <strong>Maximise</strong> in its title bar. Click again to restore its size.</p>
+<ul>
+<li>The ribbon has three tabs, <strong>Library</strong>, <strong>Advanced search</strong> and <strong>View</strong>. Double-click a tab to collapse the ribbon. Press <kbd>Alt</kbd> for key tips.</li>
+<li><strong>Library</strong> on the left shows your folders and custom libraries as a tree.</li>
+<li><strong>Music library</strong> lists the tracks in the selected folder.</li>
+<li>Use <strong>Player</strong> at the bottom to preview the selected track. It shows “No track selected” until you choose one.</li>
+<li>The search box filters by file name, artist, title and album as you type.</li>
+<li><strong>Include subfolders</strong> also shows tracks below the selected folder.</li>
+<li>The status bar shows <strong>Ready</strong> or the current scan progress.</li>
+</ul>
+<p>MyLibrary remembers the layout, theme, selected folder, search and columns between sessions.</p>
+<h2 id="bibliotek">Library</h2>
+<p>Add music folders here or create custom libraries, which are virtual folders of selected tracks.</p>
+<figure><a class="zoom" href="bilder/bibliotek-meny.png" title="Enlarge image"><img width="480" src="bilder/bibliotek-meny.png" alt="Context menu for ZipDJ with the Hide library command"></a><figcaption>Right-click a folder to see available actions.</figcaption></figure>
+<h3 id="dolj-bibliotek">Hide a library</h3>
+<p>A folder icon means a physical library, a link means a virtual library and ♫ marks a playlist. Right-click a library root and choose <strong>Hide library</strong>. To bring it back, select its name under <strong>View</strong> → <strong>Hidden libraries</strong>.</p>
+<p>Hiding ZipDJ, for example, hides its entire branch. Tracks remain in other libraries and playlists that reference them. Files stay on disk.</p>
+<h3 id="lagg-till-mapp">Add a music folder</h3>
+<ol>
+<li>Choose <strong>Library</strong> → <strong>Add folder</strong>.</li>
+<li>Select the folder containing your music.</li>
+<li>The folder appears under <strong>All libraries</strong> and loads in the background.</li>
+</ol>
+<h3 id="virtuella-mappar">Custom libraries and virtual folders</h3>
+<ol>
+<li>Select <strong>Library</strong> → <strong>New library…</strong> and name your library. Right-click it and choose <strong>New folder…</strong> to add subfolders.</li>
+<li>Drag tracks from the list onto the library.</li>
+</ol>
+<p>A custom library stores links. Adding a track leaves the file in place without making a copy.</p>
+<div class="warn"><strong>Edits affect real files.</strong> Editing a tag, renaming a file or moving it in the list changes the original on disk everywhere it appears.</div>
+<h3 id="dopa-om-ta-bort">Rename and remove</h3>
+<table>
+<tr><th>Command</th><th>Effect</th></tr>
+<tr><td><strong>Rename library folder…</strong></td><td>Changes the display name of an added folder in MyLibrary only.</td></tr>
+<tr><td><strong>Rename library…</strong></td><td>Renames a custom library without changing files.</td></tr>
+<tr><td><strong>Rename folder on disk…</strong> / <strong>Rename folder…</strong></td><td>Renames the actual folder. You will see the new name in File Explorer.</td></tr>
+<tr><td><strong>Remove library…</strong></td><td>Removes the folder or custom library from MyLibrary. Music files stay on disk.</td></tr>
+<tr><td><strong>Remove file link from this folder</strong></td><td>Removes a track link and keeps the file.</td></tr>
+</table>
+<h3 id="exportera">Export and copy to a folder</h3>
+<p>Right-click a custom library or saved search and select <strong>Export</strong>. <strong>M3U playlist…</strong> and <strong>CSV with tags…</strong> each save a single file. Use <strong>Copy to folder…</strong> to copy the music itself to a USB drive, for example.</p>
+<figure><a class="zoom" href="bilder/kopiera-till-mapp.png" title="Enlarge image"><img width="460" src="bilder/kopiera-till-mapp.png" alt="Copy dialog with a name template and file preview"></a><figcaption>With Rename files selected, copies in C:\Users\Public\Music follow the pattern No. - Artist - Title. The image shows an earlier version. In the current version, the arrow next to No. opens the number width menu.</figcaption></figure>
+<ol>
+<li>Use <strong>Browse…</strong> to select the <strong>Destination folder</strong>. Clear <strong>Rename files</strong> to keep the original names.</li>
+<li>For new names, enable <strong>Rename files</strong>. Combine <strong>Add field</strong> with typed text. The default pattern is <strong>No.</strong> - Artist - Title. <strong>No.</strong> is the position in the list. Drag a field or select it and press <kbd>Ctrl+←/→</kbd> to reorder it.</li>
+<li>A backslash creates a subfolder. Use Playlist\No. - Artist - Title for a folder named after the playlist or Album\No. - Artist - Title for one per album.</li>
+<li>In a small window, scroll the options above the preview. Check the new names and any notes about adjusted names or skipped files, then click <strong>Copy</strong>.</li>
+</ol>
+<p>The originals and tags stay intact. If a name exists, the copy gets a number, such as Track (2).mp3. For conflicts or skipped files, open the offered log in Notepad to check names and destinations. <strong>Redo</strong> skips changed sources. Repeat a copy undone in an older version if it lacks a checksum.</p>
+<h3 id="skanning">Scanning</h3>
+<ul>
+<li><strong>Scan now</strong> scans all libraries. During a scan use <strong>Pause scan</strong> and then <strong>Resume scan</strong> to continue.</li>
+<li><strong>Background scanning</strong> checks the folder you open against the disk, loading new or changed files and dropping deleted ones.</li>
+<li>The most recently opened folder takes priority, even when you switch quickly.</li>
+<li>Press <kbd>F5</kbd> to refresh the current folder even when background scanning is off.</li>
+</ul>
+<h2 id="musikbibliotek">Music library</h2>
+<p>Each row represents a file in the selected folder. Search, sort and edit tracks here.</p>
+<p>Right-click and choose <strong>Listen</strong> or press <kbd>Space</kbd> to play or pause. At the bottom of the menu, <strong>Delete (Recycle Bin)</strong> acts on files. <strong>Remove file link from this folder</strong> removes only the link from a custom library.</p>
+<p>Open <strong>View</strong> → <strong>Settings…</strong> → <strong>Shortcuts</strong>. Click a command button and press the new keys. Conflicts show which command already uses the shortcut. <kbd>Backspace</kbd> removes it and <kbd>Esc</kbd> cancels. Changes save immediately for this list only. <strong>Reset shortcuts</strong> restores defaults.</p>
+<figure><a class="zoom" href="bilder/musikbibliotek-meny.png" title="Enlarge image"><img width="480" src="bilder/musikbibliotek-meny.png" alt="Track menu with playback, editing and file actions"></a><figcaption>The earlier menu shown here pairs Edit with F2. Choose <strong>Edit…</strong> to edit tags. <kbd>F2</kbd> edits one cell.</figcaption></figure>
+<h3 id="kolumner">Columns</h3>
+<p>Hover over truncated cell text to read the entire value.</p>
+<ul>
+<li>Drag a header edge to resize a column or drag the header to move it.</li>
+<li>Click a header to sort.</li>
+<li>Right-click a header or use <strong>View</strong> → <strong>Columns</strong> to show or hide columns.</li>
+</ul>
+<h3 id="snabbsok">Quick search and subfolders</h3>
+<p>Type above the list to filter by file name, artist, title or album. Enable <strong>Include subfolders</strong> to search the whole branch.</p>
+<h3 id="cellredigering">Edit a cell</h3>
+<ol>
+<li>Select a cell and press <kbd>F2</kbd> or press and hold the mouse button.</li>
+<li>Type the new value.</li>
+<li>Press <kbd>Enter</kbd> to save, <kbd>Tab</kbd> to save and advance, or <kbd>Esc</kbd> to cancel.</li>
+</ol>
+<p>Artist, title, genre, BPM, key and energy tags go straight into the file. Separate artists or genres with spaces around a slash, as in <strong>Alice / Bob</strong>. Editing <strong>File name</strong> renames the file. Editing <strong>Path</strong> moves it. Use <kbd>Ctrl+Z</kbd> to <a href="#angra">undo changes</a>.</p>
+<div class="note">WAV files show the file name as the title and have no editable tags.</div>
+<h3 id="batch">Edit tags</h3>
+<p>Search by name or ID3 code, such as <strong>Grouping</strong> or <code>TIT1</code>. Embedded objects are read-only and show the description from the file when available. <strong>Key · GEOB</strong> shows the object size in bytes. Choose <strong>Key</strong> to change the musical key.</p>
+<p>Select one or more tracks. Right-click and choose <strong>Edit…</strong> or press <kbd>Ctrl+Shift+E</kbd>. You can also choose <strong>Library</strong> → <strong>Tags and file names</strong> → <strong>Edit…</strong>.</p>
+<ol>
+<li>Check <strong>Genre</strong>. The placeholder <em>&lt;multiple values&gt;</em> means the files differ. It is never saved.</li>
+<li>Use <strong>Replace</strong> to set every selected track to <code>House</code>. Leave the box empty to keep existing values. <strong>Prepend</strong> and <strong>Append</strong> keep the original text. Append <code> / Funk</code> to House for two genres. <strong>Clear tag</strong> removes the value and disables the box. Numbers can only be replaced or cleared.</li>
+<li>Choose <strong>+ Add tag</strong> and enter a name and value for a custom text tag (TXXX). Search with <kbd>Ctrl+F</kbd>. Hidden selections still apply. <strong>Reset</strong> discards the entire draft, including new tags and hidden selections.</li>
+<li>Check the counts for changed, unchanged and skipped files. <strong>Write tags</strong> or <kbd>Ctrl+Enter</kbd> updates MP3 and AIF files on disk. WAV and locked files are skipped. Press <kbd>Esc</kbd> to cancel before writing.</li>
+</ol>
+<p><kbd>Ctrl+Z</kbd> undoes all successful changes together, even after a restart. <kbd>Ctrl+Y</kbd> redoes them.</p>
+<h3 id="taggar-filnamn">Tags and file names</h3>
+<p>Select files and open <strong>Tags and file names</strong> from the context menu or the <strong>Library</strong> tab. Both commands preview changes before modifying files on disk.</p>
+<ul>
+<li><strong>Rename files from tags…</strong> uses a template such as <strong>No.</strong> - Artist - Title. <strong>No.</strong> follows the current sort order. A backslash creates a subfolder. Click <strong>Rename</strong>.</li>
+<li><strong>Read tags from file names…</strong> splits names into tags using a pattern such as Artist - Title. Type the exact separator, often a hyphen with a space on each side. Use <strong>Ignore</strong> to skip a part. Click <strong>Write tags</strong>.</li>
+<li>Drag fields to rearrange the pattern. When reading tags, <strong>Status</strong> shows which files will be updated. Files marked <strong>Tags already match</strong> or <strong>Skipped – no match</strong> stay untouched. You can still click <strong>Write tags</strong>. If nothing changes, no undo step is created.</li>
+<li>One <kbd>Ctrl+Z</kbd> undoes the entire batch.</li>
+</ul>
+<p><strong>Track number</strong> and <strong>Disc number</strong> come from the file tags. Click a number field to choose its width. When renaming or copying, track 1 normally becomes <code>01</code>, or <code>001</code> on a disc with 100 tracks. Without a total, the highest track number on the same album and disc or in the entire open playlist sets the width. <strong>No.</strong> follows list order.</p>
+<p>When reading names, <code>#</code> matches one digit, <code>?#</code> exactly two and <code>*#</code> one or more. Choose <strong>Custom pattern</strong> and enter <code>1?#</code> to read 101 as track 1 and skip 201. To read both numbers from <code>201 - Africa.mp3</code>, place Disc number with <code>#</code> immediately before Track number with <code>?#</code>, followed by <code> - </code> and Title. This gives disc 2 and track 1.</p>
+<p>Select <strong>Replace underscores with spaces</strong> to read <code>Alan_Fitzpatrick</code> as Alan Fitzpatrick. The template matches the original name first, so <code>_-_</code> still works as a separator. Existing ampersands, apostrophes and parentheses are preserved if the rest of the text matches. This option is saved with the template.</p>
+<p>Choose <strong>Convert template</strong> to start from a simple template or select <strong>Regular expression</strong>. Select part of the example name and choose <strong>Add field</strong>. Repeat for each part that varies. Assign groups to tags and check the preview. Filtering only changes which rows are visible. An error skips the entire file. Use <strong>My templates</strong> to save, open and rename templates.</p>
+<h3 id="angra">Undo and redo</h3>
+<p>The history survives a restart. It records tag edits, renames, moves, folder renames, <strong>Delete</strong>, <strong>Copy to folder</strong>, <a href="#taggar-filnamn">file name operations</a>, recycling duplicates and <strong>Genre Cleanup</strong>.</p>
+<ul>
+<li><kbd>Ctrl+Z</kbd> undoes the latest step. <kbd>Ctrl+Y</kbd> repeats it. The <strong>Undo</strong> button in the title bar undoes the last step. The arrow beside it opens a menu with both <strong>Undo</strong> and <strong>Redo</strong>. When only <strong>Redo</strong> is available, the button is dimmed and the arrow stays active.</li>
+<li><strong>Delete (Recycle Bin)</strong> or <kbd>Delete</kbd> moves selected files to the Recycle Bin. Custom libraries contain links, so the delete command is unavailable there.</li>
+<li><strong>View</strong> → <strong>Settings…</strong> → <strong>Undo</strong> → <strong>Show history…</strong> opens <strong>Undo history</strong>. Undo or redo an earlier step, or just the files checked under <strong>Select</strong>.</li>
+</ul>
+<h3 id="tangenter">Track list shortcuts</h3>
+<table>
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td><kbd>Enter</kbd></td><td>Open in the default Windows player.</td></tr>
+<tr><td><kbd>Ctrl+C</kbd></td><td>Copy selected files to paste into File Explorer.</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Edit the current cell.</td></tr>
+<tr><td><kbd>Ctrl+Shift+E</kbd></td><td><a href="#batch">Edit tags</a></td></tr>
+<tr><td><kbd>F5</kbd></td><td>Refresh the folder.</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Move selected files to the Recycle Bin.</td></tr>
+<tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Undo or redo the last step.</td></tr>
+</table>
+<h2 id="avancerad-sokning">Advanced search</h2>
+<p>Build a search one rule at a time, as shown here with file size and modification date. Each rule narrows or expands the results. Scroll longer sets of rules above the matches.</p>
+<figure><a class="zoom" href="bilder/avancerad-sokning.png" title="Enlarge image"><img width="540" src="bilder/avancerad-sokning.png" alt="Search by file size and modification date"></a><figcaption>Files over 10 MB modified on or after 1 February 2026.</figcaption></figure>
+<ol>
+<li>Open <strong>Advanced search</strong>.</li>
+<li>Set <strong>Operator</strong> to <strong>And</strong> for both conditions, <strong>Or</strong> for either, or <strong>Not</strong> to exclude matches from the next rule.</li>
+<li>Choose a <strong>Field</strong> such as genre, BPM or energy.</li>
+<li>Choose a <strong>Comparison</strong>. Options depend on the field.</li>
+<li>Enter a <strong>Value</strong> and press <kbd>Enter</kbd> or click <strong>Add</strong>.</li>
+</ol>
+<ul>
+<li>Exclude remixes with <strong>And</strong> → <strong>Title</strong> → <strong>Does not contain</strong> → Remix or <strong>Not</strong> → <strong>Title</strong> → <strong>Contains</strong> → Remix. Two negatives in the same step cancel each other.</li>
+<li>Use <strong>Path</strong> and <strong>Starts with</strong> to search within D:\Music\House\, for example.</li>
+<li>Find large files with <strong>Size</strong> → <strong>Greater than</strong> → 10 MB. Use B, kB, MB or GB. The default is MB.</li>
+<li>The second rule shown is <strong>And → Modified → Newer than → 2026-01-31</strong>. Select <strong>Modified</strong> or <strong>Created</strong> and use <strong>Calendar</strong> or type 2026-01-31. <strong>Newer than</strong> starts the following day. <strong>Older than</strong> ends the previous day.</li>
+<li>In <strong>Duration</strong>, 3:30 means three minutes and thirty seconds. <strong>Greater than</strong> and <strong>Less than</strong> also work for BPM, year, energy, track number and disc number.</li>
+<li><strong>Undo step</strong> brings back the last rule for editing.</li>
+<li><strong>Clear</strong> removes all rules.</li>
+<li><strong>Save</strong> stores the search as a virtual folder under <strong>All libraries</strong>, for example “Sök 2026-05-01”.</li>
+</ul>
+<h2 id="dockning">Docking panels</h2>
+<p>Hide, move or float <strong>Library</strong> and <strong>Player</strong> to make room for the list.</p>
+<figure><a class="zoom" href="bilder/dockning.png" title="Enlarge image"><img width="500" src="bilder/dockning.png" alt="Library panel collapsed against the left edge"></a><figcaption>The library is available as an edge tab.</figcaption></figure>
+<ul>
+<li>Click the pin in the header or choose <strong>View</strong> → <strong>Auto-hide</strong>. Hover over the edge tab or click it to show the panel temporarily.</li>
+<li>Click the pin again or use <strong>View</strong> → <strong>Pin</strong> to keep the panel open.</li>
+<li>Drag the divider to resize a panel.</li>
+<li>Drag a panel header onto a docking target to move it.</li>
+<li>To restore <strong>Player</strong> below the tracks, drag its title bar over <strong>Music library</strong>. Release on the lower outer arrow of the central guide when the preview appears below the list.</li>
+<li>Use <strong>View</strong> → <strong>Float folders</strong> for a separate window and <strong>View</strong> → <strong>Dock folders</strong> to dock it again.</li>
+<li>Reopen <strong>Library</strong> with <strong>View</strong> → <strong>Library folders</strong>. The player cannot be closed.</li>
+</ul>
+<p>To change the theme, go to <strong>View</strong> → <strong>Settings…</strong>. See <a href="#installningar">Settings</a>.</p>
+<h2 id="installningar">Settings</h2>
+<p>Open <strong>View</strong> → <strong>Settings…</strong> and select a category on the left. Changes apply and save immediately. Click <strong>Close</strong> when finished.</p>
+<figure><a class="zoom" href="bilder/installningar.png" title="Enlarge image"><img width="370" src="bilder/installningar.png" alt="Appearance settings with English selected"></a><figcaption>Choose the language, theme and accent colour here.</figcaption></figure>
+<h3 id="sprak">Change language</h3>
+<p>Go to <strong>View</strong> → <strong>Settings…</strong> → <strong>Appearance</strong> → <strong>Language</strong> and choose English, Español or Svenska. In Spanish, use <strong>Ver → Configuración… → Apariencia → Idioma</strong>. In Swedish, use <strong>Visa → Inställningar… → Utseende → Språk</strong>.</p>
+<p>Buttons and menus change immediately and the choice persists after restart. File names, tags and saved searches keep their contents. In advanced search, <strong>And</strong>, <strong>Or</strong> and <strong>Not</strong> correspond to Swedish <strong>Och</strong>, <strong>Eller</strong> and <strong>Inte</strong>.</p>
+<h3 id="ovriga-installningar">Other settings</h3>
+<ul>
+<li>In <strong>Appearance</strong>, choose <strong>Light</strong>, <strong>Dark</strong> or <strong>Use Windows theme</strong> and set <strong>Accent color</strong>. <strong>Reset window layout</strong> restores the original arrangement of panels.</li>
+<li><strong>Columns</strong> controls which columns appear. <strong>Reset columns</strong> restores widths, order and visibility.</li>
+<li><strong>Scanning</strong> controls <strong>Background scanning</strong> and <strong>Subfolders</strong>.</li>
+<li><strong>Files and folders</strong> opens the data and log folders. Old logs expire at startup after the specified number of days. Select <strong>Browse…</strong> to choose a QuickPlay executable. Leave the field blank to use QuickPlay next to MyLibrary. The default path appears below.</li>
+<li>In <strong>Undo</strong>, set <strong>Confirm deletion</strong> and history limits in days and MB. Use <strong>Clear history</strong>, <strong>Show history…</strong> and <strong>Location</strong> to manage saved changes.</li>
+<li>To customise <strong>Shortcuts</strong> for the track list, click a command button and press the new keys.</li>
+</ul>
+<h2 id="dubletter">Find duplicates</h2>
+<p>Locate tracks stored in several places after repeated downloads. The results are saved in a virtual folder for review.</p>
+<h3 id="dubletter-steg1">Step 1 · Source and fields</h3>
+<figure><a class="zoom" href="bilder/dubletter-steg1.png" title="Enlarge image"><img width="340" src="bilder/dubletter-steg1.png" alt="Duplicate search with Artist and Title selected"></a><figcaption>The search compares Artist and Title across All libraries.</figcaption></figure>
+<ol>
+<li>Choose <strong>Library</strong> → <strong>Find duplicates…</strong> or right-click a folder.</li>
+<li>Select a source and matching fields, such as Artist and Title or File size. Use at least one file field or two tag fields. Duration compares whole seconds, Folder path excludes the file name and Read error compares error messages.</li>
+<li>Click <strong>Next</strong>.</li>
+</ol>
+<h3 id="dubletter-steg2">Step 2 · Review and search</h3>
+<figure><a class="zoom" href="bilder/dubletter-steg2.png" title="Enlarge image"><img width="340" src="bilder/dubletter-steg2.png" alt="Summary of the selected source and matching fields"></a><figcaption>Check the criteria before running the search.</figcaption></figure>
+<p>Click <strong>Find</strong>. The result appears under <strong>Library</strong> as a virtual folder named “Dublett sök YYYY-MM-DD”.</p>
+<h3 id="dubletter-steg3">Step 3 · Open duplicates</h3>
+<figure><a class="zoom" href="bilder/dubletter-granska.png" title="Enlarge image"><img width="540" src="bilder/dubletter-granska.png" alt="Duplicate review showing three groups and three marked copies"></a><figcaption>Three groups and three marked files. In the first group, Don't Go (Original Mix) - Copy.aif is marked.</figcaption></figure>
+<ol>
+<li>Right-click the results folder and choose <strong>Open duplicates…</strong>.</li>
+<li>Select a file and use <strong>Listen</strong>, <kbd>Enter</kbd> or a double-click to preview it. <strong>Listen</strong> and <strong>Find and mark…</strong> are beside the path below the list.</li>
+<li>Right-click a copy and select <strong>Mark file</strong> or press <kbd>Space</kbd>. <strong>Selection</strong> shows <strong>● Marked</strong>. Use <strong>Find and mark…</strong> (+ or −) to mark or unmark several files. <strong>Undo marking</strong> (<kbd>Ctrl+Z</kbd>) reverses the last selection change.</li>
+</ol>
+<p>To find copies like the ones shown, choose <strong>Find and mark…</strong>. Select <strong>File name</strong> and <strong>Add marks</strong>. Enter <code>copy.</code> including the dot and leave <strong>Regex</strong> unchecked. Click <strong>Preview</strong>, check the files, then click <strong>Apply</strong>.</p>
+<figure><a class="zoom" href="bilder/dubletter-markera.png" title="Enlarge image"><img width="410" src="bilder/dubletter-markera.png" alt="File name search showing three marks to change"></a><figcaption>The preview shows that three marks will change.</figcaption></figure>
+<ol start="4">
+<li>The button shows the number of marked files. Choose <strong>Recycle (3)…</strong> in this example or press <kbd>Delete</kbd>, then confirm. Windows moves the files to the Recycle Bin. If every file in a group is marked, MyLibrary asks again.</li>
+<li>Choose <strong>Close</strong>. Marks are saved for the next review.</li>
+</ol>
+<p>You can also search by size, duration, date and read error. Enter the value as shown in the list.</p>
+<p>Press <kbd>Ctrl+Z</kbd> in the main window to undo deletion. The file regains links to saved duplicate results that still exist. Groups reappear once they contain at least two files.</p>
+<h2 id="genre-cleanup">Genre Cleanup</h2>
+<p>You can merge different spellings of the same genre. In the example, one track has an extra space before Dance.</p>
+<figure><a class="zoom" href="bilder/genre-cleanup.png" title="Enlarge image"><img width="540" src="bilder/genre-cleanup.png" alt="Source genres, target genre and a preview of tag changes"></a><figcaption>The preview shows “ Dance” changing to “Dance” for one track.</figcaption></figure>
+<ol>
+<li>Select one or more <strong>Source genres</strong>. Each entry shows a track count.</li>
+<li>Choose or type a <strong>Target genre</strong>.</li>
+<li>Click <strong>Preview</strong> and check the affected files.</li>
+<li>Click <strong>Apply</strong> to write the tags to disk.</li>
+<li>Close the window with ×.</li>
+</ol>
+<h3 id="genre-tips">Tips</h3>
+<ul>
+<li>Use <strong>Filter source genres…</strong> to find spelling variants quickly.</li>
+<li><strong>Apply</strong> creates one history entry. Press <kbd>Ctrl+Z</kbd> in the main window to restore previous genres. See <a href="#angra">Undo and redo</a>.</li>
+<li><strong>Cancel</strong> stops after the current file finishes. Completed files retain the new genre.</li>
+<li><kbd>Enter</kbd> previews or applies changes.</li>
+</ul>
+<h2 id="djset">Create DJ set</h2>
+<p>Build a playlist one track at a time. MyLibrary suggests what to play next based on the last track’s key, BPM, energy and genre.</p>
+<figure><a class="zoom" href="bilder/djset.png" title="Enlarge image"><img width="540" src="bilder/djset.png" alt="DJ set with filters, suggestions, playlist and player"></a><figcaption>With Wuki’s track at 125 BPM and a range of ±4%, the list shows 15 track suggestions from ZipDJ.</figcaption></figure>
+<h3 id="djset-nytt">Start a set</h3>
+<p>Right-click a track and choose <strong>Create DJ set</strong>. This starts the playlist and sets the first reference track.</p>
+<h3 id="djset-filter">Filters</h3>
+<ul>
+<li><strong>Library</strong> selects where to search. Expand the same tree as in the main window and choose a subfolder, virtual folder or saved search to limit suggestions.</li>
+<li><strong>BPM</strong> allows tempo differences of ±2, ±4, ±6, ±8, ±16 or ±50%.</li>
+<li><strong>Half/double time</strong> includes tracks at half or twice the tempo.</li>
+<li><strong>Mix style</strong> determines which Camelot moves qualify.</li>
+<li>Select levels in <strong>Energy</strong> or use <strong>Follow reference track</strong> with ±1 (default), ±2 or ±3 steps. Selecting every level shows <strong>Energy · All</strong>.</li>
+<li>Pick a genre from the list. Click × next to any selected genre to remove it.</li>
+</ul>
+<p>Type part of a name such as <strong>house</strong> and choose <strong>Add all matches</strong>. Existing selections remain and each genre appears only once.</p>
+<figure><a class="zoom" href="bilder/djset-genre.png" title="Enlarge image"><img width="500" src="bilder/djset-genre.png" alt="Genre menu filtered by house"></a><figcaption>The search for house matches 15 genres. Choose Add all matches (15) to include them.</figcaption></figure>
+<h3 id="djset-saknas">Tracks missing BPM, key or energy</h3>
+<p>Suggestions normally require all three values. Use these options to include incomplete tracks.</p>
+<ul>
+<li><strong>No BPM</strong> in the filter row.</li>
+<li><strong>Include tracks without a key</strong> under <strong>Mix style</strong>. The button indicates that missing keys are allowed.</li>
+<li><strong>Include tracks without energy</strong> under <strong>Energy</strong>. The button indicates that missing energy values are allowed.</li>
+</ul>
+<p>Each option covers only the missing value. Known values must pass the filters. Enable both options if BPM and key are missing. A dash means the difference cannot be calculated. The status shows how many tracks were omitted for missing data. If the reference track lacks BPM or key, enable the option indicated in the status to see suggestions.</p>
+<h3 id="djset-resultat">Results and preview playback</h3>
+<p>Compare mix style, BPM and energy differences. Press <kbd>Space</kbd> to preview. Four coloured bars at the left of the library, results and playlist identify the loaded track. They move during playback and stop when paused. Use <strong>Add</strong>, double-click or press <kbd>Enter</kbd> to add a track.</p>
+<h3 id="djset-spellista">Playlist</h3>
+<ul>
+<li>Drag the move handle to reorder tracks. The bin icon removes a track from the playlist.</li>
+<li>Below the list you can see the track count and total playing time.</li>
+<li>Select a playlist track to load it. Click <strong>Play</strong> to start from the beginning even if a suggestion is playing.</li>
+<li><strong>The last track guides suggestions.</strong> Adding, moving or removing it refreshes the results.</li>
+</ul>
+<h3 id="djset-spara">Save, close and edit again</h3>
+<ol>
+<li>Fill in <strong>Playlist name</strong> and click <strong>Save playlist</strong>.</li>
+<li>Close the window. The playlist appears with ♫ in <strong>Library</strong>.</li>
+<li>Right-click the playlist and choose <strong>Edit playlist</strong> to continue later.</li>
+</ol>
+<h2 id="planera-set">Plan a DJ set</h2>
+<p>Think about how each transition will feel. Match key, tempo and energy to shape the set.</p>
+<h3 id="planera-key">Key</h3>
+<p>Start with the same Camelot code, a neighbouring number (8A → 9A) or a change of letter (8A → 8B). Try two steps or a diagonal move for contrast. When keys clash, blend breakdowns and intros and trust your ears.</p>
+<h3 id="planera-bpm">BPM</h3>
+<table>
+<tr><th>Difference</th><th>Guide</th></tr>
+<tr><td>±2%</td><td>Ideal</td></tr>
+<tr><td>±4%</td><td>Usually fine</td></tr>
+<tr><td>±6%</td><td>Borderline</td></tr>
+<tr><td>±8%</td><td>Last resort</td></tr>
+</table>
+<p>For larger gaps, try half or double time, change tempo gradually across several tracks, lock the key or make a hard cut.</p>
+<h3 id="planera-energi">Energy</h3>
+<p>Give the crowd time to recover between peaks. Try these energy curves.</p>
+<ul>
+<li><strong>Warm-up</strong> · 5, 5, 6, 6, 7, 6, 6, 7, 8 … Build slowly and leave room for the headliner.</li>
+<li><strong>Peak time</strong> · 8, 8, 6, 7, 6, 7, 9, 7 … Maintain a high baseline with clear dips.</li>
+<li><strong>Closing</strong> · 7, 8, 7, 6, 6, 5, 5, 4 … Ease the energy down.</li>
+</ul>
+<h3 id="planera-fraser">Phrasing and preparation</h3>
+<ul>
+<li>Start the next track at a phrase boundary, typically every 8, 16 or 32 bars.</li>
+<li>Blend an outro into an intro for a smooth change or cut from drop to drop for impact.</li>
+<li>Set cue points at the intro, breakdown, drop and outro.</li>
+<li>Check key, BPM and energy in MyLibrary. Prepare more tracks than you expect to play.</li>
+</ul>
+<h2 id="fordjupning">Further reading</h2>
+<p>These notes summarise techniques from Mixed In Key. Follow the links for the original guides.</p>
+<h3 id="energy-level">Energy level</h3>
+<p>Rate tracks from 1 to 10 and sort your playlist by energy. Changes of one level at a time can help a build feel natural.</p>
+<p class="source">Source · <a href="https://mixedinkey.com/harmonic-mixing-guide/sorting-playlists-by-energy-level/">Mixed In Key – Sorting playlists by energy level</a></p>
+<h3 id="camelot">Camelot Wheel and “spin the wheel”</h3>
+<p>Camelot labels each key with a number from 1 to 12 and a letter, A for minor or B for major. Try the same code, an adjacent number or the same number with the opposite letter. Larger jumps around the wheel can shift the mood or raise energy.</p>
+<figure><a class="zoom" href="../../CamelotWheel-Official.webp" title="Enlarge image"><img width="400" src="../../CamelotWheel-Official.webp" alt="Wheel showing keys and Camelot codes 1A through 12B"></a><figcaption>Camelot Wheel by Mixed In Key.</figcaption></figure>
+<figure><a class="zoom" href="../../Camelot-Wheel-Chart.webp" title="Enlarge image"><img width="480" src="../../Camelot-Wheel-Chart.webp" alt="Compatible Camelot codes for each starting key and transition type"></a><figcaption>Harmonic mixing chart by Mixed In Key.</figcaption></figure>
+<p class="source">Source · <a href="https://mixedinkey.com/harmonic-mixing-guide/">Mixed In Key – Harmonic mixing guide</a></p>
+<h3 id="energy-boost">Energy boost</h3>
+<p>Move two steps clockwise, for example 8A → 10A. Save this lift for occasional use, perhaps once every 20–30 minutes, so it still surprises the crowd.</p>
+<p class="source">Source · <a href="https://mixedinkey.com/harmonic-mixing-guide/energy-boost-dj-mixing-tutorial/">Mixed In Key – Energy boost mixing</a></p>
+<h3 id="jaws-mix">Jaws mix</h3>
+<p>Go down five steps, for example 8A → 3A, for a darker change that builds tension before a big drop.</p>
+<p class="source">Source · <a href="https://mixedinkey.com/jaws-mix/">Mixed In Key – Jaws mix</a></p>
+<h3 id="pay-attention-mix">Pay attention mix</h3>
+<p>Go down three steps or up nine to catch the crowd’s attention with an unexpected but musical change.</p>
+<p class="source">Source · <a href="https://mixedinkey.com/pay-attention-mix/">Mixed In Key – Pay attention mix</a></p>
+<p>Learn more at <a href="https://mixedinkey.com/harmonic-mixing-guide/">https://mixedinkey.com/harmonic-mixing-guide/</a> and <a href="https://mixedinkey.com/camelot-wheel/">https://mixedinkey.com/camelot-wheel/</a></p>
+</main>
+</div>
+</body>
+</html>

@@ -13,7 +13,7 @@ internal static class WindowLayout
     {
         if(placement!=null && (!double.IsFinite(placement.Left) || !double.IsFinite(placement.Top) ||
             !double.IsFinite(placement.Width) || !double.IsFinite(placement.Height) || placement.Width<=0 || placement.Height<=0))
-            throw new InvalidDataException("Den sparade fönsterplaceringen är ogiltig.");
+            throw new InvalidDataException(UiText.Current["InvalidSavedWindowPosition"]);
         var screen=Monitors.All().FirstOrDefault(item=>item.DeviceName==placement?.Screen) is {DeviceName:not null} saved ? saved : Monitors.FromRectangle(bounds);
         var minimum=new SW.Size(window.MinWidth,window.MinHeight);
         window.WindowStartupLocation=SW.WindowStartupLocation.Manual;

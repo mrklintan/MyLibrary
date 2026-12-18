@@ -14,7 +14,7 @@ internal sealed class BusyDialog : Ui.FluentWindow
     BusyDialog(string title,Func<IProgress<string>,Task> work)
     {
         Title=title;
-        Width=440;MinHeight=0;SizeToContent=SW.SizeToContent.Height;ResizeMode=SW.ResizeMode.NoResize;
+        Width=440;MinHeight=120;SizeToContent=SW.SizeToContent.Height;
         var bar=new Controls.ProgressBar{Height=4,IsIndeterminate=true};
         SW.Automation.AutomationProperties.SetName(bar,title);
         var text=new Controls.TextBlock{Margin=new SW.Thickness(0,8,0,0),Visibility=SW.Visibility.Collapsed};

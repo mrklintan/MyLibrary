@@ -1,0 +1,730 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="View" xml:space="preserve"><value>View</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="OpenSettings" xml:space="preserve"><value>Settings…</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="StartupTitle" xml:space="preserve"><value>MyLibrary – startup failed</value></data>
+  <data name="StartupMessage" xml:space="preserve"><value>MyLibrary could not start</value></data>
+  <data name="SaveError" xml:space="preserve"><value>Could not save settings. {0}</value></data>
+  <data name="JoinAnd" xml:space="preserve"><value>And</value></data>
+  <data name="JoinOr" xml:space="preserve"><value>Or</value></data>
+  <data name="JoinNot" xml:space="preserve"><value>Not</value></data>
+  <data name="CommonFields" xml:space="preserve"><value>Common fields</value></data>
+  <data name="FileName" xml:space="preserve"><value>File name</value></data>
+  <data name="Artist" xml:space="preserve"><value>Artist</value></data>
+  <data name="Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Album" xml:space="preserve"><value>Album</value></data>
+  <data name="AlbumArtist" xml:space="preserve"><value>Album artist</value></data>
+  <data name="Comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Genre" xml:space="preserve"><value>Genre</value></data>
+  <data name="DiscNumber" xml:space="preserve"><value>Disc number</value></data>
+  <data name="TrackNumber" xml:space="preserve"><value>Track number</value></data>
+  <data name="Composer" xml:space="preserve"><value>Composer</value></data>
+  <data name="BPM" xml:space="preserve"><value>BPM</value></data>
+  <data name="Key" xml:space="preserve"><value>Key</value></data>
+  <data name="Energy" xml:space="preserve"><value>Energy</value></data>
+  <data name="Path" xml:space="preserve"><value>Path</value></data>
+  <data name="Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Modified" xml:space="preserve"><value>Modified</value></data>
+  <data name="Created" xml:space="preserve"><value>Created</value></data>
+  <data name="ReadError" xml:space="preserve"><value>Read error</value></data>
+  <data name="Contains" xml:space="preserve"><value>Contains</value></data>
+  <data name="DoesNotContain" xml:space="preserve"><value>Does not contain</value></data>
+  <data name="StartsWith" xml:space="preserve"><value>Starts with</value></data>
+  <data name="IsExactly" xml:space="preserve"><value>Is exactly</value></data>
+  <data name="GreaterThan" xml:space="preserve"><value>Greater than</value></data>
+  <data name="LessThan" xml:space="preserve"><value>Less than</value></data>
+  <data name="NewerThan" xml:space="preserve"><value>Newer than</value></data>
+  <data name="OlderThan" xml:space="preserve"><value>Older than</value></data>
+  <data name="DuplicateGroup" xml:space="preserve"><value>Duplicate group</value></data>
+  <data name="MixStyle" xml:space="preserve"><value>Mix style</value></data>
+  <data name="BPMDifference" xml:space="preserve"><value>BPM difference</value></data>
+  <data name="EnergyDifference" xml:space="preserve"><value>Energy difference</value></data>
+  <data name="BrokenLink" xml:space="preserve"><value>Broken link</value></data>
+  <data name="Selection" xml:space="preserve"><value>Selection</value></data>
+  <data name="Bytes" xml:space="preserve"><value>Bytes</value></data>
+  <data name="ValueMB" xml:space="preserve"><value>Value (MB)</value></data>
+  <data name="TimeMSs" xml:space="preserve"><value>Time (m:ss)</value></data>
+  <data name="YYYYMMDD" xml:space="preserve"><value>YYYY-MM-DD</value></data>
+  <data name="Value" xml:space="preserve"><value>Value</value></data>
+  <data name="SizeHint" xml:space="preserve"><value>Enter e.g. 10.5 MB, 500 kB or 1 GB. The default unit is MB.</value></data>
+  <data name="DurationHint" xml:space="preserve"><value>Enter seconds, minutes and seconds (3:30) or hours (1:02:30).</value></data>
+  <data name="DateHint" xml:space="preserve"><value>Pick a date or enter YYYY-MM-DD. The comparison covers the entire day.</value></data>
+  <data name="PathHint" xml:space="preserve"><value>Enter a full or partial path, including any folder separators.</value></data>
+  <data name="NumberHint" xml:space="preserve"><value>Enter a whole number of zero or more.</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Enter a search term and press Enter.</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>Enter TOM to find empty values. Use Does not contain to find filled values.</value></data>
+  <data name="AdvancedSearch" xml:space="preserve"><value>Advanced search</value></data>
+  <data name="SearchCriteria" xml:space="preserve"><value>Search criteria</value></data>
+  <data name="Operator" xml:space="preserve"><value>Operator</value></data>
+  <data name="Field" xml:space="preserve"><value>Field</value></data>
+  <data name="Comparison" xml:space="preserve"><value>Comparison</value></data>
+  <data name="Calendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="UndoStep" xml:space="preserve"><value>Undo step</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="ActiveSearchRules" xml:space="preserve"><value>Active search rules</value></data>
+  <data name="MyLibraryMusicLibrary" xml:space="preserve"><value>MyLibrary · Music library</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Library" xml:space="preserve"><value>Library</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Add folder</value></data>
+  <data name="NewLibrary" xml:space="preserve"><value>New library…</value></data>
+  <data name="Scanning" xml:space="preserve"><value>Scanning</value></data>
+  <data name="BackgroundScanning" xml:space="preserve"><value>Background scanning</value></data>
+  <data name="Tools" xml:space="preserve"><value>Tools</value></data>
+  <data name="FindDuplicates" xml:space="preserve"><value>Find duplicates…</value></data>
+  <data name="GenreCleanup" xml:space="preserve"><value>Genre cleanup…</value></data>
+  <data name="TagsAndFileNames" xml:space="preserve"><value>Tags and file names</value></data>
+  <data name="RenameFilesFromTags" xml:space="preserve"><value>Rename files from tags…</value></data>
+  <data name="ReadTagsFromFileNames" xml:space="preserve"><value>Read tags from file names…</value></data>
+  <data name="Panels" xml:space="preserve"><value>Panels</value></data>
+  <data name="LibraryFolders" xml:space="preserve"><value>Library folders</value></data>
+  <data name="Columns" xml:space="preserve"><value>Columns</value></data>
+  <data name="SearchFileNameArtistTitleAlbum" xml:space="preserve"><value>Search file name, artist, title, album</value></data>
+  <data name="SearchLibrary" xml:space="preserve"><value>Search library</value></data>
+  <data name="IncludeSubfolders" xml:space="preserve"><value>Include subfolders</value></data>
+  <data name="FileCount" xml:space="preserve"><value>File count</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="SavingSearchResults" xml:space="preserve"><value>Saving search results…</value></data>
+  <data name="ScanningFiles" xml:space="preserve"><value>Scanning files</value></data>
+  <data name="Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="AutoHide" xml:space="preserve"><value>Auto-hide</value></data>
+  <data name="DockFolders" xml:space="preserve"><value>Dock folders</value></data>
+  <data name="FloatFolders" xml:space="preserve"><value>Float folders</value></data>
+  <data name="Player" xml:space="preserve"><value>Player</value></data>
+  <data name="MusicLibrary" xml:space="preserve"><value>Music library</value></data>
+  <data name="MusicFiles" xml:space="preserve"><value>Music files</value></data>
+  <data name="DJPlaylist" xml:space="preserve"><value>DJ playlist</value></data>
+  <data name="CustomLibrary" xml:space="preserve"><value>Custom library</value></data>
+  <data name="VirtualFolder" xml:space="preserve"><value>Virtual folder</value></data>
+  <data name="NewLibraryText" xml:space="preserve"><value>New library</value></data>
+  <data name="NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="EditPlaylist" xml:space="preserve"><value>Edit playlist</value></data>
+  <data name="NewFolderText" xml:space="preserve"><value>New folder…</value></data>
+  <data name="RenamePlaylist" xml:space="preserve"><value>Rename playlist…</value></data>
+  <data name="RenameLibrary" xml:space="preserve"><value>Rename library…</value></data>
+  <data name="RenameFolder" xml:space="preserve"><value>Rename folder…</value></data>
+  <data name="Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="RepairBrokenLinks" xml:space="preserve"><value>Repair broken links…</value></data>
+  <data name="DeletePlaylist" xml:space="preserve"><value>Delete playlist…</value></data>
+  <data name="RemoveLibrary" xml:space="preserve"><value>Remove library…</value></data>
+  <data name="RemoveFolder" xml:space="preserve"><value>Remove folder…</value></data>
+  <data name="RemoveLibraryText" xml:space="preserve"><value>Remove library…  </value></data>
+  <data name="OpenFileExplorer" xml:space="preserve"><value>Open File Explorer</value></data>
+  <data name="OpenWithQuickPlay" xml:space="preserve"><value>Open with QuickPlay</value></data>
+  <data name="RenameLibraryFolder" xml:space="preserve"><value>Rename library folder…</value></data>
+  <data name="RenameFolderOnDisk" xml:space="preserve"><value>Rename folder on disk…</value></data>
+  <data name="RepairBrokenLink" xml:space="preserve"><value>Repair broken link…</value></data>
+  <data name="SaveSearch" xml:space="preserve"><value>Save search</value></data>
+  <data name="AllLibraries" xml:space="preserve"><value>All libraries</value></data>
+  <data name="AllLibrariesText" xml:space="preserve"><value>All libraries</value></data>
+  <data name="OpenDuplicates" xml:space="preserve"><value>Open duplicates…</value></data>
+  <data name="RemoveLibraryTextText" xml:space="preserve"><value>Remove library</value></data>
+  <data name="RenameLibraryText" xml:space="preserve"><value>Rename library</value></data>
+  <data name="RenameLibraryFolderText" xml:space="preserve"><value>Rename library folder</value></data>
+  <data name="ChooseALibraryFolder" xml:space="preserve"><value>Choose a library folder</value></data>
+  <data name="Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="UseWindowsTheme" xml:space="preserve"><value>Use Windows theme</value></data>
+  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="AccentColor" xml:space="preserve"><value>Accent color</value></data>
+  <data name="ResetWindowLayout" xml:space="preserve"><value>Reset window layout</value></data>
+  <data name="WindowsAccentColor" xml:space="preserve"><value>Windows accent color</value></data>
+  <data name="Blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Red" xml:space="preserve"><value>Red</value></data>
+  <data name="Orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="ResetColumns" xml:space="preserve"><value>Reset columns</value></data>
+  <data name="ShowColumns" xml:space="preserve"><value>Show columns</value></data>
+  <data name="Subfolders" xml:space="preserve"><value>Subfolders</value></data>
+  <data name="FilesAndFolders" xml:space="preserve"><value>Files and folders</value></data>
+  <data name="FileNotFound" xml:space="preserve"><value>File not found.</value></data>
+  <data name="ChooseQuickPlay" xml:space="preserve"><value>Choose QuickPlay</value></data>
+  <data name="DeleteOlderErrorLogsDays" xml:space="preserve"><value>Delete older error logs, days</value></data>
+  <data name="DataFolder" xml:space="preserve"><value>Data folder</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="OpenDataFolder" xml:space="preserve"><value>Open data folder</value></data>
+  <data name="LogFolder" xml:space="preserve"><value>Log folder</value></data>
+  <data name="OpenLogFolder" xml:space="preserve"><value>Open log folder</value></data>
+  <data name="DeleteErrorLogsOlderThanDays" xml:space="preserve"><value>Delete error logs older than (days)</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="BrowseForQuickPlay" xml:space="preserve"><value>Browse for QuickPlay</value></data>
+  <data name="LeaveBlankToUseQuickPlayNextToMyLibrary" xml:space="preserve"><value>Leave blank to use QuickPlay next to MyLibrary.</value></data>
+  <data name="ChooseUndoHistoryFolder" xml:space="preserve"><value>Choose undo history folder</value></data>
+  <data name="ShowHistory" xml:space="preserve"><value>Show history…</value></data>
+  <data name="ClearHistory" xml:space="preserve"><value>Clear history</value></data>
+  <data name="ConfirmDeletion" xml:space="preserve"><value>Confirm deletion</value></data>
+  <data name="KeepHistoryForDays" xml:space="preserve"><value>Keep history for (days)</value></data>
+  <data name="KeepHistoryDays" xml:space="preserve"><value>Keep history, days</value></data>
+  <data name="MaximumSizeMB" xml:space="preserve"><value>Maximum size (MB)</value></data>
+  <data name="MaximumSizeMBText" xml:space="preserve"><value>Maximum size, MB</value></data>
+  <data name="HistorySize" xml:space="preserve"><value>History size</value></data>
+  <data name="Location" xml:space="preserve"><value>Location</value></data>
+  <data name="UndoHistoryLocation" xml:space="preserve"><value>Undo history location</value></data>
+  <data name="OpenUndoHistoryFolder" xml:space="preserve"><value>Open undo history folder</value></data>
+  <data name="Change" xml:space="preserve"><value>Change…</value></data>
+  <data name="ChangeUndoHistoryLocation" xml:space="preserve"><value>Change undo history location</value></data>
+  <data name="Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="ForTheMusicLibraryTrackListClickAButtonA" xml:space="preserve"><value>For the music library track list. Click a button and press the keys. Backspace removes the shortcut. Esc cancels.</value></data>
+  <data name="ResetShortcuts" xml:space="preserve"><value>Reset shortcuts</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="PressKeys" xml:space="preserve"><value>Press keys…</value></data>
+  <data name="ChooseALetterDigitF1F12SpaceEnterOrDelet" xml:space="preserve"><value>Choose a letter, digit, F1–F12, Space, Enter or Delete, optionally with Ctrl and Shift.</value></data>
+  <data name="ThisKeyIsReservedOrUnsupportedChooseAnot" xml:space="preserve"><value>This key is reserved or unsupported. Choose another.</value></data>
+  <data name="Listen" xml:space="preserve"><value>Listen</value></data>
+  <data name="CreateDJSet" xml:space="preserve"><value>Create DJ set</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="ShowInFileExplorer" xml:space="preserve"><value>Show in File Explorer</value></data>
+  <data name="RenameText" xml:space="preserve"><value>Rename…</value></data>
+  <data name="DeleteRecycleBin" xml:space="preserve"><value>Delete (Recycle Bin)</value></data>
+  <data name="RemoveFileLinkFromThisFolder" xml:space="preserve"><value>Remove file link from this folder</value></data>
+  <data name="ReviewDuplicateGroup" xml:space="preserve"><value>Review duplicate group…</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Space" xml:space="preserve"><value>Space</value></data>
+  <data name="TheColumnNoLongerExists" xml:space="preserve"><value>The column no longer exists.</value></data>
+  <data name="AtLeastOneColumnMustBeVisible" xml:space="preserve"><value>At least one column must be visible.</value></data>
+  <data name="HistorySizeSummary" xml:space="preserve"><value>{0:N0} steps, {1:N1} MB</value></data>
+  <data name="ShortcutConflict" xml:space="preserve"><value>{0} is already assigned to {1}. Choose another shortcut.</value></data>
+  <data name="Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Text1File" xml:space="preserve"><value>1 file</value></data>
+  <data name="ScanningPaused" xml:space="preserve"><value>Scanning paused.</value></data>
+  <data name="ScanCanceled" xml:space="preserve"><value>Scan canceled.</value></data>
+  <data name="ScanningLibrary" xml:space="preserve"><value>Scanning library…</value></data>
+  <data name="ChooseAddFolderToGetStarted" xml:space="preserve"><value>Choose Add folder to get started.</value></data>
+  <data name="ResumeScan" xml:space="preserve"><value>Resume scan</value></data>
+  <data name="PauseScan" xml:space="preserve"><value>Pause scan</value></data>
+  <data name="ScanNow" xml:space="preserve"><value>Scan now</value></data>
+  <data name="TheFileNoLongerExists" xml:space="preserve"><value>The file no longer exists.</value></data>
+  <data name="QuickPlayIsMissingFromTheQuickPlaySubfol" xml:space="preserve"><value>QuickPlay is missing from the QuickPlay subfolder.</value></data>
+  <data name="QuickPlayWasNotFoundAtThePathInSettings" xml:space="preserve"><value>QuickPlay was not found at the path in Settings.</value></data>
+  <data name="RemoveFolderText" xml:space="preserve"><value>Remove folder</value></data>
+  <data name="TheFolderHasAlreadyBeenRemovedFromTheLib" xml:space="preserve"><value>The folder has already been removed from the library.</value></data>
+  <data name="MusicFilesWillRemainOnDisk" xml:space="preserve"><value> Music files will remain on disk.</value></data>
+  <data name="ConfirmRemoval" xml:space="preserve"><value>Confirm removal</value></data>
+  <data name="ArtistTitle" xml:space="preserve"><value>Artist + Title</value></data>
+  <data name="TitleAlbum" xml:space="preserve"><value>Title + Album</value></data>
+  <data name="Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="RepairSelected" xml:space="preserve"><value>Repair selected</value></data>
+  <data name="RepairBrokenLinksText" xml:space="preserve"><value>Repair broken links</value></data>
+  <data name="SearchPhysicalLibrary" xml:space="preserve"><value>Search physical library</value></data>
+  <data name="MatchAllSelectedFields" xml:space="preserve"><value>Match all selected fields</value></data>
+  <data name="NoBrokenLinksInThisFolderOrItsSubfolders" xml:space="preserve"><value>No broken links in this folder or its subfolders.</value></data>
+  <data name="PreviewToFindReplacementFiles" xml:space="preserve"><value>Preview to find replacement files.</value></data>
+  <data name="Searching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="NoMatchesTryOtherFieldsOrAnotherLibrary" xml:space="preserve"><value>No matches. Try other fields or another library.</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RecycleBin" xml:space="preserve"><value>Recycle Bin</value></data>
+  <data name="Undone" xml:space="preserve"><value>Undone</value></data>
+  <data name="PartiallyUndone" xml:space="preserve"><value>Partially undone</value></data>
+  <data name="Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="FilterByFileName" xml:space="preserve"><value>Filter by file name</value></data>
+  <data name="UndoStepText" xml:space="preserve"><value>Undo step</value></data>
+  <data name="RemoveFromHistory" xml:space="preserve"><value>Remove from history</value></data>
+  <data name="UndoHistory" xml:space="preserve"><value>Undo history</value></data>
+  <data name="Step" xml:space="preserve"><value>Step</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Select" xml:space="preserve"><value>Select</value></data>
+  <data name="File" xml:space="preserve"><value>File</value></data>
+  <data name="Before" xml:space="preserve"><value>Before</value></data>
+  <data name="After" xml:space="preserve"><value>After</value></data>
+  <data name="FilesInThisStep" xml:space="preserve"><value>Files in this step</value></data>
+  <data name="RedoStep" xml:space="preserve"><value>Redo step</value></data>
+  <data name="HistoryIsEmpty" xml:space="preserve"><value>History is empty.</value></data>
+  <data name="SelectFilesToUndoOrRedoOnlyThoseFilesLea" xml:space="preserve"><value>Select files to undo or redo only those files. Leave all unchecked for the full step.</value></data>
+  <data name="Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="CouldNotSaveUndoHistory" xml:space="preserve"><value>Could not save undo history. </value></data>
+  <data name="NothingToUndo" xml:space="preserve"><value>Nothing to undo</value></data>
+  <data name="NothingToRedo" xml:space="preserve"><value>Nothing to redo</value></data>
+  <data name="Undid" xml:space="preserve"><value>Undid</value></data>
+  <data name="Redid" xml:space="preserve"><value>Redid</value></data>
+  <data name="ClearAllUndoHistoryFilesWillStayUnchange" xml:space="preserve"><value>Clear all undo history? Files will stay unchanged.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="MovingToRecycleBin" xml:space="preserve"><value>Moving to Recycle Bin</value></data>
+  <data name="FileCountText" xml:space="preserve"><value>{0:N0} files</value></data>
+  <data name="ScanSummary" xml:space="preserve"><value>Last scan {0:t}   ·   {1} changes   ·   {2} read errors   {3}</value></data>
+  <data name="ScanProgress" xml:space="preserve"><value>Scanning {0}</value></data>
+  <data name="ScanError" xml:space="preserve"><value>Scan: {0}</value></data>
+  <data name="RepairMatches" xml:space="preserve"><value>{0} matches. Press Space to select replacement files.</value></data>
+  <data name="ConfirmRemoveTree" xml:space="preserve"><value>Remove {0} with ALL subfolders and their links?</value></data>
+  <data name="ConfirmRemoveFolder" xml:space="preserve"><value>Remove {0} and its {1} file links?</value></data>
+  <data name="ConfirmRemoveLibrary" xml:space="preserve"><value>Remove library {0} with all result folders? Music files will stay on disk.</value></data>
+  <data name="ConfirmRemoveRoot" xml:space="preserve"><value>Remove this folder from the library?&#10;&#10;{0}&#10;&#10;The folder and files stay on disk.</value></data>
+  <data name="RemovedRoot" xml:space="preserve"><value>Removed {0} from the library.</value></data>
+  <data name="LinkedFiles" xml:space="preserve"><value>Linked {0} to {1}.</value></data>
+  <data name="UndoAction" xml:space="preserve"><value>Undo: {0} (Ctrl+Z)</value></data>
+  <data name="RedoAction" xml:space="preserve"><value>Redo: {0} (Ctrl+Y)</value></data>
+  <data name="AskRedo" xml:space="preserve"><value>Redo '{0}'?</value></data>
+  <data name="AskUndo" xml:space="preserve"><value>Undo '{0}'?</value></data>
+  <data name="RemoveHistoryStep" xml:space="preserve"><value>Remove '{0}' from history? Files will stay unchanged.</value></data>
+  <data name="AskDeleteFile" xml:space="preserve"><value>Move this file to the Recycle Bin?&#10;&#10;{0}</value></data>
+  <data name="AskDeleteFiles" xml:space="preserve"><value>Move {0:N0} files to the Recycle Bin?</value></data>
+  <data name="DeletedCount" xml:space="preserve"><value>Deleted {0}. Press Ctrl+Z to undo.</value></data>
+  <data name="MoveFailure" xml:space="preserve"><value>Moved {0:N0} of {1:N0} files.&#10;{2}</value></data>
+  <data name="MoveProgress" xml:space="preserve"><value>Moved {0:N0} of {1:N0} files</value></data>
+  <data name="AppliesToFiles" xml:space="preserve"><value>&#10;&#10;Applies to {0:N0} selected files.</value></data>
+  <data name="AppliesToFile" xml:space="preserve"><value>&#10;&#10;Applies to one selected file.</value></data>
+  <data name="SelectedFiles" xml:space="preserve"><value>{0:N0} files selected.</value></data>
+  <data name="SelectedFile" xml:space="preserve"><value>1 file selected.</value></data>
+  <data name="HistoryFolderMissing" xml:space="preserve"><value>Undo history folder not found:&#10;{0}&#10;&#10;History will be saved in the data folder.</value></data>
+  <data name="HistoryInterrupted" xml:space="preserve"><value>{0} stopped. History may be incorrect for files already changed.&#10;&#10;{1}</value></data>
+  <data name="FileSize" xml:space="preserve"><value>File size</value></data>
+  <data name="CreationDate" xml:space="preserve"><value>Creation date</value></data>
+  <data name="ModificationDate" xml:space="preserve"><value>Modification date</value></data>
+  <data name="LowerQuality" xml:space="preserve"><value>Lower quality</value></data>
+  <data name="HigherQuality" xml:space="preserve"><value>Higher quality</value></data>
+  <data name="Marked" xml:space="preserve"><value>● Marked</value></data>
+  <data name="FindAndMark" xml:space="preserve"><value>Find and mark…</value></data>
+  <data name="UndoMarking" xml:space="preserve"><value>Undo marking</value></data>
+  <data name="MoveToRecycleBin" xml:space="preserve"><value>Move to Recycle Bin…</value></data>
+  <data name="ReviewDuplicates" xml:space="preserve"><value>Review duplicates</value></data>
+  <data name="DuplicateGroupCount" xml:space="preserve"><value>Group {0}   ·   {1} files</value></data>
+  <data name="ShowInFileExplorerText" xml:space="preserve"><value>Show in File Explorer</value></data>
+  <data name="UnmarkFile" xml:space="preserve"><value>Unmark file</value></data>
+  <data name="MarkFile" xml:space="preserve"><value>Mark file</value></data>
+  <data name="FindAndMarkFiles" xml:space="preserve"><value>Find and mark files…</value></data>
+  <data name="FindAndUnmarkFiles" xml:space="preserve"><value>Find and unmark files…</value></data>
+  <data name="MoveSelectedFileToRecycleBin" xml:space="preserve"><value>Move selected file to Recycle Bin…</value></data>
+  <data name="FullyMarkedGroups" xml:space="preserve"><value>Fully marked groups</value></data>
+  <data name="NNMoveTheLastCopyInEachOfTheseGroupsToTh" xml:space="preserve"><value>&#10;&#10;Move the last copy in each of these groups to the Recycle Bin too?</value></data>
+  <data name="ConfirmMovingEntireGroups" xml:space="preserve"><value>Confirm moving entire groups</value></data>
+  <data name="UnableToSaveMarksTheyRemainInThisWindowN" xml:space="preserve"><value>Unable to save marks. They remain in this window.&#10;</value></data>
+  <data name="Text1ChooseSourceAndFieldsToCompare" xml:space="preserve"><value>1. Choose source and fields to compare</value></data>
+  <data name="ChooseAtLeastOneFileFieldOrTwoID3Fields" xml:space="preserve"><value>Choose at least one file field or two ID3 fields.</value></data>
+  <data name="FindDuplicatesText" xml:space="preserve"><value>Find duplicates</value></data>
+  <data name="SearchInLibrary" xml:space="preserve"><value>Search in library</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Text2ReviewSearch" xml:space="preserve"><value>2. Review search</value></data>
+  <data name="MatchesAreSavedInAVirtualFolder" xml:space="preserve"><value>Matches are saved in a virtual folder.</value></data>
+  <data name="Find" xml:space="preserve"><value>Find</value></data>
+  <data name="FilesMatchingAllSelectedFieldsAreGrouped" xml:space="preserve"><value>Files matching all selected fields are grouped together.</value></data>
+  <data name="SelectSourceGenresAndATargetGenreToPrevi" xml:space="preserve"><value>Select source genres and a target genre to preview tracks.</value></data>
+  <data name="FilterSourceGenres" xml:space="preserve"><value>Filter source genres…</value></data>
+  <data name="ShowQuotes" xml:space="preserve"><value>Show quotes</value></data>
+  <data name="LoadingGenres" xml:space="preserve"><value>Loading genres…</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="GenreCleanupText" xml:space="preserve"><value>Genre Cleanup</value></data>
+  <data name="FilterSourceGenresText" xml:space="preserve"><value>Filter source genres</value></data>
+  <data name="SourceGenres" xml:space="preserve"><value>Source genres</value></data>
+  <data name="TargetGenre" xml:space="preserve"><value>Target genre</value></data>
+  <data name="TracksInPreview" xml:space="preserve"><value>Tracks in preview</value></data>
+  <data name="PreviousGenre" xml:space="preserve"><value>Previous genre</value></data>
+  <data name="NewGenre" xml:space="preserve"><value>New genre</value></data>
+  <data name="SourceGenresTracks" xml:space="preserve"><value>Source genres · tracks</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
+  <data name="NNTheGenreListHasBeenUpdated" xml:space="preserve"><value>&#10;&#10;The genre list has been updated.</value></data>
+  <data name="GenreCleanupUpdatedList" xml:space="preserve"><value>Genre Cleanup – updated list</value></data>
+  <data name="TheSelectedTracksAlreadyHaveTheTargetGen" xml:space="preserve"><value>The selected tracks already have the target genre.</value></data>
+  <data name="PreviewToSeeWhichFilesWillChange" xml:space="preserve"><value>Preview to see which files will change.</value></data>
+  <data name="SearchTermOrRegularExpression" xml:space="preserve"><value>Search term or regular expression</value></data>
+  <data name="FindAndMarkDuplicates" xml:space="preserve"><value>Find and mark duplicates</value></data>
+  <data name="AddMarks" xml:space="preserve"><value>Add marks</value></data>
+  <data name="RemoveMarks" xml:space="preserve"><value>Remove marks</value></data>
+  <data name="SearchText" xml:space="preserve"><value>Search text</value></data>
+  <data name="ComparingFilesInEachGroup" xml:space="preserve"><value>Comparing files in each group…</value></data>
+  <data name="ExpressionTimedOutNarrowTheSearch" xml:space="preserve"><value>Expression timed out. Narrow the search.</value></data>
+  <data name="MarkChanges" xml:space="preserve"><value>{0} marks will change.</value></data>
+  <data name="RecycleCount" xml:space="preserve"><value>Recycle ({0})…</value></data>
+  <data name="MarkedSummary" xml:space="preserve"><value>{0} groups · {1} marked</value></data>
+  <data name="RecycleMarked" xml:space="preserve"><value>Move {0} marked files to Recycle Bin…</value></data>
+  <data name="FullGroup" xml:space="preserve"><value>All files in group {0} are marked.</value></data>
+  <data name="FullGroups" xml:space="preserve"><value>All files in groups {0} are marked.</value></data>
+  <data name="MarkedInGroups" xml:space="preserve"><value>{0} marked files in {1} groups</value></data>
+  <data name="ConfirmRecycle" xml:space="preserve"><value>Move to Recycle Bin?&#10;&#10;{0}</value></data>
+  <data name="GenreTracks" xml:space="preserve"><value>{0:N0} tracks in preview.</value></data>
+  <data name="GenreTrack" xml:space="preserve"><value>1 track in preview.</value></data>
+  <data name="MoreFiles" xml:space="preserve"><value>&#10;… and {0} more files.</value></data>
+  <data name="GenreResult" xml:space="preserve"><value>Changed {0:N0} of {1:N0} tracks. Errors: {2:N0}.</value></data>
+  <data name="Export" xml:space="preserve"><value>Export</value></data>
+  <data name="M3UPlaylist" xml:space="preserve"><value>M3U playlist…</value></data>
+  <data name="CSVWithTags" xml:space="preserve"><value>CSV with tags…</value></data>
+  <data name="CopyToFolder" xml:space="preserve"><value>Copy to folder…</value></data>
+  <data name="CopyToFolderText" xml:space="preserve"><value>Copy to folder</value></data>
+  <data name="Exporting" xml:space="preserve"><value>Exporting </value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>Export failed. </value></data>
+  <data name="M3UExport" xml:space="preserve"><value>M3U export</value></data>
+  <data name="CSVExport" xml:space="preserve"><value>CSV export</value></data>
+  <data name="ExportText" xml:space="preserve"><value>Export</value></data>
+  <data name="NNOpenThePlaylistInQuickPlay" xml:space="preserve"><value>&#10;&#10;Open the playlist in QuickPlay?</value></data>
+  <data name="M3UExportComplete" xml:space="preserve"><value>M3U export complete</value></data>
+  <data name="RenameFiles" xml:space="preserve"><value>Rename files</value></data>
+  <data name="PreviewNewNames" xml:space="preserve"><value>Preview new names</value></data>
+  <data name="FileNameAndSubfolders" xml:space="preserve"><value>File name and subfolders</value></data>
+  <data name="DestinationFolder" xml:space="preserve"><value>Destination folder</value></data>
+  <data name="NewPath" xml:space="preserve"><value>New path</value></data>
+  <data name="ChooseDestinationFolder" xml:space="preserve"><value>Choose destination folder</value></data>
+  <data name="ChooseADestinationFolder" xml:space="preserve"><value>Choose a destination folder.</value></data>
+  <data name="EnterTheFullDestinationPath" xml:space="preserve"><value>Enter the full destination path.</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>Folder not found.</value></data>
+  <data name="RenameFilesFromTagsText" xml:space="preserve"><value>Rename files from tags</value></data>
+  <data name="ReadTagsFromFileNamesText" xml:space="preserve"><value>Read tags from file names</value></data>
+  <data name="FileNameTemplate" xml:space="preserve"><value>File name template</value></data>
+  <data name="PreviewTags" xml:space="preserve"><value>Preview tags</value></data>
+  <data name="NewName" xml:space="preserve"><value>New name</value></data>
+  <data name="WriteTags" xml:space="preserve"><value>Write tags</value></data>
+  <data name="AddField" xml:space="preserve"><value>Add field</value></data>
+  <data name="FieldText" xml:space="preserve"><value>Field </value></data>
+  <data name="DragTheFieldOrPressCtrlLeftOrCtrlRightTo" xml:space="preserve"><value>Drag the field or press Ctrl+Left or Ctrl+Right to move it</value></data>
+  <data name="LeadingText" xml:space="preserve"><value>Leading text</value></data>
+  <data name="TextAfter" xml:space="preserve"><value>Text after </value></data>
+  <data name="RenameFolderText" xml:space="preserve"><value>Rename folder</value></data>
+  <data name="RenameFile" xml:space="preserve"><value>Rename file</value></data>
+  <data name="NewNameText" xml:space="preserve"><value>New name: </value></data>
+  <data name="EditCell" xml:space="preserve"><value>Edit cell</value></data>
+  <data name="PressCtrlZToUndo" xml:space="preserve"><value>. Press Ctrl+Z to undo.</value></data>
+  <data name="Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Playlist" xml:space="preserve"><value>Playlist</value></data>
+  <data name="NoText" xml:space="preserve"><value>No.</value></data>
+  <data name="Ignore" xml:space="preserve"><value>Ignore</value></data>
+  <data name="TheTemplateIsEmpty" xml:space="preserve"><value>The template is empty.</value></data>
+  <data name="AddAtLeastOneTagField" xml:space="preserve"><value>Add at least one tag field.</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>Unchanged.</value></data>
+  <data name="WAVFilesHaveNoWritableTags" xml:space="preserve"><value>WAV files have no writable tags.</value></data>
+  <data name="ReadErrorTheFileIsMissingFromTheIndex" xml:space="preserve"><value>Read error. The file is missing from the index.</value></data>
+  <data name="TheFileIsReadOnly" xml:space="preserve"><value>The file is read-only.</value></data>
+  <data name="FileNameDoesNotMatchTheTemplate" xml:space="preserve"><value>File name does not match the template.</value></data>
+  <data name="TheTemplateMatchesTheFileNameInSeveralWa" xml:space="preserve"><value>The template matches the file name in several ways.</value></data>
+  <data name="FoldersAndAreNotAllowedInTemplates" xml:space="preserve"><value>Folders . and .. are not allowed in templates.</value></data>
+  <data name="CopyTemplateHelp" xml:space="preserve"><value>Enter text between fields. A \ creates a subfolder in the destination. The extension stays the same.</value></data>
+  <data name="RenameTemplateHelp" xml:space="preserve"><value>Enter text between fields. A \ creates a subfolder in the file’s folder. The extension stays the same.</value></data>
+  <data name="ImportTemplateHelp" xml:space="preserve"><value>Enter the text separating the fields. A \ matches the parent folder. Ignore skips part of the name. Only fields in the template are written.</value></data>
+  <data name="CellSaved" xml:space="preserve"><value>Saved {0}. Press Ctrl+Z to undo.</value></data>
+  <data name="ExportSummary" xml:space="preserve"><value>Exported {0} to {1}.</value></data>
+  <data name="SkippedCount" xml:space="preserve"><value>&#10;{0:N0} skipped.</value></data>
+  <data name="CopyConflicts" xml:space="preserve"><value>&#10;Copied with new names due to conflicts: {0:N0}.&#10;{1}</value></data>
+  <data name="LogPrompt" xml:space="preserve"><value>&#10;&#10;Details are in the log:&#10;{0}&#10;&#10;Open the log in Notepad?</value></data>
+  <data name="RenameProgress" xml:space="preserve"><value>Renaming {0:N0} of {1:N0}…</value></data>
+  <data name="TagProgress" xml:space="preserve"><value>Writing tags {0:N0} of {1:N0}…</value></data>
+  <data name="RenamedCount" xml:space="preserve"><value>Renamed {0}</value></data>
+  <data name="ImportedCount" xml:space="preserve"><value>Wrote tags from file names in {0}</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="HalfDoubleTime" xml:space="preserve"><value>Half/double time</value></data>
+  <data name="NoBPM" xml:space="preserve"><value>No BPM</value></data>
+  <data name="IncludeTracksWithoutBPM" xml:space="preserve"><value>Include tracks without BPM</value></data>
+  <data name="ResetToFirstTrack" xml:space="preserve"><value>Reset to first track</value></data>
+  <data name="PlaylistName" xml:space="preserve"><value>Playlist name</value></data>
+  <data name="SavePlaylist" xml:space="preserve"><value>Save playlist</value></data>
+  <data name="TheTrackIsNoLongerIndexed" xml:space="preserve"><value>The track is no longer indexed.</value></data>
+  <data name="EditPlaylistText" xml:space="preserve"><value>Edit playlist · </value></data>
+  <data name="BPMTolerance" xml:space="preserve"><value>BPM tolerance</value></data>
+  <data name="SearchResults" xml:space="preserve"><value>Search results</value></data>
+  <data name="ChooseLibrary" xml:space="preserve"><value>Choose library</value></data>
+  <data name="LoadingLibrary" xml:space="preserve"><value>Loading library…</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove </value></data>
+  <data name="EnergyText" xml:space="preserve"><value>Energy · </value></data>
+  <data name="NoEnergy" xml:space="preserve"><value> + no energy</value></data>
+  <data name="NoKey" xml:space="preserve"><value> + no key</value></data>
+  <data name="FindingTracks" xml:space="preserve"><value>Finding tracks…</value></data>
+  <data name="KeyEnableIncludeTracksWithoutAKeyUnderMi" xml:space="preserve"><value>key – enable Include tracks without a key under Mix style</value></data>
+  <data name="BPMEnableNoBPM" xml:space="preserve"><value>BPM – enable No BPM</value></data>
+  <data name="ChooseAStartingTrack" xml:space="preserve"><value>Choose a starting track.</value></data>
+  <data name="TheReferenceTrackIsMissing" xml:space="preserve"><value>The reference track is missing </value></data>
+  <data name="KeyText" xml:space="preserve"><value>key</value></data>
+  <data name="EnergyTextText" xml:space="preserve"><value>energy</value></data>
+  <data name="NoMatchesIncreaseBPMToleranceOrSelectMor" xml:space="preserve"><value>No matches. Increase BPM tolerance or select more mix styles.</value></data>
+  <data name="And" xml:space="preserve"><value> and </value></data>
+  <data name="EnterAPlaylistName" xml:space="preserve"><value>Enter a playlist name.</value></data>
+  <data name="PlaylistSavedInLibrary" xml:space="preserve"><value>Playlist saved in Library.</value></data>
+  <data name="NameAlreadyInUseChooseAnother" xml:space="preserve"><value>Name already in use. Choose another.</value></data>
+  <data name="IncludeTracksWithoutAKey" xml:space="preserve"><value>Include tracks without a key</value></data>
+  <data name="Basic" xml:space="preserve"><value>Basic</value></data>
+  <data name="Advanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="ConsecutiveTracksInTheSameKeyFormAPowerB" xml:space="preserve"><value>. Consecutive tracks in the same key form a Power Block.</value></data>
+  <data name="IncludeTracksWithoutEnergy" xml:space="preserve"><value>Include tracks without energy</value></data>
+  <data name="FollowReferenceTrack" xml:space="preserve"><value>Follow reference track</value></data>
+  <data name="Move" xml:space="preserve"><value>Move</value></data>
+  <data name="RemoveText" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveFromPlaylist" xml:space="preserve"><value>Remove from playlist</value></data>
+  <data name="DragToMove" xml:space="preserve"><value>Drag to move</value></data>
+  <data name="Playing" xml:space="preserve"><value>Playing</value></data>
+  <data name="Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="PlaySpace" xml:space="preserve"><value>Play (Space)</value></data>
+  <data name="StopAndUnloadTrack" xml:space="preserve"><value>Stop and unload track</value></data>
+  <data name="NoTrackSelected" xml:space="preserve"><value>No track selected</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Waveform" xml:space="preserve"><value>Waveform</value></data>
+  <data name="ClickToSeekAndSkip15SecondsRightClickFor" xml:space="preserve"><value>Click to seek. ← and → skip 15 seconds. Right-click for audio devices.</value></data>
+  <data name="WindowsDefaultAudioDevice" xml:space="preserve"><value>Windows default audio device</value></data>
+  <data name="PerfectMatch" xml:space="preserve"><value>Perfect match</value></data>
+  <data name="RelativeMajorMinor" xml:space="preserve"><value>Relative major/minor</value></data>
+  <data name="OneStepDown" xml:space="preserve"><value>One step down</value></data>
+  <data name="OneStepUp" xml:space="preserve"><value>One step up</value></data>
+  <data name="AndSwitchLetter" xml:space="preserve"><value> and switch letter</value></data>
+  <data name="WithTheSameLetter" xml:space="preserve"><value> with the same letter</value></data>
+  <data name="AddMatches" xml:space="preserve"><value>Add all matches ({0})</value></data>
+  <data name="SingleTrackTotal" xml:space="preserve"><value>Playlist · 1 track · {0:g}</value></data>
+  <data name="PlaylistTotal" xml:space="preserve"><value>Playlist · {0} tracks · {1:g}</value></data>
+  <data name="MixCount" xml:space="preserve"><value>Mix style · {0}{1} ▾</value></data>
+  <data name="SingleMatch" xml:space="preserve"><value>1 match</value></data>
+  <data name="MatchCount" xml:space="preserve"><value>{0} matches</value></data>
+  <data name="NotCompared" xml:space="preserve"><value>   ·   Reference track lacks {0}, excluded from comparison</value></data>
+  <data name="ExcludedTracks" xml:space="preserve"><value>{0}   ·   {1} excluded without {2}</value></data>
+  <data name="ExcludedTrack" xml:space="preserve"><value>{0}   ·   1 excluded without {1}</value></data>
+  <data name="FollowMargin" xml:space="preserve"><value>Follow reference track ±{0}</value></data>
+  <data name="Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="InvalidSavedWindowPosition" xml:space="preserve"><value>Invalid saved window position.</value></data>
+  <data name="CouldNotReadTheScreenWorkArea" xml:space="preserve"><value>Could not read the screen work area.</value></data>
+  <data name="UnknownPanelInSavedWindowLayout" xml:space="preserve"><value>Unknown panel in saved window layout.</value></data>
+  <data name="MusicLibraryIsMissingFromTheSavedLayout" xml:space="preserve"><value>Music library is missing from the saved layout.</value></data>
+  <data name="LibraryPanel" xml:space="preserve"><value>Library panel</value></data>
+  <data name="PlayerPanel" xml:space="preserve"><value>Player panel</value></data>
+  <data name="MissingPanel" xml:space="preserve"><value>{0} is missing from the saved layout.</value></data>
+  <data name="HistoryTags" xml:space="preserve"><value>Updated tags</value></data>
+  <data name="HistoryMove" xml:space="preserve"><value>Moved files</value></data>
+  <data name="HistoryRename" xml:space="preserve"><value>Renamed files</value></data>
+  <data name="HistoryFolder" xml:space="preserve"><value>Renamed folder</value></data>
+  <data name="HistoryCopies" xml:space="preserve"><value>Copied files</value></data>
+  <data name="HistoryRecycle" xml:space="preserve"><value>Moved to Recycle Bin</value></data>
+  <data name="HistoryGenres" xml:space="preserve"><value>Changed genres</value></data>
+  <data name="UndoFailures" xml:space="preserve"><value>{0}. Could not undo changes to {1:N0} files.</value></data>
+  <data name="RedoFailures" xml:space="preserve"><value>{0}. Could not redo changes to {1:N0} files.</value></data>
+  <data name="ChangeFailures" xml:space="preserve"><value>Could not modify {0:N0} files.&#10;&#10;{1}&#10;{2}</value></data>
+  <data name="ChangeFailure" xml:space="preserve"><value>Could not modify one file.&#10;&#10;{0}&#10;{1}</value></data>
+  <data name="MissingTemplateField" xml:space="preserve"><value>{0} is missing and was omitted.</value></data>
+  <data name="MissingImportField" xml:space="preserve"><value>{0} is missing and will be left unchanged.</value></data>
+  <data name="RepeatedField" xml:space="preserve"><value>{0} appears twice in the template.</value></data>
+  <data name="SeparateFields" xml:space="preserve"><value>Enter text between {0} and {1} to split the file name.</value></data>
+  <data name="EmptyPart" xml:space="preserve"><value>The template has an empty part. Remove leading, trailing or repeated backslashes.</value></data>
+  <data name="OriginalName" xml:space="preserve"><value>Empty result. The original name was used.</value></data>
+  <data name="WindowsName" xml:space="preserve"><value>A reserved Windows name was prefixed with _.</value></data>
+  <data name="EnterAPositiveInteger" xml:space="preserve"><value>Enter a positive integer.</value></data>
+  <data name="TheTemplateProducedNoNameAndTheOriginalN" xml:space="preserve"><value>The template produced no name and the original name is invalid.</value></data>
+  <data name="TheAudioDeviceIsInUse" xml:space="preserve"><value>The audio device is in use.</value></data>
+  <data name="NoTrackIsLoaded" xml:space="preserve"><value>No track is loaded.</value></data>
+  <data name="DirectoryPath" xml:space="preserve"><value>Folder path</value></data>
+  <data name="HideLibrary" xml:space="preserve"><value>Hide library</value></data>
+  <data name="HiddenLibraries" xml:space="preserve"><value>Hidden libraries</value></data>
+  <data name="IssueNameRequired" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="IssueCannotCreate" xml:space="preserve"><value>Could not create the ID3 tag.</value></data>
+  <data name="IssueMissingTrack" xml:space="preserve"><value>File not found in the index: {0}</value></data>
+  <data name="IssuePositive" xml:space="preserve"><value>Enter a positive integer or clear the field.</value></data>
+  <data name="IssueInvalidValue" xml:space="preserve"><value>Invalid value for {0}.</value></data>
+  <data name="IssueChildren" xml:space="preserve"><value>The folder contains subfolders.</value></data>
+  <data name="IssueLinks" xml:space="preserve"><value>The folder contains file links.</value></data>
+  <data name="IssueTagField" xml:space="preserve"><value>Select an ID3 field on an indexed MP3 or AIF file.</value></data>
+  <data name="IssueReadError" xml:space="preserve"><value>The file is missing from the index or has a read error.</value></data>
+  <data name="IssueIndexChanged" xml:space="preserve"><value>The file or index has changed. Reload the list.</value></data>
+  <data name="IssueUnknownTag" xml:space="preserve"><value>Unknown tag field.</value></data>
+  <data name="IssueEnergy" xml:space="preserve"><value>Energy must be an integer from 1 to 10 or blank.</value></data>
+  <data name="IssueTagChanged" xml:space="preserve"><value>The tag has changed. Reload the list.</value></data>
+  <data name="IssuePreviewChanged" xml:space="preserve"><value>The tag has changed since the preview.</value></data>
+  <data name="IssueCycle" xml:space="preserve"><value>Choose a folder outside the subtree being moved.</value></data>
+  <data name="IssueFolderGone" xml:space="preserve"><value>The library or folder no longer exists.</value></data>
+  <data name="IssueMissingLink" xml:space="preserve"><value>There is no direct link in this folder. Select the folder containing the link: {0}</value></data>
+  <data name="IssueInvalidMode" xml:space="preserve"><value>Invalid comparison for {0}.</value></data>
+  <data name="IssuePlaceholder" xml:space="preserve"><value>The placeholder is missing its closing %.</value></data>
+  <data name="IssueUnknownField" xml:space="preserve"><value>Unknown field: %{0}%.</value></data>
+  <data name="IssueIgnore" xml:space="preserve"><value>Ignore is only available when reading tags from file names.</value></data>
+  <data name="IssueNonTag" xml:space="preserve"><value>{0} is not a tag and cannot be read from the file name.</value></data>
+  <data name="IssueReservedFolder" xml:space="preserve"><value>Added _ before a reserved Windows folder name.</value></data>
+  <data name="IssueShortFolder" xml:space="preserve"><value>Folder name shortened to {0} characters.</value></data>
+  <data name="IssueShortFile" xml:space="preserve"><value>Name shortened to {0} characters.</value></data>
+  <data name="IssueSuffix" xml:space="preserve"><value>Name already in use. Added ({0}).</value></data>
+  <data name="IssueNoFolder" xml:space="preserve"><value>The template produces no valid subfolder name.</value></data>
+  <data name="IssueMissingFolderFields" xml:space="preserve"><value>Missing subfolder fields: {0}.</value></data>
+  <data name="IssueInvalidFolder" xml:space="preserve"><value>"{0}" is not a valid subfolder name.</value></data>
+  <data name="IssueBlockingFile" xml:space="preserve"><value>The file {0} blocks the subfolder.</value></data>
+  <data name="IssueLinkedFolder" xml:space="preserve"><value>Subfolder {0} is a link and cannot be used as a destination.</value></data>
+  <data name="IssueOutside" xml:space="preserve"><value>The destination is outside the selected folder.</value></data>
+  <data name="IssueHistory" xml:space="preserve"><value>This folder already has an undo history: {0}</value></data>
+  <data name="IssueHashMissing" xml:space="preserve"><value>The old history has no checksum for this copy. Copy the file again.</value></data>
+  <data name="IssueHashMismatch" xml:space="preserve"><value>The copy does not match. The file will be kept.</value></data>
+  <data name="IssueSourceChanged" xml:space="preserve"><value>The source file has changed since it was copied.</value></data>
+  <data name="IssueNotEmpty" xml:space="preserve"><value>The folder is not empty.</value></data>
+  <data name="IssueUnknownChange" xml:space="preserve"><value>Unknown change: {0}</value></data>
+  <data name="IssueAlreadyThere" xml:space="preserve"><value>The file is already in the destination folder</value></data>
+  <data name="IssuePlaylist" xml:space="preserve"><value>Add at least one track to the playlist. Each track can appear only once.</value></data>
+  <data name="IssuePlaylistRemoved" xml:space="preserve"><value>The playlist has been removed.</value></data>
+  <data name="IssuePlaylistChanged" xml:space="preserve"><value>The playlist has changed in the library. Reopen it to continue.</value></data>
+  <data name="IssueMissingSong" xml:space="preserve"><value>The file is no longer in the library: {0}</value></data>
+  <data name="IssueCell" xml:space="preserve"><value>This cell cannot be edited.</value></data>
+  <data name="IssueRepair" xml:space="preserve"><value>Select at least one replacement file.</value></data>
+  <data name="IssueRepairFields" xml:space="preserve"><value>Choose valid matching fields.</value></data>
+  <data name="IssueRepairChanged" xml:space="preserve"><value>The link has changed. Reopen the preview.</value></data>
+  <data name="IssueReplacement" xml:space="preserve"><value>Replacement file missing or changed: {0}</value></data>
+  <data name="IssueDrive" xml:space="preserve"><value>A drive cannot be renamed.</value></data>
+  <data name="IssueExtension" xml:space="preserve"><value>Keep the original file extension.</value></data>
+  <data name="IssueRename" xml:space="preserve"><value>Renamed on disk, but the index could not be saved. New path: {0}</value></data>
+  <data name="IssueDeleteSource" xml:space="preserve"><value>Could not delete the source file.</value></data>
+  <data name="IssueStillThere" xml:space="preserve"><value>The file is still in its original location.</value></data>
+  <data name="IssueFileChanged" xml:space="preserve"><value>The file has changed since then.</value></data>
+  <data name="IssueFileRead" xml:space="preserve"><value>The file has changed since it was read. Reload the list.</value></data>
+  <data name="IssueFileRescan" xml:space="preserve"><value>The file has changed. Scan the library and review the group again.</value></data>
+  <data name="IssueNameChanged" xml:space="preserve"><value>The file name has changed.</value></data>
+  <data name="IssueFullPath" xml:space="preserve"><value>Enter the full path to an existing folder.</value></data>
+  <data name="IssueFolderMissing" xml:space="preserve"><value>Folder not found: {0}</value></data>
+  <data name="IssueFolderRemoved" xml:space="preserve"><value>Folder no longer exists: {0}</value></data>
+  <data name="IssueFileNotInBin" xml:space="preserve"><value>The file is not in the Recycle Bin.</value></data>
+  <data name="IssueOccupied" xml:space="preserve"><value>A file already exists at the original location.</value></data>
+  <data name="IssueWindowsName" xml:space="preserve"><value>Enter a valid Windows name.</value></data>
+  <data name="IssueChooseExtension" xml:space="preserve"><value>Choose a file with the extension {0}.</value></data>
+  <data name="IssueChooseFields" xml:space="preserve"><value>Choose at least two ID3 fields or one file field.</value></data>
+  <data name="IssueGenre" xml:space="preserve"><value>Choose a single target genre.</value></data>
+  <data name="IssueGenreMismatch" xml:space="preserve"><value>The file genre does not match the preview.</value></data>
+  <data name="IssueGenreChanged" xml:space="preserve"><value>Genre has changed: {0}</value></data>
+  <data name="IssueFileGone" xml:space="preserve"><value>File no longer in the index: {0}</value></data>
+  <data name="IssueMissingFile" xml:space="preserve"><value>File not found: {0}</value></data>
+  <data name="IssueRead" xml:space="preserve"><value>Could not read the file: {0}</value></data>
+  <data name="IssueCheck" xml:space="preserve"><value>Could not check the file: {0}</value></data>
+  <data name="IssueOffline" xml:space="preserve"><value>Library unavailable: {0}</value></data>
+  <data name="IssueEmptySettings" xml:space="preserve"><value>The settings file is empty.</value></data>
+  <data name="IssueIllegalCharacters" xml:space="preserve"><value>Template text contains characters that are not allowed in file names, such as : / * ? " &lt; &gt; |.</value></data>
+  <data name="DockWindow" xml:space="preserve"><value>Window</value></data>
+  <data name="NumberDefault" xml:space="preserve"><value>Automatic</value></data>
+  <data name="NumberAny" xml:space="preserve"><value>Any number of digits</value></data>
+  <data name="NumberCustom" xml:space="preserve"><value>Custom pattern</value></data>
+  <data name="NumberRemove" xml:space="preserve"><value>Remove field</value></data>
+  <data name="NumberBad" xml:space="preserve"><value>Invalid number pattern or width.</value></data>
+  <data name="RegexMode" xml:space="preserve"><value>Regular expression</value></data>
+  <data name="FromSimple" xml:space="preserve"><value>Convert template</value></data>
+  <data name="RegexGuide" xml:space="preserve"><value>Select part of a name, then choose a field. Unselected text must match exactly.</value></data>
+  <data name="RegexMap" xml:space="preserve"><value>Assign each group to a different tag or ignore it.</value></data>
+  <data name="RegexInvalid" xml:space="preserve"><value>Invalid regular expression.</value></data>
+  <data name="RegexTimeout" xml:space="preserve"><value>Regex timed out. Simplify the pattern.</value></data>
+  <data name="RegexTools" xml:space="preserve"><value>Insert pattern</value></data>
+  <data name="RegexOptions" xml:space="preserve"><value>Literal|Any text|Digits|Exact digits|Space|Optional|Ignore|Start|End</value></data>
+  <data name="TemplateList" xml:space="preserve"><value>My templates</value></data>
+  <data name="TemplateNew" xml:space="preserve"><value>Save as…</value></data>
+  <data name="TemplateRename" xml:space="preserve"><value>Rename template…</value></data>
+  <data name="PlanFilter" xml:space="preserve"><value>All files|Changed|Unchanged|No match|Errors and ambiguous matches</value></data>
+  <data name="TemplateExists" xml:space="preserve"><value>That name is already in use.</value></data>
+  <data name="ReplaceUnderscores" xml:space="preserve"><value>Replace underscores with spaces</value></data>
+  <data name="ReplaceUnderscoresHelp" xml:space="preserve"><value>Applies to extracted values after matching. Keeps existing ampersands, apostrophes and parentheses when the text otherwise matches.</value></data>
+  <data name="ImportUpdate" xml:space="preserve"><value>Will update</value></data>
+  <data name="ImportSame" xml:space="preserve"><value>Tags already match</value></data>
+  <data name="ImportSkipName" xml:space="preserve"><value>Skipped – no match</value></data>
+  <data name="ImportNoWrites" xml:space="preserve"><value>No tags changed.</value></data>
+  <data name="ImportEmpty" xml:space="preserve"><value>Skipped – no values</value></data>
+  <data name="BatchEdit" xml:space="preserve"><value>Edit…</value></data>
+  <data name="BatchTitle" xml:space="preserve"><value>Edit tags</value></data>
+  <data name="BatchLoading" xml:space="preserve"><value>Reading tags · {0} / {1}</value></data>
+  <data name="BatchSearch" xml:space="preserve"><value>Search tags…</value></data>
+  <data name="BatchTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="BatchAction" xml:space="preserve"><value>Action</value></data>
+  <data name="BatchMixed" xml:space="preserve"><value>&lt;multiple values&gt;</value></data>
+  <data name="BatchTracks" xml:space="preserve"><value>Total tracks</value></data>
+  <data name="BatchDiscs" xml:space="preserve"><value>Total discs</value></data>
+  <data name="BatchActions" xml:space="preserve"><value>Replace|Prepend|Append|Clear tag</value></data>
+  <data name="BatchStatus" xml:space="preserve"><value>Selected tags {0} · Change {1} · Unchanged {2} · Skip {3}</value></data>
+  <data name="BatchHidden" xml:space="preserve"><value> · Hidden selections {0}</value></data>
+  <data name="BatchProtected" xml:space="preserve"><value>Read-only · Complex or unsupported frame</value></data>
+  <data name="BatchInvalid" xml:space="preserve"><value>Check the value for {0}.</value></data>
+  <data name="BatchAdd" xml:space="preserve"><value>+ Add tag</value></data>
+  <data name="BatchNew" xml:space="preserve"><value>New tag</value></data>
+  <data name="BatchName" xml:space="preserve"><value>Tag name</value></data>
+  <data name="BatchBlank" xml:space="preserve"><value>Enter a name and a value.</value></data>
+  <data name="BatchReset" xml:space="preserve"><value>Reset</value></data>
+  <data name="BatchNumber" xml:space="preserve"><value>{0} · Enter a positive integer.</value></data>
+  <data name="BatchEnergy" xml:space="preserve"><value>Enter an energy level from 1 to 10.</value></data>
+  <data name="BatchYear" xml:space="preserve"><value>Enter a year from 1 to 9999.</value></data>
+  <data name="BatchTotal" xml:space="preserve"><value>{0} · Number exceeds total.</value></data>
+  <data name="BatchPart" xml:space="preserve"><value>{0} · Remove empty values.</value></data>
+  <data name="BatchDone" xml:space="preserve"><value>Updated {0} · Unchanged {1} · Skipped {2}.</value></data>
+  <data name="BatchVerify" xml:space="preserve"><value>Could not verify the saved tags.</value></data>
+  <data name="BatchUnreadable" xml:space="preserve"><value>Could not read the file.</value></data>
+  <data name="Id3GEOB" xml:space="preserve"><value>Embedded object</value></data>
+  <data name="Id3APIC" xml:space="preserve"><value>Artwork</value></data>
+  <data name="Id3TIT1" xml:space="preserve"><value>Grouping</value></data>
+  <data name="Id3TIT3" xml:space="preserve"><value>Subtitle</value></data>
+  <data name="Id3TPUB" xml:space="preserve"><value>Publisher</value></data>
+  <data name="Id3TCOP" xml:space="preserve"><value>Copyright</value></data>
+  <data name="Id3TSRC" xml:space="preserve"><value>Recording code</value></data>
+  <data name="Id3TPE4" xml:space="preserve"><value>Remixer</value></data>
+  <data name="Id3TEXT" xml:space="preserve"><value>Lyricist</value></data>
+  <data name="Id3TPE3" xml:space="preserve"><value>Conductor</value></data>
+  <data name="Id3TENC" xml:space="preserve"><value>Encoded by</value></data>
+  <data name="Id3TSSE" xml:space="preserve"><value>Encoding software</value></data>
+  <data name="Id3TLEN" xml:space="preserve"><value>Duration</value></data>
+  <data name="Id3TLAN" xml:space="preserve"><value>Language</value></data>
+  <data name="Id3TMOO" xml:space="preserve"><value>Mood</value></data>
+  <data name="Id3TMED" xml:space="preserve"><value>Media type</value></data>
+  <data name="Id3TFLT" xml:space="preserve"><value>File type</value></data>
+  <data name="Id3TOWN" xml:space="preserve"><value>File owner</value></data>
+  <data name="Id3TOAL" xml:space="preserve"><value>Original album</value></data>
+  <data name="Id3TOFN" xml:space="preserve"><value>Original file name</value></data>
+  <data name="Id3TOLY" xml:space="preserve"><value>Original lyricist</value></data>
+  <data name="Id3TOPE" xml:space="preserve"><value>Original artist</value></data>
+  <data name="Id3TDOR" xml:space="preserve"><value>Original release date</value></data>
+  <data name="Id3TORY" xml:space="preserve"><value>Original release year</value></data>
+  <data name="Id3TDRL" xml:space="preserve"><value>Release date</value></data>
+  <data name="Id3TDEN" xml:space="preserve"><value>Encoding date</value></data>
+  <data name="Id3TDTG" xml:space="preserve"><value>Tagging date</value></data>
+  <data name="Id3TDLY" xml:space="preserve"><value>Playlist delay</value></data>
+  <data name="Id3TDAT" xml:space="preserve"><value>Recording date</value></data>
+  <data name="Id3TIME" xml:space="preserve"><value>Recording time</value></data>
+  <data name="Id3TRDA" xml:space="preserve"><value>Recording dates</value></data>
+  <data name="Id3TSIZ" xml:space="preserve"><value>File size</value></data>
+  <data name="Id3TMCL" xml:space="preserve"><value>Musicians</value></data>
+  <data name="Id3TIPL" xml:space="preserve"><value>Contributors</value></data>
+  <data name="Id3IPLS" xml:space="preserve"><value>Contributors</value></data>
+  <data name="Id3TPRO" xml:space="preserve"><value>Production notice</value></data>
+  <data name="Id3TRSN" xml:space="preserve"><value>Radio station</value></data>
+  <data name="Id3TRSO" xml:space="preserve"><value>Radio station owner</value></data>
+  <data name="Id3TSST" xml:space="preserve"><value>Disc subtitle</value></data>
+  <data name="Id3TSOA" xml:space="preserve"><value>Album sort order</value></data>
+  <data name="Id3TSOP" xml:space="preserve"><value>Artist sort order</value></data>
+  <data name="Id3TSOT" xml:space="preserve"><value>Title sort order</value></data>
+  <data name="Id3TSO2" xml:space="preserve"><value>Album artist sort order</value></data>
+  <data name="Id3TSOC" xml:space="preserve"><value>Composer sort order</value></data>
+  <data name="Id3TCMP" xml:space="preserve"><value>Compilation</value></data>
+  <data name="Id3GRP1" xml:space="preserve"><value>Grouping</value></data>
+  <data name="Id3USLT" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Id3SYLT" xml:space="preserve"><value>Synchronized lyrics</value></data>
+  <data name="Id3SYTC" xml:space="preserve"><value>Synchronized tempo</value></data>
+  <data name="Id3PCNT" xml:space="preserve"><value>Play count</value></data>
+  <data name="Id3POPM" xml:space="preserve"><value>Rating and play count</value></data>
+  <data name="Id3PRIV" xml:space="preserve"><value>Private data</value></data>
+  <data name="Id3UFID" xml:space="preserve"><value>Unique file ID</value></data>
+  <data name="Id3USER" xml:space="preserve"><value>Terms of use</value></data>
+  <data name="Id3MCDI" xml:space="preserve"><value>Music CD ID</value></data>
+  <data name="Id3RVA2" xml:space="preserve"><value>Volume adjustment</value></data>
+  <data name="Id3RVAD" xml:space="preserve"><value>Volume adjustment</value></data>
+  <data name="Id3EQU2" xml:space="preserve"><value>Equalization</value></data>
+  <data name="Id3EQUA" xml:space="preserve"><value>Equalization</value></data>
+  <data name="Id3RVRB" xml:space="preserve"><value>Reverb</value></data>
+  <data name="Id3AENC" xml:space="preserve"><value>Audio encryption</value></data>
+  <data name="Id3ASPI" xml:space="preserve"><value>Audio seek index</value></data>
+  <data name="Id3COMR" xml:space="preserve"><value>Commercial information</value></data>
+  <data name="Id3ENCR" xml:space="preserve"><value>Encryption method</value></data>
+  <data name="Id3ETCO" xml:space="preserve"><value>Event timing</value></data>
+  <data name="Id3GRID" xml:space="preserve"><value>Group ID</value></data>
+  <data name="Id3LINK" xml:space="preserve"><value>Linked information</value></data>
+  <data name="Id3MLLT" xml:space="preserve"><value>MPEG location table</value></data>
+  <data name="Id3OWNE" xml:space="preserve"><value>Ownership</value></data>
+  <data name="Id3POSS" xml:space="preserve"><value>Playback position</value></data>
+  <data name="Id3RBUF" xml:space="preserve"><value>Buffer size</value></data>
+  <data name="Id3SEEK" xml:space="preserve"><value>Next tag position</value></data>
+  <data name="Id3SIGN" xml:space="preserve"><value>Signature</value></data>
+  <data name="Id3WCOM" xml:space="preserve"><value>Commercial link</value></data>
+  <data name="Id3WCOP" xml:space="preserve"><value>Copyright link</value></data>
+  <data name="Id3WOAF" xml:space="preserve"><value>Audio file website</value></data>
+  <data name="Id3WOAR" xml:space="preserve"><value>Artist website</value></data>
+  <data name="Id3WOAS" xml:space="preserve"><value>Audio source website</value></data>
+  <data name="Id3WORS" xml:space="preserve"><value>Radio station website</value></data>
+  <data name="Id3WPAY" xml:space="preserve"><value>Payment link</value></data>
+  <data name="Id3WPUB" xml:space="preserve"><value>Publisher website</value></data>
+  <data name="Id3WXXX" xml:space="preserve"><value>Custom link</value></data>
+  <data name="Id3CHAP" xml:space="preserve"><value>Chapter</value></data>
+  <data name="Id3CTOC" xml:space="preserve"><value>Table of contents</value></data>
+  <data name="Id3TXXX" xml:space="preserve"><value>Custom text</value></data>
+  <data name="UndoRedoMenu" xml:space="preserve"><value>Undo and redo</value></data>
+</root>

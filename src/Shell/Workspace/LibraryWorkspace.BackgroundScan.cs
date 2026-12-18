@@ -66,6 +66,6 @@ partial class LibraryWorkspace
             }
             if (editing) existing.EndEdit();
         }
-        countText=FileCount(current.Rows.Count);
+        rowCount=current.Rows.Count;
     }
 }

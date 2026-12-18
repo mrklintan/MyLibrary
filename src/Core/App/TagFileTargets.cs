@@ -42,7 +42,8 @@ public static class TagFileTargets
     /// <summary>The row's tags keyed by the module's field ids. Nr, Filnamn and Spellista are added by the planner.</summary>
     public static TagFileSource Source(DataRow row,int number)=>new((string)row["Sökväg"],number,
         TagFields.All.Where(field=>row.Table.Columns.Contains(field.Name) && field.Id is not (TagFields.FileName or TagFields.Number or TagFields.Playlist))
-            .ToDictionary(field=>field.Id,field=>row[field.Name] is DBNull?null:Convert.ToString(row[field.Name])));
+            .ToDictionary(field=>field.Id,field=>row[field.Name] is DBNull?null:Convert.ToString(row[field.Name])),
+        row.Table.ExtendedProperties["TrackWidths"] is Dictionary<string,int> widths?widths.GetValueOrDefault((string)row["Sökväg"],2):2);
 
     /// <summary>Plans the export rows in order. Nr is the row's place among all rows; a dead link keeps its number and is skipped.</summary>
     public static IReadOnlyList<TagFilePlan> PlanCopy(DataTable rows,string? playlist,FileNameTemplate template,string baseFolder)=>
@@ -70,7 +71,10 @@ public static class TagFileTargets
     /// <summary>Reads tags from the rows' file names. WAV files, files with a read error, dead links and read-only files are skipped.</summary>
     public static IReadOnlyList<FileTagPlan> PlanImport(IReadOnlyList<DataRow> rows,FileNameTemplate template)=>
         FileToTag.Plan(template,rows.Select((row,index)=>Source(row,index+1)).ToList(),ImportValue)
-            .Select((plan,index)=>Skipped(rows[index]) is {} why?plan with{Error=why}:plan).ToList();
+            .Select((plan,index)=>{
+                string? error=Skipped(rows[index])??plan.Error??plan.Fields.FirstOrDefault(field=>field.Invalid)?.Note;
+                return error==null?plan:plan with{Error=error};
+            }).ToList();
 
     static string? Skipped(DataRow row)
     {
@@ -86,7 +90,7 @@ public static class TagFileTargets
     static string ImportValue(string field,string value)
     {
         value=Library.NormalizeTag(field,value);
-        return value=="0" && field is "År" or "Spårnummer" or "BPM" ? throw new ArgumentException("Ange ett positivt heltal.") : value;
+        return value=="0" && field is "År" or "Spårnummer" or "Disknummer" or "BPM" ? throw new ArgumentException("Ange ett positivt heltal.") : value;
     }
 
     /// <summary>Writes each plan's changed fields together through <see cref="ILibrary.SetIndexedTags"/>, one file replacement per

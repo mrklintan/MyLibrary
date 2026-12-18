@@ -7,7 +7,8 @@ public partial class Library
 {
     public static readonly Dictionary<string,string> FileCriteria=new()
     {
-        ["Filnamn"]="name", ["Filstorlek"]="size", ["Skapandedatum"]="created", ["Ändringsdatum"]="stamp"
+        ["Filnamn"]="name", ["Filstorlek"]="size", ["Skapandedatum"]="created", ["Ändringsdatum"]="stamp",
+        ["Längd"]="duration", ["Mappsökväg"]="dir", ["Läsfel"]="error"
     };
     public static bool CanFindDuplicates(IEnumerable<string> fields)
     {
@@ -28,12 +29,13 @@ public partial class Library
         var columns=selected.Select(f=>FileCriteria.TryGetValue(f,out var c)?c:Engine.Fields[f]).ToArray();
         string Match(string col)=>col switch {
             "stamp" or "created" => $"local_day({col})",
-            "size" => col,
+            "size" or "duration" => col,
+            "dir" or "error" => $"{col} COLLATE NOCASE",
             "name" or "musical_key" => $"lower(trim({col}))",
             _ => $"norm({col})"
         };
         var keys=string.Join(", ",columns.Select(Match));
-        var present=string.Join(" AND ",columns.Select(c=>$"{c} IS NOT NULL AND length(trim({c}))>0"));
+        var present=string.Join(" AND ",columns.Select(c=>c=="duration"?"duration>=0":$"{c} IS NOT NULL AND length(trim({c}))>0"));
         var parameters=source?.Parameters.ToDictionary()??new Dictionary<string,string>();
         if(source!=null)present+=" AND path IN (SELECT Sökväg FROM ("+source.Sql+"))";
         if(root!=null){
@@ -48,7 +50,10 @@ public partial class Library
             """,parameters);
     }
 
-    public sealed record DuplicateFile(string Path,string Artist,string Title,string Album,long Size,long Stamp);
+    public sealed record DuplicateFile(string Path,string Artist,string Title,string Album,long Size,long Stamp)
+    {
+        public string? Memberships { get; init; }
+    }
 
     public List<DuplicateFile> DuplicateGroup(long view,long group)
     {
@@ -69,7 +74,7 @@ public partial class Library
         return files;
     }
 
-    public void RecycleDuplicate(long view,long group,DuplicateFile file,Action<string> recycle)
+    public string RecycleDuplicate(long view,long group,DuplicateFile file,Action<string> recycle)
     {
         using var c=Open();
         using var tx=c.BeginTransaction();
@@ -80,26 +85,35 @@ public partial class Library
         }
         if(!members.Contains(file) || !Current(file))
             throw new IOException("Filen har ändrats. Skanna biblioteket och granska gruppen igen.");
-        Recycle(c,file.Path,recycle);
+        var memberships=Recycle(c,file.Path,recycle);
         tx.Commit();
+        return memberships;
     }
 
     /// <summary>Moves a file from the main list to the Recycle Bin and removes it from the index, if it still has the given version.</summary>
-    public void RecycleFile(string path,FileVersion version,Action<string> recycle)
+    public string RecycleFile(string path,FileVersion version,Action<string> recycle)
     {
         using var c=Open();
         using var tx=c.BeginTransaction();
         if(!File.Exists(path) || FileVersion.Read(path)!=version)throw new IOException("Filen har ändrats sedan den lästes. Läs om listan.");
-        Recycle(c,path,recycle);
+        var memberships=Recycle(c,path,recycle);
         tx.Commit();
+        return memberships;
     }
 
     // The index row goes first so a failed recycle rolls back with the caller's transaction.
-    static void Recycle(SqliteConnection c,string path,Action<string> recycle)
+    static string Recycle(SqliteConnection c,string path,Action<string> recycle)
     {
+        Exec(c,"UPDATE saved_views SET restore_key=hex(randomblob(16)) WHERE restore_key IS NULL AND id IN (SELECT view_id FROM saved_members WHERE path=$p0)",path);
+        using var snapshot=Command(c,"""
+            SELECT json_group_array(json_array(v.restore_key,m.group_no,m.marked))
+            FROM saved_members m JOIN saved_views v ON v.id=m.view_id WHERE m.path=$p0
+            """,path);
+        var memberships=(string)snapshot.ExecuteScalar()!;
         Exec(c,"DELETE FROM songs WHERE path=$p0",path);
         recycle(path);
         if(File.Exists(path))throw new IOException("Filen ligger fortfarande kvar på sin plats.");
+        return memberships;
     }
 
     public List<string> ReviewMarks(long view)

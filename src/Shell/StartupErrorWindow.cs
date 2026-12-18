@@ -8,16 +8,14 @@ internal sealed class StartupErrorWindow : Ui.FluentWindow
 {
     public StartupErrorWindow(Exception exception)
     {
-        Title="MyLibrary – kunde inte starta";
+        Title=UiText.Current["StartupTitle"];
         Width=640;Height=280;MinWidth=440;MinHeight=220;
         WindowStartupLocation=SW.WindowStartupLocation.CenterScreen;
-        var body=new Controls.StackPanel {Margin=new SW.Thickness(24)};
-        body.Children.Add(new Controls.TextBlock {Text="MyLibrary kunde inte starta",FontSize=20,Margin=new SW.Thickness(0,0,0,16)});
-        body.Children.Add(new Controls.TextBlock {Text=exception.Message,TextWrapping=SW.TextWrapping.Wrap});
-        var close=new Ui.Button {Content="Stäng",Margin=new SW.Thickness(0,24,0,0)};
-        close.Click+=(_,_)=>Close();
-        body.Children.Add(close);
-        Content=body;
+        var body=new Controls.StackPanel();
+        body.Children.Add(new Controls.TextBlock {Text=UiText.Current["StartupMessage"],TextWrapping=SW.TextWrapping.Wrap,FontSize=20,Margin=new SW.Thickness(0,0,0,16)});
+        body.Children.Add(new Controls.TextBlock {Text=UiLabels.Diagnostic(exception.Message),TextWrapping=SW.TextWrapping.Wrap});
+        var scroll=new Controls.ScrollViewer {Content=body,VerticalScrollBarVisibility=Controls.ScrollBarVisibility.Auto};
+        Dialogs.DialogFrame.Compose(this,scroll,true,Dialogs.DialogFrame.CloseButton(this));
         SourceInitialized+=(_,_)=>Wpf.Ui.Appearance.WindowBackgroundManager.ApplyDarkThemeToWindow(this);
     }
 }

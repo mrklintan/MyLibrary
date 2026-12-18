@@ -32,8 +32,8 @@ internal interface IThemeService
 internal sealed class ThemeService : IThemeService,IDisposable
 {
     // WPF-UI derives its accent shades from one colour, and the ribbon and AvalonDock read the WPF-UI accent (Components.xaml).
-    internal static readonly IReadOnlyList<AccentChoice> Accents=[new("Windows accentfärg",""),new("Blå","#0078D4"),new("Grön","#107C10"),
-        new("Lila","#8764B8"),new("Röd","#C42B1C"),new("Orange","#CA5010"),new("Blågrön","#038387")];
+    internal static IReadOnlyList<AccentChoice> Accents=>[new(UiText.Current["WindowsAccentColor"],""),new(UiText.Current["Blue"],"#0078D4"),new(UiText.Current["Green"],"#107C10"),
+        new(UiText.Current["Purple"],"#8764B8"),new(UiText.Current["Red"],"#C42B1C"),new(UiText.Current["Orange"],"#CA5010"),new(UiText.Current["Teal"],"#038387")];
     sealed class ComponentDockTheme(System.Windows.ResourceDictionary resources) : DictionaryTheme(resources);
     readonly ISettingsService settings;
     DockingManager? docking;

@@ -21,22 +21,31 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
     public IReadOnlyList<MenuEntry> FolderMenu(string key)
     {
         if(Node(key) is not {} node)return [];
+        var entries=FolderActions(key,node);
+        if(node.Parent!=root)return entries;
+        var menu=entries.ToList();
+        menu.Insert(menu.IndexOf(Separator),Entry(UiText.Current["HideLibrary"],Ui.SymbolRegular.EyeOff24,()=>SetHidden(key,true)));
+        return menu;
+    }
+
+    IReadOnlyList<MenuEntry> FolderActions(string key,NavNode node)
+    {
         if(key.Length==0){
             var visible=node.Children.Select(n=>n.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            return [Entry("Nytt bibliotek…",Ui.SymbolRegular.FolderAdd24,()=>CreateCollection(null)),..SourceEntries(key),
-                ..db.Paths("roots").Where(r=>!visible.Contains(r)).Select(root=>Entry("Ta bort bibliotek…  "+root,Ui.SymbolRegular.Delete24,()=>RemoveLibraryRoot(root)))];
+            return [Entry(UiText.Current["NewLibrary"],Ui.SymbolRegular.FolderAdd24,()=>CreateCollection(null)),..SourceEntries(key),
+                ..db.Paths("roots").Where(r=>!visible.Contains(r) && !IsHidden(r)).Select(root=>Entry(UiText.Current["RemoveLibraryText"]+root,Ui.SymbolRegular.Delete24,()=>RemoveLibraryRoot(root)))];
         }
         if(CollectionId(node) is long collection)return CollectionMenu(node,collection);
         var (id,folder)=Scope(key);
         if(id is long view)return folder.Length==0 ? SavedMenu(node,view) : SourceEntries(key);
         bool isRoot=node.Parent==root;
         List<MenuEntry> entries=[..SourceEntries(key),
-            Entry("Öppna Explorer",Ui.SymbolRegular.FolderOpen24,()=>OpenFolder(folder)),
-            Entry("Öppna med Quick Play",Ui.SymbolRegular.Play24,()=>OpenInQuickPlay(folder)),
+            Entry(UiText.Current["OpenFileExplorer"],Ui.SymbolRegular.FolderOpen24,()=>OpenFolder(folder)),
+            Entry(UiText.Current["OpenWithQuickPlay"],Ui.SymbolRegular.Play24,()=>OpenInQuickPlay(folder)),
             Separator];
-        if(isRoot)entries.Add(Entry("Döp om biblioteksmapp…",Ui.SymbolRegular.Rename24,()=>RenameRootLabel(folder)));
-        entries.Add(Entry(isRoot?"Döp om mapp på disken…":"Döp om mapp…",Ui.SymbolRegular.Rename24,()=>RenameItem(folder,true),Path.GetDirectoryName(folder)!=null));
-        if(isRoot)entries.AddRange([Separator,Entry("Ta bort bibliotek…",Ui.SymbolRegular.Delete24,()=>RemoveLibraryRoot(folder),!writing && !renaming)]);
+        if(isRoot)entries.Add(Entry(UiText.Current["RenameLibraryFolder"],Ui.SymbolRegular.Rename24,()=>RenameRootLabel(folder)));
+        entries.Add(Entry(isRoot?UiText.Current["RenameFolderOnDisk"]:UiText.Current["RenameFolder"],Ui.SymbolRegular.Rename24,()=>RenameItem(folder,true),Path.GetDirectoryName(folder)!=null));
+        if(isRoot)entries.AddRange([Separator,Entry(UiText.Current["RemoveLibrary"],Ui.SymbolRegular.Delete24,()=>RemoveLibraryRoot(folder),!writing && !renaming)]);
         return entries;
     }
 
@@ -71,7 +80,7 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
         System.Windows.Clipboard.SetDataObject(data,true);
     }
 
-    static void RequireFile(string path) { if(!File.Exists(path)) throw new FileNotFoundException("Filen finns inte längre.",path); }
+    static void RequireFile(string path) { if(!File.Exists(path)) throw new FileNotFoundException(UiText.Current["TheFileNoLongerExists"],path); }
     static void OpenFile(string path) {
         RequireFile(path);
         Process.Start(new ProcessStartInfo(ShellFile.ForOpen(path)){UseShellExecute=true,Verb="open"})?.Dispose();
@@ -99,15 +108,15 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
             return;
         } catch(TimeoutException) { /* Start the player if there is no listener yet. */ }
         var exe=QuickPlayExe(state.QuickPlayPath);
-        if(!File.Exists(exe)) throw new FileNotFoundException(string.IsNullOrWhiteSpace(state.QuickPlayPath) ? "QuickPlay saknas i programmets undermapp QuickPlay." : "QuickPlay finns inte på den sökväg som angetts i Inställningar.",exe);
+        if(!File.Exists(exe)) throw new FileNotFoundException(string.IsNullOrWhiteSpace(state.QuickPlayPath) ? UiText.Current["QuickPlayIsMissingFromTheQuickPlaySubfol"] : UiText.Current["QuickPlayWasNotFoundAtThePathInSettings"],exe);
         var info=new ProcessStartInfo(exe){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(exe)!};
         info.ArgumentList.Add(path); Process.Start(info)?.Dispose();
     }
     async void RemoveLibraryRoot(string path)
     {
         if (writing || renaming || closing) return;
-        string question = $"Vill du ta bort den här mappen från biblioteket?\n\n{path}\n\nMappen och filerna ligger kvar på disken.";
-        if (!Confirm(question,"Ta bort mapp")) return;
+        string question = UiText.Format("ConfirmRemoveRoot",path);
+        if (!Confirm(question,UiText.Current["RemoveFolderText"])) return;
 
 
         writing = true;
@@ -119,9 +128,9 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
             state.RootNames.Remove(path);
             BuildTree();
             ReloadFolderView();
-            SetStatus(removed ? $"Tog bort {path} från biblioteket." : "Mappen har redan tagits bort från biblioteket.");
+            SetStatus(removed ? UiText.Format("RemovedRoot",path) : UiText.Current["TheFolderHasAlreadyBeenRemovedFromTheLib"]);
         }
-        catch (Exception ex) { ShowMessage(ex.Message,"Ta bort mapp"); }
+        catch (Exception ex) { ShowMessage(UiLabels.Diagnostic(ex.Message),UiText.Current["RemoveFolderText"]); }
         finally
         {
             writing = false;
@@ -130,7 +139,7 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
     }
 
     void TryCommand(Action action) {
-        try { action(); } catch(Exception ex) { ShowMessage(ex.Message,"MyLibrary"); }
+        try { action(); } catch(Exception ex) { ShowMessage(UiLabels.Diagnostic(ex.Message),"MyLibrary"); }
     }
     readonly WControls.ContextMenu listMenu=new();
     internal Tracks.LibraryListViewModel ListCommands => listCommands ??= new(this);
@@ -156,20 +165,20 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
         var model=ListCommands;
         model.Target=Target(row,field);
         void Add(Shortcut item,WControls.ItemsControl? parent=null)=>
-            AddItem(item.Title,item.Symbol,item.Command(model),item.Gesture(state),parent);
+            AddItem(item.Title,item.Symbol,item.Command(model),Shortcut.DisplayGesture(item.Gesture(state)),parent);
 
         Add(Shortcut.Listen);
         if(model.Target is {Missing:true,Collection:not null})
-            AddItem("Reparera död länk…",Ui.SymbolRegular.LinkEdit24,model.RepairLinkCommand,Shortcut.Open.Gesture(state));
+            AddItem(UiText.Current["RepairBrokenLink"],Ui.SymbolRegular.LinkEdit24,model.RepairLinkCommand,Shortcut.Open.Gesture(state));
         else Add(Shortcut.Open);
         Add(Shortcut.DjSet);
         Add(Shortcut.Copy);
-        Add(Shortcut.Edit);
+        Add(Shortcut.BatchEdit);
         Add(Shortcut.Reveal);
         if(model.Target.Duplicate!=null)Add(Shortcut.Review);
         listMenu.Items.Add(new WControls.Separator());
         Add(Shortcut.Rename);
-        var tagNames=AddItem("Taggar och filnamn",Ui.SymbolRegular.TagMultiple24,null);
+        var tagNames=AddItem(UiText.Current["TagsAndFileNames"],Ui.SymbolRegular.TagMultiple24,null);
         Add(Shortcut.RenameFromTag,tagNames);
         Add(Shortcut.ImportFromName,tagNames);
         Add(model.Target.Collection==null?Shortcut.Delete:Shortcut.RemoveLinks);
@@ -178,7 +187,7 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
     {
         listMenu.Items.Clear();
         foreach(var column in Columns)
-            listMenu.Items.Add(new WControls.MenuItem{Header=column.Name,IsCheckable=true,IsChecked=column.Visible,IsEnabled=column.CanToggle,
+            listMenu.Items.Add(new WControls.MenuItem{Header=UiLabels.Label(column.Name),IsCheckable=true,IsChecked=column.Visible,IsEnabled=column.CanToggle,
                 Command=ListCommands.ToggleColumnCommand,CommandParameter=column.Name});
     }
 
@@ -189,6 +198,7 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
     void Tracks.ILibraryListActions.Edit(string path,string field)=>EditAt(new(path,field));
     void Tracks.ILibraryListActions.Reveal(string path)=>ShellFile.Reveal(path);
     void Tracks.ILibraryListActions.Rename(string path)=>RenameItem(path,false);
+    void Tracks.ILibraryListActions.BatchEdit(string[] files)=>BatchEdit(files);
     void Tracks.ILibraryListActions.RenameFromTag(string[] files)=>RenameFromTag(files);
     void Tracks.ILibraryListActions.ImportFromName(string[] files)=>ImportFromName(files);
     void Tracks.ILibraryListActions.CreateDjSet(string path)
@@ -201,7 +211,7 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
     void Tracks.ILibraryListActions.RemoveLinks(long collection,string[] files){db.CollectionFiles(collection,files,false);BuildTree();ReloadFolderView();}
     void Tracks.ILibraryListActions.Delete(string[] files)=>RecycleFiles(files);
     void Tracks.ILibraryListActions.Refresh()=>RefreshFolder();
-    void Tracks.ILibraryListActions.TogglePlayback(string? path){try{if(path==null)ToggleSelectedTrack();else ToggleTrack(path);}catch(Exception ex){SetStatus(ex.Message);}}
+    void Tracks.ILibraryListActions.TogglePlayback(string? path){try{if(path==null)ToggleSelectedTrack();else ToggleTrack(path);}catch(Exception ex){SetStatus(UiLabels.Diagnostic(ex.Message));}}
     void Tracks.ILibraryListActions.ToggleColumn(string name)
     {
         if(Columns.FirstOrDefault(c=>c.Name==name) is {} column)SetColumnVisible(name,!column.Visible);
@@ -210,8 +220,8 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
 
     async void RenameItem(string source,bool folder) {
         if(renaming || writing || closing)return;
-        string title=folder?"Döp om mapp":"Döp om fil";
-        var name=Dialogs.TextPrompt.Ask(OwnerHandle,state.Dark,title,Path.GetFileName(source),"Döp om",
+        string title=folder?UiText.Current["RenameFolderText"]:UiText.Current["RenameFile"];
+        var name=Dialogs.TextPrompt.Ask(OwnerHandle,state.Dark,title,Path.GetFileName(source),UiText.Current["Rename"],
             folder?Path.GetFileName(source).Length:Path.GetFileNameWithoutExtension(source).Length);
         if(name==null || name==Path.GetFileName(source))return;
         renaming=true;
@@ -222,8 +232,8 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
             Record(folder?UndoItem.FolderKind:UndoItem.MoveKind,$"Döpte om {(folder?"mapp":"fil")} {FileTitle(source)} till '{Path.GetFileName(dest)}'",
                 [folder ? UndoItem.Folder(source,dest) : UndoItem.Move(source,dest,FileVersion.Read(dest))]);
             if(folder){RebaseFolder(source,dest);BuildTree();}
-            SetStatus("Nytt namn: "+Path.GetFileName(dest)); Schedule();
-        } catch(Exception ex){if(!closing)ShowMessage(ex.Message,title);}
+            SetStatus(UiText.Current["NewNameText"]+Path.GetFileName(dest)); Schedule();
+        } catch(Exception ex){if(!closing)ShowMessage(UiLabels.Diagnostic(ex.Message),title);}
         finally{renaming=false;if(!closing)Scan.Start(false);}
     }
 
@@ -231,6 +241,7 @@ partial class LibraryWorkspace : Tracks.ILibraryListActions
     void RebaseFolder(string source,string dest)
     {
         state.RootNames=state.RootNames.ToDictionary(pair=>Library.Rebase(pair.Key,source,dest),pair=>pair.Value);
+        state.HiddenLibraries=state.HiddenLibraries.Select(key=>RebaseTreeKey(key,source,dest)).ToList();
         state.Folder=RebaseTreeKey(state.Folder,source,dest);
         state.Expanded=AllNodes().Where(n=>n.Expanded).Select(n=>RebaseTreeKey(n.Key,source,dest)).ToList();
         built=false;

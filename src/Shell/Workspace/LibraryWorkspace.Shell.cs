@@ -1,4 +1,4 @@
-﻿using MyLibrary.Search;
+using MyLibrary.Search;
 using SW = System.Windows;
 
 namespace MyLibrary.Shell.Workspace;
@@ -33,15 +33,15 @@ partial class LibraryWorkspace
     }
     public event Action? NavigationChanged;
     public event Action? CommandsChanged;
-    public string ScanLabel=>Scan.Label;
+    public string ScanLabel=>state.ScanPaused?UiText.Current["ResumeScan"]:Scan.Running?UiText.Current["PauseScan"]:UiText.Current["ScanNow"];
     public bool ScanEnabled=>Scan.CanToggle;
     public bool Scanning=>Scan.Running;
     public bool Saving=>pendingResults>0;
     public string Status=>statusText;
-    public string Count=>countText;
+    public string Count=>rowCount is {} count?FileCount(count):"";
     public string SearchText=>state.Text;
     public bool Recursive=>state.Recursive;
-    public string RulePreview=>state.Rules.Count>0 ? Engine.Preview(state.Rules) : "";
+    public string RulePreview=>state.Rules.Count>0 ? Engine.Preview(state.Rules,UiLabels.Label) : "";
     public void SetSearch(string text,bool recursive)
     {
         if(state.Text==text && state.Recursive==recursive)return;
@@ -63,10 +63,10 @@ partial class LibraryWorkspace
     }
     public void SetColumnVisible(string name,bool visible)
     {
-        var column=list.Column(name)??throw new InvalidOperationException("Kolumnen finns inte längre.");
+        var column=list.Column(name)??throw new InvalidOperationException(UiText.Current["TheColumnNoLongerExists"]);
         bool shown=column.Visibility==SW.Visibility.Visible;
         if(!visible && shown && list.VisibleColumns.Count()<=1)
-            throw new InvalidOperationException("Minst en kolumn måste vara synlig.");
+            throw new InvalidOperationException(UiText.Current["AtLeastOneColumnMustBeVisible"]);
         column.Visibility=visible?SW.Visibility.Visible:SW.Visibility.Collapsed;
         CaptureColumns();CommandsChanged?.Invoke();
     }
@@ -91,6 +91,7 @@ partial class LibraryWorkspace
             case WorkspaceCommand.UndoRule:UndoRule();break;
             case WorkspaceCommand.ClearRules:state.Rules.Clear();ChangedRules();break;
             case WorkspaceCommand.SaveSearch:SaveSearch();break;
+            case WorkspaceCommand.BatchEdit:BatchEdit(SelectedFiles());break;
             case WorkspaceCommand.RenameFromTag:RenameFromTag(SelectedFiles());break;
             case WorkspaceCommand.ImportFromName:ImportFromName(SelectedFiles());break;
             default:throw new ArgumentOutOfRangeException(nameof(command));
@@ -109,7 +110,11 @@ partial class LibraryWorkspace
         get
         {
             if(!built)return [];
-            static FolderEntry Entry(NavNode node)=>new(node.Key,node.Text,node.Hint,node.Expanded,node.Children.Select(Entry).ToArray());
+            FolderEntry Entry(NavNode node){
+                string icon=node.Parent!=root || MyLibrary.Data.LibraryScope.IsPlaylist(node.Key,playlistIds) ? "" :
+                    Scope(node.Key).Id==null ? "Physical" : "Virtual";
+                return new(node.Key,node.Key==""?UiText.Current["AllLibrariesText"]:node.Text,node.Hint,node.Expanded,node.Children.Select(Entry).ToArray(),icon);
+            }
             return [Entry(root)];
         }
     }

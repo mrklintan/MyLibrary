@@ -10,16 +10,16 @@ internal sealed class TemplatePanel : Controls.StackPanel
     readonly Controls.TextBlock error=DialogFrame.ErrorLine();
 
     internal TemplateEditor Editor { get; }
-    internal string? Error { set=>error.Text=value??""; }
+    internal string? Error { set=>error.Text=UiLabels.TemplateMessage(value??""); }
 
     internal TemplatePanel(string caption,FileNameTemplate template,IReadOnlyList<(string Id,string Name)> fields,string help)
     {
-        Editor=new(template);
+        Editor=new(template,fields==TagFields.Match);
         SW.Automation.AutomationProperties.SetName(Editor,caption);
-        var add=DialogFrame.Secondary("Lägg till fält");add.Margin=new SW.Thickness(8,0,0,0);add.VerticalAlignment=SW.VerticalAlignment.Top;
+        var add=DialogFrame.Secondary(UiText.Current["AddField"]);add.Margin=new SW.Thickness(8,0,0,0);add.VerticalAlignment=SW.VerticalAlignment.Top;
         add.ContextMenu=new Controls.ContextMenu();
         foreach(var (id,name) in fields){
-            var item=new Controls.MenuItem{Header=name};
+            var item=new Controls.MenuItem{Header=UiLabels.Label(name)};
             item.Click+=(_,_)=>Editor.Insert(id);
             add.ContextMenu.Items.Add(item);
         }
@@ -31,6 +31,45 @@ internal sealed class TemplatePanel : Controls.StackPanel
         Children.Add(row);
         Children.Add(new Controls.TextBlock{TextWrapping=SW.TextWrapping.Wrap,Margin=new SW.Thickness(0,4,0,0),Text=help});
         Children.Add(error);
+    }
+
+    internal static Controls.Button Saved(SW.Window window,bool dark,MyLibrary.App.Settings state,Action save,bool import,
+        Func<FileNameTemplate> current,Action<FileNameTemplate> load)
+    {
+        var button=DialogFrame.Secondary(UiText.Current["TemplateList"]+" ▾");
+        string prefix=import?"read:":"write:";
+        var templates=state.NamedTemplates??=new();
+        string? active=null;
+        void Store(bool rename){
+            string initial=active??"";
+            string? name=TextPrompt.Ask(new SW.Interop.WindowInteropHelper(window).Handle,dark,
+                UiText.Current[rename?"TemplateRename":"TemplateNew"],initial,UiText.Current["Save"],initial.Length)?.Trim();
+            if(string.IsNullOrEmpty(name))return;
+            string key=prefix+name;
+            if(templates.ContainsKey(key) && name!=active){
+                SW.MessageBox.Show(window,UiText.Current["TemplateExists"],window.Title);
+                return;
+            }
+            string value=rename?templates[prefix+active]:current().Format();
+            if(rename)templates.Remove(prefix+active);
+            templates[key]=value;active=name;save();
+        }
+        button.Click+=(_,_)=>{
+            var menu=new Controls.ContextMenu{PlacementTarget=button};
+            void Add(string label,Action action,bool enabled=true){
+                var item=new Controls.MenuItem{Header=label,IsEnabled=enabled};
+                item.Click+=(_,_)=>action();menu.Items.Add(item);
+            }
+            Add(UiText.Current["TemplateNew"],()=>Store(false),(import?current().MatchError:current().Error)==null);
+            Add(UiText.Current["TemplateRename"],()=>Store(true),active!=null);
+            foreach(var pair in templates.Where(p=>p.Key.StartsWith(prefix,StringComparison.Ordinal)).OrderBy(p=>p.Key)){
+                string name=pair.Key[prefix.Length..];
+                Add(name,()=>{active=name;load(Read(pair.Value,import?FileNameTemplate.ReadDefault:FileNameTemplate.Default,t=>import?t.MatchError:t.Error));});
+            }
+            button.ContextMenu=menu;
+            menu.IsOpen=true;
+        };
+        return button;
     }
 
     /// <summary>The saved template, or <paramref name="fallback"/> when it cannot be read or <paramref name="problem"/> finds an error.</summary>
@@ -54,10 +93,8 @@ internal sealed class TemplatePanel : Controls.StackPanel
     /// <summary>A star-width read-only column whose long texts end in an ellipsis and show in full as a tooltip.</summary>
     internal static Controls.DataGridTextColumn Column(string title,string path,double weight,string? format=null)
     {
-        var text=new SW.Style(typeof(Controls.TextBlock));
-        text.Setters.Add(new SW.Setter(Controls.TextBlock.TextTrimmingProperty,SW.TextTrimming.CharacterEllipsis));
-        text.Setters.Add(new SW.Setter(SW.FrameworkElement.ToolTipProperty,new SW.Data.Binding(path){StringFormat=format}));
-        return new(){Header=title,Binding=new SW.Data.Binding(path){StringFormat=format},ElementStyle=text,
+        var text=Tracks.LibraryList.CellStyle();
+        return new(){Header=UiLabels.Label(title),Binding=new SW.Data.Binding(path){StringFormat=format,ConverterCulture=UiText.DisplayCulture},ElementStyle=text,
             Width=new Controls.DataGridLength(weight,Controls.DataGridLengthUnitType.Star)};
     }
 

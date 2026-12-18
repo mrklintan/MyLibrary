@@ -19,6 +19,7 @@ internal interface ILibraryListActions
     void Edit(string path,string field);
     void Reveal(string path);
     void Rename(string path);
+    void BatchEdit(string[] files);
     void RenameFromTag(string[] files);
     void ImportFromName(string[] files);
     void CreateDjSet(string path);
@@ -39,13 +40,13 @@ internal sealed partial class LibraryListViewModel(ILibraryListActions actions) 
 
     partial void OnTargetChanged(ListTarget? value)
     {
-        foreach(var command in new IRelayCommand[]{OpenCommand,CopyCommand,EditCommand,RevealCommand,RenameCommand,RenameFromTagCommand,ImportFromNameCommand,CreateDjSetCommand,
+        foreach(var command in new IRelayCommand[]{OpenCommand,CopyCommand,BatchEditCommand,EditCommand,RevealCommand,RenameCommand,RenameFromTagCommand,ImportFromNameCommand,CreateDjSetCommand,
             ReviewDuplicatesCommand,RepairLinkCommand,RemoveLinksCommand,DeleteCommand,TogglePlaybackCommand})command.NotifyCanExecuteChanged();
     }
 
     void Run(Action action)
     {
-        try { action(); } catch(Exception ex) { actions.ShowError(ex.Message); }
+        try { action(); } catch(Exception ex) { actions.ShowError(UiLabels.Diagnostic(ex.Message)); }
     }
 
     bool CanOpen()=>Target is {Single:true};
@@ -56,6 +57,7 @@ internal sealed partial class LibraryListViewModel(ILibraryListActions actions) 
     [RelayCommand(CanExecute=nameof(CanEdit))] void Edit()=>Run(()=>actions.Edit(Target!.Path,Target.Field));
     [RelayCommand(CanExecute=nameof(CanOpen))] void Reveal()=>Run(()=>actions.Reveal(Target!.Files[0]));
     [RelayCommand(CanExecute=nameof(CanOpen))] void Rename()=>Run(()=>actions.Rename(Target!.Files[0]));
+    [RelayCommand(CanExecute=nameof(CanUseFiles))] void BatchEdit()=>Run(()=>actions.BatchEdit(Target!.Files));
     // Dead links among the selected files are skipped with a reason in the preview.
     bool CanUseFiles()=>Target is {Files.Length:>0};
     [RelayCommand(CanExecute=nameof(CanUseFiles))] void RenameFromTag()=>Run(()=>actions.RenameFromTag(Target!.Files));

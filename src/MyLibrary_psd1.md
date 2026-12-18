@@ -4,11 +4,37 @@ Använd modulen för att hitta indexerade MP3-, AIF- och WAV-filer, läsa deras 
 
 ## Import
 
-Modulversion 1.4.0 kräver Windows PowerShell 5.1 eller PowerShell 7 på Windows. Sökning och SQL-generering startar `MyLibrary.exe --search-api` i releasemappen ovanför modulen och kräver inget `dotnet` i PATH. Använd modulen tillsammans med den MyLibrary.exe som byggts från samma kodversion. Ladda om med `Import-Module -Force` om en äldre version redan är importerad.
+Modulversion 1.5.0 kräver Windows PowerShell 5.1 eller PowerShell 7 på Windows. Sökning och SQL-generering startar `MyLibrary.exe --search-api` i releasemappen ovanför modulen och kräver inget `dotnet` i PATH. Använd modulen tillsammans med den MyLibrary.exe som byggts från samma kodversion. Ladda om med `Import-Module -Force` om en äldre version redan är importerad.
 
 ```powershell
 Import-Module 'C:\Git\MyLibrary\Release\PowerShell\MyLibrary.psd1' -ErrorAction Stop
 ```
+
+## Språk och visning
+
+Modulen läser `UiLanguage` från `%LOCALAPPDATA%\MyLibrary\settings.json` vid varje kommando, även när appen är stängd. Med `-Database` används först `settings.json` bredvid databasen. Om den filen saknas används appens vanliga inställningar. En oläsbar fil eller en saknad eller okänd språkkod ger engelska. Språkbytet gäller nästa anrop i samma session. Redan hämtade objekt behåller sitt visningsspråk.
+
+Språket påverkar standardvyer, modulens egna fel och åtgärdstexten i `-WhatIf` och bekräftelser. PowerShell styr sina egna systemtexter och valideringsfel. Okända tekniska fel visas med en inledning på valt språk följd av originalfelet.
+
+| Kod | Fält i vyn | Jämförelse | Operator |
+|---|---|---|---|
+| en | Title | Contains | And |
+| es | Título | Contiene | Y |
+| sv | Titel | Innehåller | Och |
+
+Använd samma kommandon, parametrar, regelnamn och egenskaper på alla tre språk. `New-MyLibraryRule` har ingen `-Database` och läser därför appens vanliga språkval. En sökning med regeln följer språkvalet för sin databas.
+
+```powershell
+$regel = New-MyLibraryRule Titel 'OCH' -Join OCH
+$regel                          # Visar till exempel Title, OCH, Contains, And
+$regel.Field                    # Titel
+$regel.Join                     # OCH
+Find-MyLibraryTrack -Rule $regel | Select-Object Artist,Titel,Sökväg
+```
+
+`Find-MyLibraryTrack` visar alla låtuppgifter i listform. Använd `Format-Table` sist i kommandot för en kortare tabell. Vid vidare bearbetning används resultatobjekten direkt. `Select-Object` och `ConvertTo-Json` arbetar med de ursprungliga egenskaperna. Söktext, taggar, filnamn, sökvägar, SQL och parametervärden översätts aldrig.
+
+Distribuera [manifestet](PowerShell/MyLibrary.psd1), [modulen](PowerShell/MyLibrary.psm1), [meddelandena](PowerShell/Messages.psd1) och [formateringsvyerna](PowerShell/MyLibrary.format.ps1xml) tillsammans i mappen `PowerShell` under programmappen.
 
 ## Välj kommando
 
@@ -29,7 +55,7 @@ Find-MyLibraryTrack -Rule (New-MyLibraryRule Genre 'Hosue' -Mode 'Är exakt') |
 Set-MyLibraryTag -Path 'D:\Musik\Låt.aif' -Field Genre -Value 'House / Disco'
 ```
 
-Fälten är Artist, Titel, Album, Albumartist, Kommentar, År, Genre, Spårnummer, Kompositör, BPM, Key och Energi. Värdet ersätter hela fältet. Använd exakt ` / ` mellan flera värden och `-Value ''` för att tömma fältet. Energi accepterar 1–10 eller tomt. WAV är skrivskyddat för taggredigering.
+Fälten är Artist, Titel, Album, Albumartist, Kommentar, År, Genre, Spårnummer, Disknummer, Kompositör, BPM, Key och Energi. Värdet ersätter hela fältet. Använd exakt ` / ` mellan flera värden och `-Value ''` för att tömma fältet. Energi accepterar 1–10 eller tomt. WAV är skrivskyddat för taggredigering.
 
 ## Välj bibliotek
 
@@ -82,7 +108,7 @@ $spår | Select-Object Artist, Titel, Sökväg
 
 I appen motsvarar **Villkor** parametern `-Join`, **Fält** motsvarar `-Field`, **Jämförelse** motsvarar `-Mode` och sökvärdet anges med `-Value`. Använd samma regler med `New-MyLibraryQuery` för att se SQL och `Find-MyLibraryTrack` för att få träffar.
 
-Textfält är `Alla vanliga`, `Filnamn`, `Artist`, `Titel`, `Album`, `Albumartist`, `Kommentar`, `År`, `Genre`, `Spårnummer`, `Kompositör`, `BPM`, `Key` och `Energi`.
+Textfält är `Alla vanliga`, `Filnamn`, `Artist`, `Titel`, `Album`, `Albumartist`, `Kommentar`, `År`, `Genre`, `Spårnummer`, `Disknummer`, `Kompositör`, `BPM`, `Key` och `Energi`.
 
 | `-Mode` | Matchning |
 |---|---|
@@ -91,7 +117,7 @@ Textfält är `Alla vanliga`, `Filnamn`, `Artist`, `Titel`, `Album`, `Albumartis
 | `Är exakt` | Hela det normaliserade fältet är lika med det normaliserade sökvärdet. |
 | `Börjar med` | Det normaliserade fältet börjar med sökvärdet i angiven ordning. |
 
-`Sökväg` och `Läsfel` har också textlägen. En sökväg jämförs som en sammanhängande sträng med bevarade skiljetecken och utan hänsyn till skiftläge. För `År`, `Spårnummer`, `BPM` och `Energi` finns dessutom `Större än` och `Mindre än` för numeriska jämförelser.
+`Sökväg` och `Läsfel` har också textlägen. En sökväg jämförs som en sammanhängande sträng med bevarade skiljetecken och utan hänsyn till skiftläge. För `År`, `Spårnummer`, `Disknummer`, `BPM` och `Energi` finns dessutom `Större än` och `Mindre än` för numeriska jämförelser.
 
 ### Tomma och ifyllda fält
 
@@ -166,6 +192,6 @@ Kör samma anrop utan `-Preview` för att lägga till bekräftade träffar. `Fin
 
 ## Resultat och felhantering
 
-Varje träff har egenskaperna `Filnamn`, `Artist`, `Titel`, `Album`, `År`, `Genre`, `Kommentar`, `Albumartist`, `Spårnummer`, `Kompositör`, `BPM`, `Key`, `Energi`, `Sökväg` och `Läsfel`. Dessutom får du `Storlek` i byte, `Längd` i sekunder samt `Skapad` och `Ändrad` som lokala datum i formatet `ÅÅÅÅ-MM-DD`. Saknade filuppgifter och okänd längd returneras som `$null`. När du använder storleken i en ny regel, ange enheten B eftersom ett tal utan enhet tolkas som MB. Standardordningen är artist, titel och filnamn. Använd `Sökväg` för att identifiera filen. `Läsfel` beskriver ett eventuellt fel när appen läste just den filen.
+Varje träff har egenskaperna `Filnamn`, `Artist`, `Titel`, `Album`, `År`, `Genre`, `Kommentar`, `Albumartist`, `Spårnummer`, `Disknummer`, `Kompositör`, `BPM`, `Key`, `Energi`, `Sökväg` och `Läsfel`. Dessutom får du `Storlek` i byte, `Längd` i sekunder samt `Skapad` och `Ändrad` som lokala datum i formatet `ÅÅÅÅ-MM-DD`. Saknade filuppgifter och okänd längd returneras som `$null`. När du använder storleken i en ny regel, ange enheten B eftersom ett tal utan enhet tolkas som MB. Standardordningen är artist, titel och filnamn. Använd `Sökväg` för att identifiera filen. `Läsfel` beskriver ett eventuellt fel när appen läste just den filen.
 
 Samla resultatet med `@(...)` för att få en array även vid noll eller en träff. Ett lyckat anrop med noll träffar ger en tom array. Hantera exekveringsfel separat med `-ErrorAction Stop` och `try/catch`. Vid laddningsfel, kontrollera att `MyLibrary.exe` finns i mappen ovanför `PowerShell`. Vid databasfel, kontrollera sökvägen och att appen har skapat indexet för den aktuella Windows-användaren.

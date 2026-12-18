@@ -1,5 +1,11 @@
 # Användarhandbok för MyLibrary
 
+## Visa och dölja bibliotek
+
+Mappikonen visar ett fysiskt bibliotek, länksymbolen ett virtuellt bibliotek och ♫ en spellista. Högerklicka på ett bibliotek på översta nivån och välj **Dölj bibliotek**. Välj **Visa → Dolda bibliotek** och klicka på namnet för att visa det igen. Valet sparas mellan starter.
+
+Hela grenen försvinner ur trädet. I **Alla bibliotek** visas fortfarande filer som hör till en annan synlig fysisk rot. Virtuella bibliotek och spellistor behåller sina länkar. Skanning och filer på disken påverkas inte.
+
 ## Lägg till din första musikmapp
 
 1. Starta `MyLibrary.exe` i releasemappen och välj **Bibliotek → Lägg till mapp**.
@@ -19,11 +25,17 @@ Huvudfönstret har Fluent-utseende och följer valt ljust eller mörkt tema, äv
 - **Dockade paneler.** **Bibliotek** innehåller biblioteksträdet, **Musikbibliotek** innehåller fillistan och **Spelare** innehåller förhandslyssningen. Panelerna kan flyttas, frigöras och fällas in. Se [Anpassa arbetsytan](#anpassa-arbetsytan).
 - **Statusraden** visar **Klar** i viloläge, och vid skanning eller sparande även förlopp. En lång statustext kortas med … och visas i sin helhet när du håller pekaren över den.
 
-Alla fönster, dialoger, högerklicksmenyer och verktygstips följer samma tema.
+Alla fönster, dialoger, högerklicksmenyer och verktygstips följer samma tema. I MyLibrarys egna underfönster kan du klicka på **Maximera** i titelraden. Klicka på samma knapp igen för att återställa fönstrets storlek.
+
+**Rulla i sidled.** Håll pekaren över mappträdet i **Bibliotek** eller låtlistan i **Musikbibliotek**. Använd musens sidrullning eller svep i sidled med två fingrar på en styrplatta som skickar horisontella hjulhändelser. Med ett vanligt mushjul kan du hålla ned **Skift** och rulla nedåt för att gå åt höger eller uppåt för att gå åt vänster. Panelen behöver ha innehåll som är bredare än visningsytan.
+
+Håll pekaren över en cell med avkortad text för att läsa hela värdet. När kolumnen är tillräckligt bred behövs inget verktygstips.
 
 **Storlek** visas i B, kB eller MB (1 kB = 1 024 byte). **Längd** visar sekunder för korta klipp, minuter och sekunder för låtar, och timmar vid behov, exempelvis 6:03 eller 1:03:02. Båda listorna sorterar efter byte respektive hela sekunder. Speltiden fylls i för äldre bibliotek vid nästa skanning. Välj **Skanna nu** om bakgrundsskanning är av.
 
 ## Hitta musik
+
+När många sökvillkor är aktiva kan du rulla i regeltexten ovanför träffarna. Träfflistan har en egen rullning.
 
 **Snabbsökningen** söker samtidigt i filnamn, artist, titel och album inom den valda vyn. Alla sökord ska förekomma, men de kan stå i olika fält och i valfri ordning. Sök exempelvis på `Bob & Alice` för att även hitta artisten `Alice feat. Bob`. Sökningen hanterar fristående `feat`, `feat.`, `featuring`, `ft`, `ft.`, `x` och `&`. Listan visar stavningen från filens taggar.
 
@@ -32,18 +44,18 @@ Sätt dubbla citattecken runt en fras, exempelvis `"2 Unlimited"`. I snabbsökni
 **Avancerad sökning** låter dig kombinera villkor. Så här hittar du låtar från 2026 med ”natt” i titeln.
 
 1. Öppna fliken **Avancerad sökning**. Gruppen **Sökvillkor** har fälten **Villkor**, **Fält**, **Jämförelse** och **Värde**. Välj fältet **År** och jämförelsen **Är exakt**, skriv `2026` i **Värde** och välj **Lägg till**. Tryck Enter i **Värde** för att lägga till på samma sätt.
-2. Välj **OCH**, **Titel**, **Innehåller**, skriv `natt` och välj **Lägg till** igen. Raden under sökrutan visar hur villkoren kombineras.
+2. Välj **Och**, **Titel**, **Innehåller**, skriv `natt` och välj **Lägg till** igen. Raden under sökrutan visar hur villkoren kombineras.
 3. Använd **Ångra steg** för att ta tillbaka senaste villkoret till inmatningsfälten. **Rensa** tar bort alla avancerade steg. Töm även snabbsökrutan för att åter visa hela mappurvalet.
 
-Du kan välja **Alla vanliga** eller ett enskilt fält, exempelvis **Kommentar**, **Genre** eller **BPM**. **Börjar med** matchar början av fältet. Varje **OCH** eller **ELLER** kombinerar nästa steg med hela uttrycket hittills. En ifylld snabbsökning läggs till sist med **OCH**.
+Du kan välja **Alla vanliga** eller ett enskilt fält, exempelvis **Kommentar**, **Genre** eller **BPM**. **Börjar med** matchar början av fältet. Varje **Och** eller **Eller** kombinerar nästa steg med hela uttrycket hittills. En ifylld snabbsökning läggs till sist med **Och**.
 
-**Uteslut träffar.** Välj **INTE** under **Villkor** för att ta bort alla träffar som matchar det nya steget. Efter två steg med **ELLER** gäller uteslutningen båda grupperna. Som första steg utgår **INTE** från hela mappurvalet. Exempelvis utesluter **INTE → Artist → Börjar med → DJ** alla artistnamn som börjar med DJ.
+**Uteslut träffar.** Välj **Inte** under **Villkor** för att ta bort alla träffar som matchar det nya steget. Efter två steg med **Eller** gäller uteslutningen båda grupperna. Som första steg utgår **Inte** från hela mappurvalet. Exempelvis utesluter **Inte → Artist → Börjar med → DJ** alla artistnamn som börjar med DJ.
 
-För textfält kan du också välja **Innehåller inte** under **Jämförelse**, exempelvis **OCH → Titel → Innehåller inte → Remix**. Hela sökvärdet bedöms tillsammans, även om det består av flera ord eller en citerad fras. Välj ett av de två sätten att utesluta träffar. **INTE** och **Innehåller inte** i samma steg tar ut varandra.
+För textfält kan du också välja **Innehåller inte** under **Jämförelse**, exempelvis **Och → Titel → Innehåller inte → Remix**. Hela sökvärdet bedöms tillsammans, även om det består av flera ord eller en citerad fras. Välj ett av de två sätten att utesluta träffar. **Inte** och **Innehåller inte** i samma steg tar ut varandra.
 
 ### Hitta filer efter plats, storlek eller datum
 
-Välj **Fält** först. Listan **Jämförelse** anpassas till fältet. Du kan kombinera exempelvis **Storlek → Större än → 10 MB** med **OCH → Ändrad → Nyare än → 2026-01-31**. Du får filer över 10 MB som ändrats från och med 1 februari. Använd två villkor med **OCH** för ett intervall.
+Välj **Fält** först. Listan **Jämförelse** anpassas till fältet. Du kan kombinera exempelvis **Storlek → Större än → 10 MB** med **Och → Ändrad → Nyare än → 2026-01-31**. Du får filer över 10 MB som ändrats från och med 1 februari. Använd två villkor med **Och** för ett intervall.
 
 | Fält | Vad du kan skriva |
 |---|---|
@@ -85,7 +97,7 @@ Högerklicka på ett eget bibliotek, en egen undermapp eller roten till en spara
 
 - **M3U-spellista…** sparar en UTF-8-spellista med fullständiga sökvägar till de tillgängliga musikfilerna. När exporten är klar får du frågan om du vill öppna spellistan i QuickPlay. Välj **Ja** för att öppna den eller **Nej** för att bara spara filen.
 - **CSV med taggar…** sparar indexerade taggar, filnamn, sökväg, storlek i byte och längd i sekunder. Den använder Windows listavgränsare och UTF-8 med BOM. Döda länkar följer med och känns igen i kolumnen Läsfel.
-- **Kopiera till mapp…** öppnar ett fönster där du väljer **Målmapp** med **Bläddra…** och klickar på **Kopiera**. Som standard får kopiorna originalnamnen direkt i målmappen. Vid namnkrock får nästa kopia ett nummer, exempelvis **Låt (2).mp3**. Befintliga filer skyddas även om du exporterar till samma mål igen. Om originalfilen redan ligger direkt i målmappen hoppas den över. Originalfilerna, taggarna och biblioteket ändras aldrig.
+- **Kopiera till mapp…** öppnar ett fönster där du väljer **Målmapp** med **Bläddra…** och klickar på **Kopiera**. Som standard får kopiorna originalnamnen direkt i målmappen. Vid namnkrock får nästa kopia ett nummer, exempelvis **Låt (2).mp3**. Befintliga filer skyddas även om du exporterar till samma mål igen. Om originalfilen redan ligger direkt i målmappen hoppas den över. Originalfilerna, taggarna och biblioteket ändras aldrig. I ett lågt fönster kan du rulla bland inställningarna ovanför filerna medan förhandsgranskningen ligger kvar.
 
 #### Döp om kopiorna
 
@@ -133,13 +145,15 @@ Skriv ett namn under spellistan och välj **Spara spellista**. Listan visas med 
 
 ## Hitta dubletter
 
+När du granskar en grupp finns **Lyssna** och **Sök och markera…** bredvid den valda filens sökväg.
+
 1. Välj **Bibliotek → Sök dubletter…**. Välj **Alla bibliotek**, ett bibliotek eller en mapp. Du kan också högerklicka på en fysisk eller virtuell mapp i trädet och välja **Sök dubletter…**. Guiden öppnas med mappen förvald och söker även i dess undermappar. Varje fil hör till den närmaste registrerade roten. Om både Dropbox och Dropbox\Musik 2026 är bibliotek söker valet Dropbox i sina egna mappar och hoppar över biblioteket Musik 2026. **Alla bibliotek** jämför även filer över biblioteksgränser.
-2. Välj exempelvis **Artist** och **Titel**, eller välj **Filstorlek** som enda fält. Minst två olika ID3-fält eller ett filfält krävs. Alla valda fält ska ha värden och matcha. Filstorlek jämförs i byte och datum per lokal kalenderdag.
+2. Välj exempelvis **Artist** och **Titel**, eller välj **Filstorlek** som enda fält. Minst två olika ID3-fält eller ett filfält krävs. Alla valda fält ska ha värden och matcha. Filstorlek jämförs i byte och datum per lokal kalenderdag. **Längd** jämför hela sekunder och hoppar över okänd längd. **Mappsökväg** jämför mappen utan filnamnet. Kombinera gärna med Artist och Titel. **Läsfel** jämför felmeddelanden.
 3. Välj **Nästa** för att granska fälten och sedan **Sök**. **Tillbaka** återgår till fältvalet. **Nästa** är inaktiv tills fältvalet är giltigt. Öppna **Dublett sök ÅÅÅÅ-MM-DD**. Filer med samma nummer i kolumnen **Dublettgrupp** hör ihop. Lika storlek kan ge träff även för olika inspelningar.
 
 När en dublettsökning eller en avancerad sökning sparas visar statusraden **Sparar sökresultat …**. Du kan fortsätta använda huvudfönstret under tiden. När resultatet är klart väljs den virtuella mappen i trädet.
 
-Högerklicka på dublettmappen och välj **Öppna dubletter…** för att se grupperna tillsammans. Du kan också dubbelklicka på ett gruppnummer för att börja vid just den gruppen. Högerklicka på en kolumnrubrik för att välja synliga kolumner. Här finns huvudlistans fält samt Markering och Ändrad. Klicka på en rubrik för att sortera kopiorna inom varje grupp. Fönstret återställer sitt läge, sin storlek samt kolumnernas bredd och ordning. Knapparna längst ned, **Lyssna**, **Sök och markera…**, **Ångra markering**, **Till papperskorgen…** och **Stäng**, motsvarar tangenterna nedan. Kolumnen **Markering** visar **● Markerad** för röda filer. Knappen **Till papperskorgen** visar antalet markerade filer.
+Högerklicka på dublettmappen och välj **Öppna dubletter…** för att se grupperna tillsammans. Du kan också dubbelklicka på ett gruppnummer för att börja vid just den gruppen. Högerklicka på en kolumnrubrik för att välja synliga kolumner. Här finns huvudlistans fält samt Markering, Skapad och Ändrad. Klicka på en rubrik för att sortera kopiorna inom varje grupp. Fönstret återställer sitt läge, sin storlek samt kolumnernas bredd och ordning. Knapparna längst ned, **Lyssna**, **Sök och markera…**, **Ångra markering**, **Till papperskorgen…** och **Stäng**, motsvarar tangenterna nedan. Kolumnen **Markering** visar **● Markerad** för röda filer. Knappen **Till papperskorgen** visar antalet markerade filer.
 
 | Tangent i fillistan | Åtgärd |
 | --- | --- |
@@ -149,7 +163,7 @@ Högerklicka på dublettmappen och välj **Öppna dubletter…** för att se gru
 | Ctrl+Z | Ångra senaste markeringen eller hela senaste sökomgången. |
 | Delete | Flytta de röda filerna till papperskorgen efter bekräftelse. Utan röda markeringar gäller kommandot vald fil. |
 
-Välj ett taggfält, **Alla vanliga** eller **Sökväg** i markeringssökningen. Fältval och Regex-inställning följer med till nästa sökning. För att markera flera sökvägar i omgångar, tryck **+**, klistra in en sökväg och tryck **Enter** för att förhandsgranska. Tryck **Enter** igen för att verkställa. Nästa **+** öppnar samma fält med tom sökruta redo för nästa sökväg. Med **Regex** kan exempelvis `\(Radio Edit\)` matcha parenteserna i en titel. **Förhandsgranska** listar sökvägarna vars markering ändras. **Verkställ** använder urvalet. Du kan kombinera flera sökomgångar innan du städar. Du kan flytta samtliga markerade filer, även en hel grupp. Efter **Verkställ** visas gruppnumren för de grupper som precis blev helt markerade. Vid flytt av hela grupper visas en extra Ja/Nej-fråga med gruppnumren. **Nej** avbryter hela flytten och behåller markeringarna. Under flytten visar en modal dialog aktuell sökväg och antal färdiga filer. Dialogen stängs automatiskt och den virtuella mappen uppdateras. Grupper med färre än två filer försvinner ur resultatet. Markeringarna för kvarvarande dubletter sparas när granskningsfönstret stängs. Radens högerklicksmeny innehåller också **Visa i Utforskaren**.
+I **Sök och markera…** kan du även välja fälten från avancerad sökning, inklusive **Sökväg**, **Storlek**, **Längd**, **Skapad**, **Ändrad** och **Läsfel**. Sök på värdet som det visas i kolumnen. Fältval och Regex-inställning följer med till nästa sökning. För att markera flera sökvägar i omgångar, tryck **+**, klistra in en sökväg och tryck **Enter** för att förhandsgranska. Tryck **Enter** igen för att verkställa. Nästa **+** öppnar samma fält med tom sökruta redo för nästa sökväg. Med **Regex** kan exempelvis `\(Radio Edit\)` matcha parenteserna i en titel. **Förhandsgranska** listar sökvägarna vars markering ändras. **Verkställ** använder urvalet. Du kan kombinera flera sökomgångar innan du städar. Du kan flytta samtliga markerade filer, även en hel grupp. Efter **Verkställ** visas gruppnumren för de grupper som precis blev helt markerade. Vid flytt av hela grupper visas en extra Ja/Nej-fråga med gruppnumren. **Nej** avbryter hela flytten och behåller markeringarna. Under flytten visar en modal dialog aktuell sökväg och antal färdiga filer. Dialogen stängs automatiskt och den virtuella mappen uppdateras. Grupper med färre än två filer försvinner ur resultatet. När du ångrar en ny radering i huvudfönstret får filen tillbaka sina länkar i de sparade dublettresultat som finns kvar. Gruppen visas igen när den har minst två filer. Markeringarna för kvarvarande dubletter sparas när granskningsfönstret stängs. Radens högerklicksmeny innehåller också **Visa i Utforskaren**.
 
 Välj **Lägre kvalitet** eller **Bättre kvalitet** i markeringssökningen för att jämföra filer inom varje grupp. Bättre väljer gruppens högst rankade filer, lägre väljer övriga. MP3 rankas lägst. Vid jämförelse med WAV vinner en okomprimerad AIF som har ID3-taggar eller vars filnamn slutar på `_pn.aif` (oberoende av skiftläge). WAV vinner över en otaggad AIF utan det suffixet. Grupper med likvärdiga filer eller okänd AIF-komprimering hoppas över. Välj lägg till eller ta bort markering, förhandsgranska och verkställ.
 
@@ -161,11 +175,11 @@ Katalogträdet visar mappar som innehåller indexerade MP3-, AIF- eller WAV-file
 
 ## Redigera en cell
 
-Markera cellen och tryck **F2**, högerklicka och välj **Redigera**, eller håll vänster musknapp nere i cirka 0,6 sekunder. Skriv det nya värdet och spara med **Enter** eller **Tab**. **Esc** avbryter. Klickar du bort från redigeraren avslutas den pågående inmatningen utan att sparas.
+Markera cellen och tryck **F2** eller håll vänster musknapp nere i cirka 0,6 sekunder. Skriv det nya värdet och spara med **Enter** eller **Tab**. **Esc** avbryter. Klickar du bort från redigeraren avslutas den pågående inmatningen utan att sparas.
 
 | Cell | Vad som händer när du sparar |
 |---|---|
-| Artist, Titel, Album, Albumartist, Kommentar, År, Genre, Spårnummer, Kompositör, BPM | Taggen skrivs till musikfilen och ändringen blir sökbar i biblioteket. För flera artister, albumartister, genrer eller kompositörer används mellanslag, snedstreck, mellanslag, exempelvis `Alice / Bob`. År, spårnummer och BPM tar heltal. Töm fältet för att rensa värdet. |
+| Artist, Titel, Album, Albumartist, Kommentar, År, Genre, Spårnummer, Disknummer, Kompositör, BPM | Taggen skrivs till musikfilen och ändringen blir sökbar i biblioteket. För flera artister, albumartister, genrer eller kompositörer används mellanslag, snedstreck, mellanslag, exempelvis `Alice / Bob`. År, spårnummer, disknummer och BPM tar heltal. Töm fältet för att rensa värdet. |
 | Key | Tonart i Initial Key (ID3v2 TKEY). Ange exempelvis `08A`, `Am` eller `C#`. Skrivsättet bevaras. |
 | Energi | Heltal 1–10 i ID3v2-fältet TXXX med beskrivningen `EnergyLevel`. Töm cellen för att ta bort värdet. |
 | Filnamn | Filen får det nya namnet i samma mapp. Behåll filändelsen. |
@@ -176,18 +190,47 @@ Markera cellen och tryck **F2**, högerklicka och välj **Redigera**, eller hål
 
 Efter en lyckad flytt visar raden den nya sökvägen och ligger kvar i den aktuella vyn tills vyn läses om. Byt mapp för att se det nya urvalet. Flyttar du filen utanför samtliga biblioteksmappar försvinner den från indexet. Om destinationsmappen saknas eller en fil med samma namn redan finns där visas ett felmeddelande.
 
+## Redigera taggar
+
+Sök på visningsnamnet eller ID3-koden, till exempel **Gruppering** eller **TIT1**. Inbäddade objekt (GEOB) är skrivskyddade. **Key · GEOB** visar filens egen beskrivning och storleken i byte. Ändra tonarten på raden **Key**. Om beskrivning saknas visas **Inbäddat objekt · GEOB**. Objekt med samma beskrivning i en fil får löpnummer från den andra förekomsten.
+
+Markera en eller flera låtar i Musikbibliotek och välj **Redigera…** i högerklicksmenyn eller på fliken **Bibliotek** i gruppen **Taggar och filnamn**. Standardgenvägen är **Ctrl+Shift+E**. **F2** och långtryck redigerar en cell. En egen sparad genväg har företräde. Fönstret kommer ihåg storlek och maximering.
+
+Filerna läses i bakgrunden. Varje sökväg räknas en gång. Kryssa i en tagg för att ändra den. Gemensam text markeras direkt. Kursivt `<olika värden>` är en ledtext som aldrig sparas. **Ctrl+F** söker bland taggnamnen. Dolda val är aktiva och räknas i statusraden.
+
+| Åtgärd | Resultat |
+|---|---|
+| **Ersätt** | Skriver det nya värdet. Tom inmatning lämnar taggen orörd. |
+| **Lägg till före** | Med `House / ` före Funk blir resultatet House / Funk. Även ` / House` fungerar som tillägg före i flervärdesfält. |
+| **Lägg till efter** | Med ` / Funk` efter House blir resultatet House / Funk. |
+| **Rensa tagg** | Tar bort värdet och gör textrutan tom och inaktiv. |
+
+För tal kan du ersätta eller rensa. Ange energi 1–10 och år 1–9999. Spår och disk har separata totalantal. Numret får inte överstiga totalantalet. För Artist, Albumartist, Kompositör och Genre avgränsar exakt ` / ` flera värden. Ett namn som AC/DC är ett värde. När ett sådant snedstreck behöver bevaras i en lista uppgraderas ID3v2.3 till ID3v2.4.
+
+**+ Lägg till tagg** skapar en egen texttagg (TXXX) i utkastet. Ange ett unikt namn och ett värde. EnergyLevel hör till Energi. En egen Artist visas som Artist · TXXX. Dubbla eller sammansatta ramar, omslag och annan skyddad data visas skrivskyddat. **Återställ** tar bort hela utkastet. **Avbryt** eller **Esc** stänger utan att skriva.
+
+Kontrollera statusraden innan du väljer **Skriv taggar** eller **Ctrl+Enter**. Endast ändrade MP3- och AIF-filer skrivs. WAV, saknade, låsta, skrivskyddade, oläsbara eller externt ändrade filer hoppas över. En körning med ändringar skapar ett gemensamt ångersteg för lyckade filer. **Ctrl+Z** ångrar och **Ctrl+Y** gör om, även efter omstart.
+
 ## Byt namn och läs taggar på flera filer
+
+**Spårnummer** och **Disknummer** hämtas från filens taggar. Klicka på ett nummerfält i mallen för att välja bredd. Vid namnbyte och kopiering blir spår 1 normalt `01` och på en skiva med 100 spår `001`. Saknas totalantal används högsta spårnumret på samma album och disk eller i hela den öppna spellistan. **Nr** följer listans ordning.
+
+Vid inläsning matchar `#` en siffra, `?#` exakt två och `*#` en eller flera. Välj **Eget mönster** för exempelvis `1?#`. Då ger 101 spår 1 medan 201 inte matchar. För att läsa båda numren ur `201 - Africa.mp3`, lägg Disknummer med `#` direkt före Spårnummer med `?#`, följt av ` - ` och Titel. Resultatet blir disk 2 och spår 1.
+
+Kryssa i **Ersätt understreck med mellanslag** för att läsa `Alan_Fitzpatrick` som Alan Fitzpatrick. Mallen matchar först hela namnet, så `_-_` fungerar som avgränsare. Om övrig text stämmer behålls befintliga &-tecken, apostrofer och parenteser. Valet sparas med mallen.
+
+Välj **Konvertera mall** för att utgå från en enkel mall eller kryssa i **Reguljärt uttryck**. Markera en del av exempelnamnet och välj **Lägg till fält**. Upprepa för varje del som varierar. Koppla grupperna till taggar och kontrollera förhandsvisningen. Filtret ändrar bara vilka rader som visas. Hela filen hoppas över vid fel. Under **Mina mallar** kan du spara, öppna och döpa om mallar.
 
 Markera filerna i listan och välj **Taggar och filnamn** i högerklicksmenyn eller i gruppen med samma namn på fliken **Bibliotek**. Kommandona är aktiva när minst en fil är markerad. Båda fönstren använder samma mallredigerare som **Kopiera till mapp** och visar en förhandsvisning innan något ändras. Mallen sparas till nästa gång.
 
 - **Döp om filer från taggar…** byter namn på filerna efter mallen under **Filnamn och undermappar**. Standardmallen är Nr - Artist - Titel. **Nr** är radens plats i listans aktuella sortering. **Spellista** är namnet på den öppna spellistan. Ett `\` skapar en undermapp under filens egen mapp, och filändelsen behålls. Förhandsvisningen visar **Original**, **Nytt namn** och **Anmärkning**. Filer som redan har rätt namn markeras **Oförändrad.** och hoppas över. En fil skriver aldrig över en annan fil. Klicka på **Döp om**.
-- **Läs taggar från filnamn…** delar filnamnet efter **Filnamnets mall** och skriver fälten som taggar. Standardmallen är Artist - Titel. Skriv den fria text som skiljer fälten åt, exempelvis ` - `, mellan fälten. Ett `\` matchar mappen ovanför, och **Ignorera** hoppar över en del av namnet. Bara taggfält kan läsas, och bara fälten i mallen skrivs. Förhandsvisningen har kolumnerna **Fil**, en kolumn per fält och **Anmärkning**. Skriver ett fält över ett befintligt värde visas `gammalt → nytt`. Ett filnamn som inte följer mallen eller kan delas på flera sätt hoppas över med en förklaring. Ett tomt eller ogiltigt fält lämnas orört medan övriga fält skrivs. `04` blir spårnummer 4. Klicka på **Skriv taggar**.
+- **Läs taggar från filnamn…** delar filnamnet efter **Filnamnets mall** och skriver fälten som taggar. Standardmallen är Artist - Titel. Skriv den fria text som skiljer fälten åt, exempelvis ` - `, mellan fälten. Ett `\` matchar mappen ovanför, och **Ignorera** hoppar över en del av namnet. Bara taggfält kan läsas, och bara fälten i mallen skrivs. Förhandsvisningen har kolumnerna **Fil**, en kolumn per fält och **Status**. Bara rader med **Uppdateras** skrivs. **Taggarna stämmer** och **Hoppas över – ingen träff** lämnar filerna orörda. Du kan klicka på **Skriv taggar** även när inga taggar behöver ändras. Då visas **Inga taggar ändrades.** och inget ångersteg skapas. Skriver ett fält över ett befintligt värde visas `gammalt → nytt`. Ett filnamn som inte följer mallen eller kan delas på flera sätt hoppas över med en förklaring. Tomma fält lämnas orörda. Om ett värde är ogiltigt hoppas hela filen över. `04` blir spårnummer 4. Klicka på **Skriv taggar**.
 
 Båda körningarna ändrar riktiga filer på disken och kan ta en stund. Under körningen visas ett förlopp. Filerna förblir markerade efteråt och statusraden visar exempelvis **Döpte om 100 filer. Ctrl+Z ångrar.** Hela körningen är ett steg i ångerhistoriken. Filer som hoppades över eller misslyckades skrivs till en logg i mappen `Loggar`, som du kan öppna i Anteckningar.
 
 ## Ångra och gör om
 
-Ändringar av riktiga filer sparas som steg i en ångerhistorik som finns kvar efter omstart: taggändringar, namnbyten och flyttar i celler, namnbyten av mappar, **Radera**, **Kopiera till mapp**, **Döp om filer från taggar**, **Läs taggar från filnamn**, dubletter till papperskorgen och **Genre Cleanup**. **Ctrl+Z** i listan ångrar det senaste steget och **Ctrl+Y** gör om det. Knappen **Ångra** i titelraden gör samma sak; dess listpil visar **Gör om**. Statusraden visar vad som ångrades. Om en fil har ändrats efter steget, eller inte går att återställa, hoppas den över och listas i ett meddelande.
+Ändringar av riktiga filer sparas som steg i en ångerhistorik som finns kvar efter omstart: taggändringar, namnbyten och flyttar i celler, namnbyten av mappar, **Radera**, **Kopiera till mapp**, **Döp om filer från taggar**, **Läs taggar från filnamn**, dubletter till papperskorgen och **Genre Cleanup**. **Ctrl+Z** i listan ångrar det senaste steget och **Ctrl+Y** gör om det. Huvudknappen **Ångra** i titelraden ångrar alltid det senaste steget. Pilen bredvid öppnar en meny med **Ångra** och **Gör om**. Verktygstipsen visar vilka steg som är tillgängliga. När bara **Gör om** är tillgängligt är huvudknappen dimmad och pilen aktiv. När inget steg är tillgängligt är båda dimmade. Statusraden visar vad som ångrades. Om en fil har ändrats efter steget, eller inte går att återställa, hoppas den över och listas i ett meddelande.
 
 När du gör om en kopiering kontrollerar MyLibrary att källfilens innehåll fortfarande stämmer med kopian. Om källan ändrats hoppas filen över och du får en logg. En ändrad kopia lämnas kvar när du ångrar. Har du redan ångrat en kopiering i en äldre version som saknar kontrollsumma behöver du kopiera filen på nytt.
 
@@ -207,6 +250,7 @@ Välj **Visa → Inställningar → Kortkommandon**. Klicka på knappen bredvid 
 | Enter | Öppnar en markerad fil med Windows standardprogram | Sparar och avslutar |
 | Ctrl+C | Kopierar markerade filer så att de kan klistras in i Utforskaren | Kopierar markerad text |
 | F2 | Öppnar aktuell cell för redigering | Ingen åtgärd |
+| Ctrl+Shift+E | Öppnar Redigera taggar för markerade filer | Ingen åtgärd |
 | Delete | Flyttar markerade filer till papperskorgen (inte i egna bibliotek) | Raderar text |
 | Ctrl+Z / Ctrl+Y | Ångrar eller gör om senaste steget i ångerhistoriken | Ångrar eller gör om text |
 | Tab | | Sparar och öppnar nästa synliga redigerbara cell i kolumnordningen. Fortsätter på nästa rad om det finns en. |
@@ -234,12 +278,20 @@ För att få tillbaka **Spelare** under låtlistan drar du det lösa fönstrets 
 
 Panelen **Spelare** dockas, frigörs och fälls in på samma sätt med panelens rubrik, menypil och nål. Den kan inte stängas. Dess placering sparas med övrig layout. En layout från en tidigare version utan spelarpanel ersätts av standardlayouten med spelaren under listan.
 
+**Byt språk** via **View → Settings… → Appearance → Language**. Välj **English**, **Español** eller **Svenska**. På spanska heter vägen **Ver → Configuración… → Apariencia → Idioma** och på svenska **Visa → Inställningar… → Utseende → Språk**. Valet sparas direkt. Engelska är standard även för äldre inställningar utan språkval.
+
+Språkvalet uppdaterar huvudfönstret, panelernas snabbmenyer, inställningarna, spelaren och sökreglerna direkt. Öppna verktygsfönster på nytt för att se det nya språket. Nästa statusmeddelande använder det valda språket. Namn på egna mappar, spellistor, taggar och söktexter ändras inte.
+
+I förhandsgranskningen visas fel och anmärkningar om filnamnsmallar på det valda språket. Om ett namn redan finns kan du se vilket nummer som läggs till. Sökvägar visas som de är. Tekniska fel från Windows och externa bibliotek kan visas på ett annat språk.
+
+Under **Avancerad sökning** heter operatorerna **Och**, **Eller** och **Inte**. På engelska visas **And**, **Or** och **Not** och på spanska **Y**, **O** och **No**. Skriv fortfarande `TOM` för att söka efter tomma fält. Datum för sökning skrivs alltid i formatet `2026-01-31`. Datum som visas i ångerhistoriken följer valt språk.
+
 **Visa → Inställningar…** öppnar fönstret Inställningar. Till vänster finns kategorierna, till höger kategorins inställningar. Ändringar gäller och sparas direkt; fönstret har bara **Stäng**.
 
 - **Utseende:** Tema **Ljust**, **Mörkt** eller **Följ Windows**, som byter tema när Windows byter. **Accentfärg** är Windows accentfärg eller en fast färg och gäller menyfliksområdet, knappar och paneler. **Återställ fönsterlayout** dockar mappanelen och spelaren som från början.
 - **Kolumner:** Samma kolumnval som **Visa → Kolumner**. **Återställ kolumner** återställer bredd, ordning och synlighet.
 - **Skanning:** **Bakgrundsskanning** och **Undermappar**, samma val som i menyfliken Bibliotek.
-- **Filer och mappar:** Datamappen och loggmappen med **Öppna**. Felloggar i loggmappen som är äldre än angivet antal dagar (standard 30) rensas vid start. **QuickPlay** anger spelaren; ett tomt fält använder `QuickPlay\QuickPlay.WinUI.exe` bredvid MyLibrary. En sökväg som inte finns sparas men visar **Filen finns inte.**
+- **Filer och mappar:** Datamappen och loggmappen med **Öppna**. Felloggar i loggmappen som är äldre än angivet antal dagar (standard 30) rensas vid start. **QuickPlay** anger spelaren. Om fältet är tomt visas hela standardsökvägen under fältet. Då används `QuickPlay\QuickPlay.WinUI.exe` bredvid MyLibrary. En sökväg som inte finns sparas men visar **Filen finns inte.**
 - **Ångra:** **Bekräfta radering**, **Spara historik i (dagar)** (standard 7) och **Största storlek (MB)** (standard 500) styr hur länge och hur mycket historik som sparas. **Historikens storlek** visar aktuellt utrymme, **Töm historik** rensar den och **Visa historik…** öppnar **Ångerhistorik**. **Plats** visar mappen med **Öppna** och **Ändra…**.
 
 Temabytet gäller hela arbetsytan, det frigjorda trädet och befintliga dialoger, menyer och meddelanderutor utan omstart. Ett tidigare sparat ljust eller mörkt tema behålls vid uppdatering. Tangentbordsfokus i dialogknappar visas med en tydlig fokusram i båda teman. Trädets valda mapp behåller en markering när du arbetar i listan. Använd piltangenterna för att navigera i trädet och **menytangenten** eller **Skift+F10** för mappmenyn.

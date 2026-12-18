@@ -2,7 +2,7 @@ namespace MyLibrary.TagFileNames;
 
 /// <summary>One field read from the name. <paramref name="Value"/> is the normalized new value, or null when the field is
 /// missing or invalid and <paramref name="Note"/> says why. A value equal to <paramref name="Old"/> is left unchanged.</summary>
-public sealed record ReadField(string Id,string Old,string? Value,string? Note)
+public sealed record ReadField(string Id,string Old,string? Value,string? Note,bool Invalid=false)
 {
     public bool Changes=>Value!=null && Value!=Old;
 }
@@ -28,6 +28,26 @@ public static class FileToTag
     public static IReadOnlyList<FileTagPlan> Plan(FileNameTemplate template,IReadOnlyList<TagFileSource> sources,Func<string,string,string> normalize)
     {
         if(template.MatchError is {} error)throw new ArgumentException(error,nameof(template));
+        if(template.Regex is {} expression){
+            var regex=expression.Compile();
+            var plans=new List<FileTagPlan>();
+            foreach(var source in sources){
+                try{
+                    string input=expression.Input(source.Path);
+                    var match=regex.Match(input);
+                    if(input.Length==0 || !match.Success || match.Index!=0 || match.Length!=input.Length){
+                        plans.Add(new(source,[],NoMatch));continue;
+                    }
+                    var reads=expression.Fields.Where(pair=>pair.Value!=TagFields.Ignore && match.Groups[pair.Key].Success)
+                        .Select(pair=>Read(source,pair.Value,match.Groups[pair.Key].Value,normalize,template.ReplaceUnderscores)).ToList();
+                    plans.Add(new(source,reads,null));
+                }
+                catch(System.Text.RegularExpressions.RegexMatchTimeoutException){
+                    return sources.Select(s=>new FileTagPlan(s,[],RegexTemplate.Timeout)).ToList();
+                }
+            }
+            return plans;
+        }
         var segments=template.Segments();
         return sources.Select(source=>{
             var names=Names(source.Path);
@@ -40,7 +60,7 @@ public static class FileToTag
                 if(found.Count>1)return new FileTagPlan(source,[],Ambiguous);
                 foreach(var (id,value) in found[0])values[id]=value;
             }
-            return new FileTagPlan(source,values.Where(pair=>pair.Key!=TagFields.Ignore).Select(pair=>Read(source,pair.Key,pair.Value,normalize)).ToList(),null);
+            return new FileTagPlan(source,values.Where(pair=>pair.Key!=TagFields.Ignore).Select(pair=>Read(source,pair.Key,pair.Value,normalize,template.ReplaceUnderscores)).ToList(),null);
         }).ToList();
     }
 
@@ -59,12 +79,20 @@ public static class FileToTag
         return results;
     }
 
-    static ReadField Read(TagFileSource source,string id,string raw,Func<string,string,string> normalize)
+    static ReadField Read(TagFileSource source,string id,string raw,Func<string,string,string> normalize,bool replaceUnderscores)
     {
         string name=TagFields.Name(id)!,old=source.Tags.GetValueOrDefault(id)??"",text=raw.Trim();
+        // Match separators against the original name first. Never invent punctuation from a filename.
+        if(replaceUnderscores && text.Contains('_')){
+            text=string.Join(" ",text.Split(['_', ' '],StringSplitOptions.RemoveEmptyEntries));
+            if(text.Length>0 && !old.Contains('_') && old.IndexOfAny(['&','\'','’','(',')'])>=0){
+                string simplified=string.Join(" ",old.Split([' ','&','\'','’','(',')'],StringSplitOptions.RemoveEmptyEntries));
+                if(text==simplified)return new(id,old,old,null);
+            }
+        }
         if(text.Length==0)return new(id,old,null,name+" saknas och lämnas orörd.");
         try{return new(id,old,normalize(name,text),null);}
-        catch(ArgumentException ex){return new(id,old,null,$"{name}: {ex.Message}");}
+        catch(ArgumentException ex){return new(id,old,null,$"{name}: {ex.Message}",true);}
     }
 
     // The file name without extension, then each folder up to the drive, in path order.
@@ -86,6 +114,15 @@ public static class FileToTag
         if(part.Kind==PartKind.Text){
             if(at+part.Value.Length<=text.Length && string.Compare(text,at,part.Value,0,part.Value.Length,StringComparison.OrdinalIgnoreCase)==0)
                 Match(parts,index+1,text,at+part.Value.Length,values,found);
+            return;
+        }
+        if(part.Option!=""){
+            foreach(var (end,number) in NumberPattern.Matches(part.Option,text,at)){
+                values[part.Value]=number;
+                Match(parts,index+1,text,end,values,found);
+                values.Remove(part.Value);
+                if(found.Count>1)break;
+            }
             return;
         }
         if(index==parts.Count-1){

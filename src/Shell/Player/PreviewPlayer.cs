@@ -13,10 +13,10 @@ internal sealed class PreviewPlayer : Controls.UserControl, IDisposable
     internal static readonly TimeSpan SeekStep=TimeSpan.FromSeconds(15);
     string shortcut="Mellanslag";
     readonly IPreviewAudio audio;
-    readonly Ui.Button toggle=RoundButton("Spela (Mellanslag)",Ui.SymbolRegular.Play24);
-    readonly Ui.Button stop=RoundButton("Stoppa och ta bort låten",Ui.SymbolRegular.Stop24);
+    readonly Ui.Button toggle=RoundButton(UiText.Current["PlaySpace"],Ui.SymbolRegular.Play24);
+    readonly Ui.Button stop=RoundButton(UiText.Current["StopAndUnloadTrack"],Ui.SymbolRegular.Stop24);
     readonly Waveform wave=new();
-    readonly Controls.TextBlock placeholder=new(){Text="Ingen låt vald",HorizontalAlignment=SW.HorizontalAlignment.Center,
+    readonly Controls.TextBlock placeholder=new(){Text=UiText.Current["NoTrackSelected"],HorizontalAlignment=SW.HorizontalAlignment.Center,
         VerticalAlignment=SW.VerticalAlignment.Center,IsHitTestVisible=false};
     readonly SW.Threading.DispatcherTimer clock=new(){Interval=TimeSpan.FromMilliseconds(50)};
     CancellationTokenSource? analysis;
@@ -39,7 +39,7 @@ internal sealed class PreviewPlayer : Controls.UserControl, IDisposable
     internal PreviewPlayer(IPreviewAudio audio)
     {
         this.audio=audio;
-        SW.Automation.AutomationProperties.SetName(this,"Spelare");
+        SW.Automation.AutomationProperties.SetName(this,UiText.Current["Player"]);
         var layout=new Controls.DockPanel{Margin=new SW.Thickness(8,6,8,6)};
         var buttons=new Controls.StackPanel{Orientation=Controls.Orientation.Horizontal};
         stop.Margin=new SW.Thickness(8,0,0,0);
@@ -68,11 +68,11 @@ internal sealed class PreviewPlayer : Controls.UserControl, IDisposable
             var menu=wave.ContextMenu!;menu.Items.Clear();
             try{
                 foreach(var device in audio.Devices()){
-                    var item=new Controls.MenuItem{Header=device.Name,IsCheckable=true,IsChecked=device.Id==audio.Device,IsEnabled=!audio.DeviceInUse};
+                    var item=new Controls.MenuItem{Header=device.Id==-1?UiText.Current["WindowsDefaultAudioDevice"]:device.Name,IsCheckable=true,IsChecked=device.Id==audio.Device,IsEnabled=!audio.DeviceInUse};
                     item.Click+=(_,_)=>Guard(()=>audio.SelectDevice(device.Id));
                     menu.Items.Add(item);
                 }
-            }catch(Exception ex){e.Handled=true;Failed?.Invoke(ex.Message);}
+            }catch(Exception ex){e.Handled=true;Failed?.Invoke(UiLabels.Diagnostic(ex.Message));}
         };
         clock.Tick+=(_,_)=>{
             UpdatePosition();
@@ -95,7 +95,7 @@ internal sealed class PreviewPlayer : Controls.UserControl, IDisposable
         return button;
     }
 
-    void Guard(Action action){try{action();}catch(Exception ex){Failed?.Invoke(ex.Message);}}
+    void Guard(Action action){try{action();}catch(Exception ex){Failed?.Invoke(UiLabels.Diagnostic(ex.Message));}}
     internal void UseTrackSelection(Action select){selectTrack=select;Buttons();}
 
     public void LoadTrack(string path)
@@ -114,7 +114,7 @@ internal sealed class PreviewPlayer : Controls.UserControl, IDisposable
             if(!token.IsCancellationRequested)wave.Peaks=peaks;
         }
         catch(OperationCanceledException){}
-        catch(Exception ex){if(!token.IsCancellationRequested)Failed?.Invoke(ex.Message);}
+        catch(Exception ex){if(!token.IsCancellationRequested)Failed?.Invoke(UiLabels.Diagnostic(ex.Message));}
     }
     public void StartAt(double fraction){Seek(Duration*fraction);Play();}
     // Seeking stops at the start and just before the end; BASS cannot seek into the last MP3 frame.
@@ -145,10 +145,21 @@ internal sealed class PreviewPlayer : Controls.UserControl, IDisposable
         SetPlaybackShortcut(shortcut);
         StateChanged?.Invoke();
     }
+    internal void RefreshLanguage()
+    {
+        SetPlaybackShortcut(shortcut);
+        placeholder.Text=UiText.Current["NoTrackSelected"];
+        stop.ToolTip=UiText.Current["StopAndUnloadTrack"];
+        SW.Automation.AutomationProperties.SetName(stop,(string)stop.ToolTip);
+        SW.Automation.AutomationProperties.SetName(this,UiText.Current["Player"]);
+        SW.Automation.AutomationProperties.SetName(wave,UiText.Current["Waveform"]);
+        wave.ToolTip=UiText.Current["ClickToSeekAndSkip15SecondsRightClickFor"];
+    }
+
     internal void SetPlaybackShortcut(string gesture)
     {
         shortcut=gesture;
-        toggle.ToolTip=(playing?"Pausa":"Spela")+(gesture.Length==0?"":$" ({gesture})");
+        toggle.ToolTip=(playing?UiText.Current["Pause"]:UiText.Current["Play"])+(gesture.Length==0?"":$" ({Tracks.ListShortcut.DisplayGesture(gesture)})");
         SW.Automation.AutomationProperties.SetName(toggle,(string)toggle.ToolTip);
     }
     // Stop unloads the track: the waveform empties, the stop button is disabled and the play icon returns.
@@ -205,8 +216,8 @@ internal sealed class PreviewPlayer : Controls.UserControl, IDisposable
             Cursor=Input.Cursors.Hand;MinHeight=40;
             SetResourceReference(PeakBrushProperty,"AccentFillColorDefaultBrush");
             SetResourceReference(HeadBrushProperty,"SystemFillColorCautionBrush");
-            SW.Automation.AutomationProperties.SetName(this,"Vågform");
-            ToolTip="Klicka för att söka. ← och → spolar 15 s. Högerklicka för ljudenhet.";
+            SW.Automation.AutomationProperties.SetName(this,UiText.Current["Waveform"]);
+            ToolTip=UiText.Current["ClickToSeekAndSkip15SecondsRightClickFor"];
         }
         protected override void OnRender(Media.DrawingContext context)
         {

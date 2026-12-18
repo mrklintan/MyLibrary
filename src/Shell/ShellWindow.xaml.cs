@@ -27,21 +27,29 @@ internal partial class ShellWindow : Ui.FluentWindow
             theme.ApplyWindow(this);
         };
         Loaded+=(_,_)=>{workspace.Start();docking.RestoreLegacy(this);};
+        UiText.Current.PropertyChanged+=LanguageChanged;
+        Closed+=(_,_)=>UiText.Current.PropertyChanged-=LanguageChanged;
         Closing+=OnClosing;
     }
-    void OnUndoClick(object sender,SW.RoutedEventArgs e)
+    void LanguageChanged(object? sender,PropertyChangedEventArgs e)
     {
-        // The drop-down arrow is a ToggleButton inside the SplitButton, and its Click bubbles here: it opens the menu instead of undoing.
-        if(!ReferenceEquals(e.OriginalSource,sender))
-        {
-            if(UndoButton.Flyout is SW.Controls.ContextMenu menu)
-            {
-                menu.PlacementTarget=UndoButton;menu.Placement=SW.Controls.Primitives.PlacementMode.Bottom;menu.IsOpen=true;
-            }
-            return;
-        }
-        if(model.UndoCommand.CanExecute(null))model.UndoCommand.Execute(null);
+        if(e.PropertyName!=nameof(UiText.CultureName))return;
+        docking.UpdateTitles();
+        workspace.List.RefreshHeaders();
+        workspace.Player.RefreshLanguage();
     }
+
+    void OnShowLibrary(object sender,SW.RoutedEventArgs e)
+    {
+        if(sender is SW.FrameworkElement {DataContext:MenuEntry entry})model.ShowLibraryCommand.Execute(entry);
+    }
+
+    void OpenHistoryMenu(object sender,SW.RoutedEventArgs e)
+    {
+        HistoryArrow.ContextMenu.PlacementTarget=HistoryArrow;
+        HistoryArrow.ContextMenu.IsOpen=true;
+    }
+
     void OnRuleDateSelected(object sender,SW.Controls.SelectionChangedEventArgs e)
     {
         if(sender is not SW.Controls.Calendar {SelectedDate: DateTime day} calendar)return;
